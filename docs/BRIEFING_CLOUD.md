@@ -16,18 +16,18 @@ con API key (el `TenantId` sale de la key, nunca del LLM).
 |---|---|
 | Agente dueño "Eve" (Telegram + dashboard) | ✅ Producción local del dueño |
 | Core: reportes, auth, cuotas, auditoría, soft-delete | ✅ 26/26 tests |
-| Agente cliente **Rockers Kumbia** (contratación de shows) | ✅ Core completo; bot de Telegram pendiente de credenciales |
+| Agente cliente **Rockers Kumbia** (contratación de shows) | ✅ Core completo; WhatsApp Cloud API implementado, pendiente alta en Meta + túnel |
 | prepare→confirm idempotente (folio+código, 30 min) | ✅ Verificado E2E |
 | Paquete de intake para la banda | ✅ `docs/intake/` |
-| WhatsApp cliente | 📋 Decidido Baileys-piloto / Cloud API-producción |
-| Bot cliente `CLIENT_TELEGRAM_*` | ⏳ Falta que el dueño cree el bot |
+| WhatsApp cliente | 🚧 Cloud API oficial; falta configurar credenciales Meta y webhook público |
+| Admisión WhatsApp | ✅ Lista blanca por defecto; apertura pública queda como decisión explícita |
 
 ## Documentos de referencia (orden de lectura)
 
 1. `core-api-dotnet/AGENTS.md` — **reglas obligatorias** (auditoría, tipos,
    nomenclatura `cat_`/`info_`, transacciones). Violarlas rompe el build.
-2. `infra/PLAN_FASE2.md` — plan + estado de implementación + decisiones.
-3. `infra/GUIA_FASE1.md` — arquitectura completa, redes, comandos.
+2. `docs/PLAN_FASE2.md` — plan + estado de implementación + decisiones.
+3. `docs/GUIA_FASE1.md` — arquitectura completa, redes, comandos.
 4. `docs/ANALISIS_HERMES_ROCKERS.md` — alcance MVP y roadmap.
 5. `docs/rockers_kumbia_info-v2.json` — fuente del negocio.
 
@@ -61,19 +61,24 @@ workspace de Devin o crea valores de desarrollo nuevos:
 - `POSTGRES_PASSWORD`, `CORE_API_KEY` (owner, ≥32 chars), `CLIENT_CORE_API_KEY`
 - `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL`
 - `DASHBOARD_USER/PASSWORD/SESSION_TOKEN`
-- ⚠️ `TELEGRAM_BOT_TOKEN`/`CLIENT_TELEGRAM_BOT_TOKEN`: **NUNCA reusar los de
-  producción local** — dos consumidores de polling en el mismo bot se roban
-  mensajes. En cloud se usan bots de prueba separados o se corre sin Telegram.
+- `WHATSAPP_CLOUD_PHONE_NUMBER_ID`, `WHATSAPP_CLOUD_ACCESS_TOKEN`,
+  `WHATSAPP_CLOUD_APP_SECRET`, `WHATSAPP_CLOUD_VERIFY_TOKEN` y, para el túnel,
+  `CLOUDFLARE_TUNNEL_TOKEN`
+- ⚠️ `TELEGRAM_BOT_TOKEN`: **NUNCA reusar el de producción local** — dos
+  consumidores de polling en el mismo bot se roban mensajes. El cliente ya no
+  usa Telegram; el dueño sí.
 
 ## Trabajo pendiente (orden sugerido)
 
 1. Recibir intake devuelto por la banda → seed desde `docs/intake/*.csv`
    (convertir CSV→seed real, sustituyendo precios/contactos placeholder).
-2. WhatsApp Baileys en `hermes-client-rockers` (platform `whatsapp` en config).
+2. Completar alta de WhatsApp Cloud API (Meta Business, token permanente,
+   Cloudflare Tunnel, webhook `messages`) y probar E2E.
 3. `get_booking_status` (consulta de folio por el promotor).
 4. Tools de administración para Eve (`block_date`, `get_tenant_bookings`,
    `update_client_soul`) — Fase 3, el dueño opera sin DBeaver.
-5. Política de admisión WhatsApp (abierto vs lista blanca de promotores).
+5. Decidir cuándo abrir WhatsApp al público (`WHATSAPP_CLOUD_DM_POLICY=open`
+   más `WHATSAPP_CLOUD_ALLOW_ALL_USERS=true`).
 
 ## No hacer
 

@@ -2,7 +2,7 @@
 
 > Primer tenant real del piloto. Un agente Hermes público que representa a la
 > agrupación **Rockers Kumbia** (Puebla, MX) y gestiona solicitudes de
-> contratación vía Telegram: consulta de servicios → disponibilidad →
+> contratación vía WhatsApp Cloud API: consulta de servicios → disponibilidad →
 > cotización → confirmación de apartado.
 >
 > Fuente del giro: `docs/rockers_kumbia_info-v2.json`.
@@ -13,7 +13,7 @@ Validar el corazón transaccional del diseño — el flujo **prepare → confirm
 expiración e idempotencia** — sobre un caso real pero controlado:
 
 ```text
-Promotor → Telegram → hermes-client-rockers
+Promotor → WhatsApp Cloud API → hermes-client-rockers
                           │ MCP HTTP stateless (API key tenant_agent)
                           ▼
                      Core Bridge ── PostgreSQL
@@ -69,9 +69,11 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
 - Servicio `hermes-client-rockers`: misma imagen base endurecida, volumen propio
   `hermes-client-rockers-data`, red `client-rockers-net` (**sin acceso** a
   `owner-net`, a `db-access-net` ni a `postgres-db`; sólo a `core-api`).
-- Sin dashboard, sin puertos publicados, `API_SERVER_ENABLED=false`.
+- Sin dashboard ni API server (`API_SERVER_ENABLED=false`). El webhook de
+  WhatsApp Cloud API se publica en loopback (`127.0.0.1:8090`) para pruebas y
+  se expone a Meta únicamente mediante un túnel/proxy HTTPS controlado.
 - `config.yaml` del cliente: toolsets aún más restringidos — sin `memory`
-  persistente de negocio sensible, `platform_toolsets.telegram: [clarify, todo]`
+  persistente de negocio sensible, `platform_toolsets.whatsapp_cloud: [clarify, todo]`
   (memoria sí puede quedar para contexto de conversación).
 - Seed: tenant `rockers_kumbia`, API key con rol `tenant_agent`, catálogo de
   servicios, recargos de zona y fechas bloqueadas iniciales.
@@ -106,7 +108,7 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
 | `puebla_estado` | +10% |
 | `foraneo_nacional` | +25% |
 
-## 6. Pruebas obligatorias del Core (antes de tocar Telegram)
+## 6. Pruebas obligatorias del Core (antes de activar el canal cliente)
 
 1. `get_services` devuelve catálogo del tenant correcto.
 2. `check_availability` respeta `info_blocked_dates`.
@@ -119,7 +121,7 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
 7. Un tenant no ve ni prepara datos de otro (aislamiento).
 8. `get_daily_orders`/`get_usage` del dueño reflejan las operaciones nuevas.
 
-## 7. Conversaciones de aceptación (Telegram del bot cliente)
+## 7. Conversaciones de aceptación (WhatsApp del bot cliente)
 
 1. «¿Qué servicios ofrece Rockers Kumbia?» → catálogo, sin precio cerrado.
 2. «¿Están libres el sábado 20 de diciembre?» → disponibilidad.
@@ -133,12 +135,13 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
 ## 8. Decisiones tomadas (25 nov 2026)
 
 1. **Precios seed** — aprobados tal como §5. ✅
-2. **Bot del cliente** — el dueño lo creará con @BotFather; cuando tenga el
-   token: `CLIENT_TELEGRAM_BOT_TOKEN` + `CLIENT_TELEGRAM_ALLOWED_USERS` (ID del
-   promotor que probará) en `.env.local`, luego
-   `docker compose --profile client up -d`. ⏳
-3. **Probador** — otro contacto actuará como promotor (su ID va en
-   `CLIENT_TELEGRAM_ALLOWED_USERS`). ⏳
+2. **Canal del cliente** — WhatsApp Cloud API oficial. Requiere
+   `WHATSAPP_CLOUD_PHONE_NUMBER_ID`, `WHATSAPP_CLOUD_ACCESS_TOKEN`,
+   `WHATSAPP_CLOUD_APP_SECRET` y `WHATSAPP_CLOUD_VERIFY_TOKEN` en `.env.local`,
+   más un webhook HTTPS público. ⏳
+3. **Probador/admisión** — por defecto `WHATSAPP_CLOUD_DM_POLICY=allowlist`;
+   los números autorizados van en `WHATSAPP_CLOUD_ALLOWED_USERS`. Para abrir el
+   bot al público hay que cambiarlo explícitamente a `open`. ⏳
 4. **Contactos reales** — sí, el SOUL usa los números del JSON. ✅
 
 ### Estado de implementación
@@ -154,9 +157,10 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
 | Servicio compose (perfil `client`) | ✅ Esperando token del bot |
 | Reportes del dueño con moneda + real/sintético | ✅ Verificado |
 | Paquete de intake para la banda (`docs/intake/`) | ✅ Listo para enviar |
-| WhatsApp | 📋 Decidido: Baileys piloto / Cloud API producción — ver `docs/ANALISIS_HERMES_ROCKERS.md` |
+| WhatsApp Cloud API | 🚧 Integración de cliente implementada; falta configurar Meta + túnel HTTPS y probar E2E |
 
 ## 9. Fuera de alcance de Fase 2
 
-Pagos, contratos, agenda real sincronizada, WhatsApp, CFDI, cancelación por el
-usuario, edición de catálogo por el dueño (Fase 3+).
+Pagos, contratos, agenda real sincronizada, CFDI, cancelación por el usuario,
+plantillas proactivas fuera de la ventana de 24 h y edición de catálogo por el
+dueño (Fase 3+).

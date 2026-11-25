@@ -42,15 +42,14 @@ agent:
     - bot_room
 
 platform_toolsets:
-  telegram: [clarify, todo]
+  whatsapp_cloud: [clarify, todo]
 
 approvals:
   unattended_mode: deny
 
 platforms:
-  telegram:
-    extra:
-      max_concurrent_updates: 2
+  whatsapp_cloud:
+    enabled: true
 
 mcp_servers:
   core:

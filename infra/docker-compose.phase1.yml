@@ -99,12 +99,24 @@ services:
     environment:
       API_SERVER_ENABLED: "false"
       HERMES_DASHBOARD: "0"
-      TELEGRAM_BOT_TOKEN: ${CLIENT_TELEGRAM_BOT_TOKEN:-}
-      TELEGRAM_ALLOWED_USERS: ${CLIENT_TELEGRAM_ALLOWED_USERS:-}
+      WHATSAPP_CLOUD_PHONE_NUMBER_ID: ${WHATSAPP_CLOUD_PHONE_NUMBER_ID:-}
+      WHATSAPP_CLOUD_ACCESS_TOKEN: ${WHATSAPP_CLOUD_ACCESS_TOKEN:-}
+      WHATSAPP_CLOUD_APP_ID: ${WHATSAPP_CLOUD_APP_ID:-}
+      WHATSAPP_CLOUD_APP_SECRET: ${WHATSAPP_CLOUD_APP_SECRET:-}
+      WHATSAPP_CLOUD_WABA_ID: ${WHATSAPP_CLOUD_WABA_ID:-}
+      WHATSAPP_CLOUD_VERIFY_TOKEN: ${WHATSAPP_CLOUD_VERIFY_TOKEN:-}
+      WHATSAPP_CLOUD_WEBHOOK_PORT: "8090"
+      WHATSAPP_CLOUD_WEBHOOK_PATH: ${WHATSAPP_CLOUD_WEBHOOK_PATH:-/whatsapp/webhook}
+      WHATSAPP_CLOUD_API_VERSION: ${WHATSAPP_CLOUD_API_VERSION:-v20.0}
+      WHATSAPP_CLOUD_ALLOWED_USERS: ${WHATSAPP_CLOUD_ALLOWED_USERS:-}
+      WHATSAPP_CLOUD_ALLOW_ALL_USERS: ${WHATSAPP_CLOUD_ALLOW_ALL_USERS:-false}
+      WHATSAPP_CLOUD_DM_POLICY: ${WHATSAPP_CLOUD_DM_POLICY:-allowlist}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is required}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:?OPENROUTER_MODEL is required}
       OPENROUTER_FALLBACK_MODEL: ${OPENROUTER_FALLBACK_MODEL:-}
       CLIENT_CORE_API_KEY: ${CLIENT_CORE_API_KEY:?CLIENT_CORE_API_KEY is required}
+    ports:
+      - "127.0.0.1:${WHATSAPP_CLOUD_WEBHOOK_HOST_PORT:-8090}:8090"
     volumes:
       - hermes-client-rockers-data:/opt/data
     depends_on:
@@ -112,9 +124,26 @@ services:
         condition: service_started
     networks:
       - client-rockers-net
+      - whatsapp-tunnel-net
     mem_limit: 768m
     cpus: 0.50
     pids_limit: 150
+
+  cloudflared-whatsapp:
+    profiles: ["client-whatsapp-tunnel"]
+    image: cloudflare/cloudflared:2025.11.1@sha256:89ee50efb1e9cb2ae30281a8a404fed95eb8f02f0a972617526f8c5b417acae2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      hermes-client-rockers:
+        condition: service_started
+    networks:
+      - whatsapp-tunnel-net
+    mem_limit: 128m
+    cpus: 0.10
+    pids_limit: 50
 
 networks:
   backend-net:
@@ -122,6 +151,7 @@ networks:
   owner-net:
   client-rockers-net:
   db-access-net:
+  whatsapp-tunnel-net:
 
 volumes:
   postgres-data:

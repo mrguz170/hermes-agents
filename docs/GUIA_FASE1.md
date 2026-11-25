@@ -199,14 +199,53 @@ Ya implementados en el Core (plan completo en `PLAN_FASE2.md`):
 - **`Operation` gana `Currency`/`Total`:** los reportes del dueño muestran
   totales por moneda (`totals[]`) y `isSynthetic` por tenant.
 - **Servicio `hermes-client-rockers`** (perfil `client`): plantilla en
-  `hermes-client-template/`, red `client-rockers-net`, sin puertos ni dashboard.
-  Se activa con `--profile client` cuando existan
-  `CLIENT_TELEGRAM_BOT_TOKEN` y `CLIENT_TELEGRAM_ALLOWED_USERS`.
+  `hermes-client-template/`, red `client-rockers-net`, sin dashboard. Usa
+  WhatsApp Cloud API oficial; su webhook escucha en el puerto interno 8090 y
+  se publica sólo en loopback para verificación local. Se activa con
+  `--profile client` cuando existan `WHATSAPP_CLOUD_PHONE_NUMBER_ID`,
+  `WHATSAPP_CLOUD_ACCESS_TOKEN`, `WHATSAPP_CLOUD_APP_SECRET` y
+  `WHATSAPP_CLOUD_VERIFY_TOKEN`.
+- **Servicio `cloudflared-whatsapp`** (perfil `client-whatsapp-tunnel`):
+  túnel HTTPS opcional para exponer el webhook a Meta sin abrir puertos en el
+  firewall. Corre sólo en `whatsapp-tunnel-net`: alcanza al agente cliente,
+  pero no a `core-api` ni Postgres.
 
 ```bash
-# Levantar el agente cliente (tras llenar las vars CLIENT_*)
-docker compose -f docker-compose.phase1.yml --env-file .env.local --profile client up -d
+# Levantar el agente cliente (tras llenar las vars WHATSAPP_CLOUD_*)
+docker compose -f docker-compose.phase1.yml --env-file .env.local --profile client up -d --build hermes-client-rockers
+
+# Verificar que el receptor del webhook esté activo
+curl http://127.0.0.1:8090/health
+
+# Levantar también el túnel HTTPS (requiere CLOUDFLARE_TUNNEL_TOKEN)
+docker compose -f docker-compose.phase1.yml --env-file .env.local --profile client --profile client-whatsapp-tunnel up -d
 ```
+
+### Alta de WhatsApp Cloud API
+
+1. En Meta for Developers crea/selecciona la app, habilita WhatsApp y copia
+   `Phone Number ID`, `WABA ID`, `App ID` y `App Secret`.
+2. Genera un token permanente de sistema con permiso
+   `whatsapp_business_messaging` y guárdalo en
+   `WHATSAPP_CLOUD_ACCESS_TOKEN`.
+3. Genera `WHATSAPP_CLOUD_VERIFY_TOKEN` como cadena aleatoria larga; no tiene
+   que venir de Meta, pero debe coincidir con lo configurado en el webhook.
+4. En Cloudflare Zero Trust crea un túnel gestionado remotamente y un hostname
+   público —por ejemplo `whatsapp-rockers.example.com`— cuyo servicio sea
+   `http://hermes-client-rockers:8090`. Copia el token del túnel a
+   `CLOUDFLARE_TUNNEL_TOKEN`.
+5. En Meta → WhatsApp → Configuration registra el callback
+   `https://<hostname>/whatsapp/webhook`, pega el verify token y suscríbete al
+   campo `messages`.
+6. Admisión inicial: `WHATSAPP_CLOUD_DM_POLICY=allowlist` y una lista
+   `WHATSAPP_CLOUD_ALLOWED_USERS` de números en formato internacional, separados
+   por comas. Para aceptar cualquier entrante, confirma explícitamente ambas:
+   `WHATSAPP_CLOUD_DM_POLICY=open` y `WHATSAPP_CLOUD_ALLOW_ALL_USERS=true`.
+
+Notas de operación: los mensajes entrantes no cuestan; las respuestas dentro de
+la ventana de 24 h consumen la cuota gratuita mensual de mensajes `service`.
+Meta no puede entregar webhooks directamente a `127.0.0.1`: el túnel/proxy es
+obligatorio para producción y para la prueba E2E real.
 
 ## 6. Siguientes pasos
 

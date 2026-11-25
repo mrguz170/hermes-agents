@@ -18,21 +18,22 @@
 
 ## 2. WhatsApp — decisión de arquitectura
 
-El cliente real opera por WhatsApp. Hermes soporta dos caminos:
+El cliente real opera por WhatsApp. **Decisión actual: usar WhatsApp Cloud API
+oficial desde el piloto** y descartar Baileys/QR como camino de producto.
 
-| Opción | Qué es | Pros | Contras | Cuándo |
-|---|---|---|---|---|
-| **Baileys bridge** | Emula WhatsApp Web con un número dedicado del bot. | Cero trámite, funciona hoy, mismo contenedor. | No oficial: riesgo de restricción de cuenta; usar **número dedicado** (no personal), sin envío masivo. | **Piloto** |
-| **Cloud API (Meta oficial)** | API oficial de WhatsApp Business. | Sin riesgo de ban, plantillas aprobadas, estable. | Requiere cuenta Meta Business, verificación y **webhook público** — hoy el stack no expone nada a Internet. | **Producción** |
+| Aspecto | Cloud API oficial |
+|---|---|
+| Riesgo de cuenta | Sin riesgo de bloqueo por cliente no oficial; depende de cumplir políticas de Meta. |
+| Requisitos | Cuenta Meta Business, app de Meta, número dedicado, token permanente, verificación de webhook y webhook HTTPS público. |
+| Costo de conversación | Las respuestas dentro de la ventana de 24 h son mensajes `service`: los primeros 1,000 entregados/mes por número son gratuitos; después la tarifa México publicada es aprox. **$0.1565 MXN/mensaje**. Plantillas `utility` aprox. **$0.1565 MXN** y `marketing` aprox. **$0.7298 MXN**, antes de impuestos. |
+| Limitación clave | Fuera de la ventana de 24 h iniciada por el cliente sólo se pueden enviar plantillas aprobadas. El MVP responde conversaciones entrantes, así que normalmente no necesita plantillas. |
 
-**Recomendación:** piloto en Baileys con número dedicado de la banda; migración
-a Cloud API cuando el piloto demuestre valor (entonces sí se diseña la entrada
-pública con proxy/túnel). Telegram del cliente ya quedó como superficie de
-desarrollo interno — WhatsApp es la superficie de producto.
-
-Nota de seguridad: en WhatsApp llegan mensajes de cualquier número — el
-`allowed_users` de Telegram no aplica igual; hay que definir política de
-admisión (aceptar todo entrante vs lista blanca de promotores conocidos).
+El webhook del contenedor se mantiene privado/loopback; la entrada pública se
+hace mediante Cloudflare Tunnel o un proxy HTTPS controlado. La política de
+admisión inicial es lista blanca (`WHATSAPP_CLOUD_DM_POLICY=allowlist` con
+`WHATSAPP_CLOUD_ALLOWED_USERS`); abrir el bot al público exige confirmar ambas
+(`WHATSAPP_CLOUD_DM_POLICY=open` y `WHATSAPP_CLOUD_ALLOW_ALL_USERS=true`)
+porque cualquier número de WhatsApp podría escribirle.
 
 ## 3. Alcance concreto del MVP (capacidades del agente cliente)
 
@@ -63,7 +64,7 @@ admisión (aceptar todo entrante vs lista blanca de promotores conocidos).
 
 | # | Mejora | Quién la hace | Notas |
 |---|---|---|---|
-| 1 | **WhatsApp Baileys** en `hermes-client-rockers` | Devin (config) + dueño (SIM dedicado + pairing QR) | Requiere `whatsapp` platform en el config del cliente |
+| 1 | **WhatsApp Cloud API** en `hermes-client-rockers` | Devin (config) + dueño (Meta Business, número dedicado, túnel HTTPS) | Integración implementada; falta alta en Meta y prueba E2E |
 | 2 | **FAQs en SOUL/memoria** desde `06_politicas_faq.md` devuelto | Dueño (copiar texto) o Eve con tool de edición de SOUL | Eve podría editar SOUL del cliente vía nueva tool `update_client_soul` (Fase 3) |
 | 3 | **Agenda con escritura** — que la comitiva bloquee fechas por chat | Fase 3 Core: `block_date`/`release_date` con rol `tenant_admin` | Requiere distinguir comitiva del público en el allowlist |
 | 4 | **Estado de apartado** — consultar estatus de un folio | Fase 3 Core: `get_booking_status` | Fácil: lectura de `info_event_requests` por folio |

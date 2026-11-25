@@ -141,7 +141,8 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
    más un webhook HTTPS público. ⏳
 3. **Probador/admisión** — por defecto `WHATSAPP_CLOUD_DM_POLICY=allowlist`;
    los números autorizados van en `WHATSAPP_CLOUD_ALLOWED_USERS`. Para abrir el
-   bot al público hay que cambiarlo explícitamente a `open`. ⏳
+   bot al público hay que confirmar explícitamente `WHATSAPP_CLOUD_DM_POLICY=open`
+   y `WHATSAPP_CLOUD_ALLOW_ALL_USERS=true`. ⏳
 4. **Contactos reales** — sí, el SOUL usa los números del JSON. ✅
 
 ### Estado de implementación
@@ -154,9 +155,9 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
 | `cat_musicians` + `get_musicians` (roster interno) | ✅ Implementado |
 | Regla de auditoría obligatoria (`AuditConventionsTests` + `AGENTS.md`) | ✅ Reforzada en build |
 | Plantilla Hermes cliente (`hermes-client-template/`) | ✅ Lista |
-| Servicio compose (perfil `client`) | ✅ Esperando token del bot |
+| Servicio compose (perfil `client`) | ✅ Implementado; esperando credenciales Meta/túnel |
 | Reportes del dueño con moneda + real/sintético | ✅ Verificado |
-| Paquete de intake para la banda (`docs/intake/`) | ✅ Listo para enviar |
+| Paquete de intake para la banda (`docs/intake/`) | ✅ Estandarizado `intake-v1` + validador |
 | WhatsApp Cloud API | 🚧 Integración de cliente implementada; falta configurar Meta + túnel HTTPS y probar E2E |
 
 ## 9. Fuera de alcance de Fase 2

@@ -1,0 +1,18 @@
+categoria,pregunta,respuesta_oficial,activo
+anticipo_pago,¿Se pide anticipo para apartar fecha y de cuánto es?,,si
+anticipo_pago,¿Qué formas de pago aceptan?,,si
+anticipo_pago,¿Cuándo se liquida el saldo del evento?,,si
+cancelaciones,¿Puede el cliente cambiar la fecha de su apartado?,,si
+cancelaciones,¿Qué pasa con el anticipo si el cliente cancela?,,si
+cancelaciones,¿Qué pasa si la banda debe reagendar por fuerza mayor?,,si
+logistica,¿Qué debe proporcionar el cliente para el evento?,,si
+logistica,¿Cuánto tiempo antes llega la banda al lugar?,,si
+logistica,¿Cuál es el costo de hora extra o set adicional?,,si
+cobertura,¿Hay zonas o tipos de evento que no aceptan?,,si
+cobertura,¿Tienen cupo mínimo o máximo de público y prefieren espacios abiertos o cerrados?,,si
+cobertura,¿Requieren contrato firmado?,,si
+publico,¿Hacen covers o canciones a pedido?,,si
+publico,¿Dónde se puede escuchar su música?,,si
+publico,¿Venden mercancía oficial?,,si
+presentacion,¿Cómo debe presentarse el asistente y qué frases características puede usar?,,si
+restricciones,¿Qué no debe decir ni prometer nunca el asistente?,,si

@@ -48,7 +48,7 @@ porque cualquier número de WhatsApp podría escribirle.
   (`prepare_booking`).
 - Confirmar el apartado con folio + código, idempotente (`confirm_booking`).
 - Derivar a la comitiva autorizada los temas fuera de alcance.
-- Contestar FAQs que vengan del intake (`06_politicas_faq.md`).
+- Contestar FAQs que vengan del intake (`05_politicas_faq.csv`).
 
 **No puede (y no debe):**
 
@@ -65,13 +65,13 @@ porque cualquier número de WhatsApp podría escribirle.
 | # | Mejora | Quién la hace | Notas |
 |---|---|---|---|
 | 1 | **WhatsApp Cloud API** en `hermes-client-rockers` | Devin (config) + dueño (Meta Business, número dedicado, túnel HTTPS) | Integración implementada; falta alta en Meta y prueba E2E |
-| 2 | **FAQs en SOUL/memoria** desde `06_politicas_faq.md` devuelto | Dueño (copiar texto) o Eve con tool de edición de SOUL | Eve podría editar SOUL del cliente vía nueva tool `update_client_soul` (Fase 3) |
+| 2 | **Importar intake devuelto** (`docs/intake/*.csv`) al seed real | Devin/Core | Primero validar con `tools/validate_intake.py`; después convertir CSV→seed/idempotente |
 | 3 | **Agenda con escritura** — que la comitiva bloquee fechas por chat | Fase 3 Core: `block_date`/`release_date` con rol `tenant_admin` | Requiere distinguir comitiva del público en el allowlist |
 | 4 | **Estado de apartado** — consultar estatus de un folio | Fase 3 Core: `get_booking_status` | Fácil: lectura de `info_event_requests` por folio |
 | 5 | **Anticipo/registro de pago** | Fase 4: integrar link de pago o marca `anticipo_recibido` | Fuera del piloto |
 | 6 | **Reportes del cliente para Eve** — funnel, eventos por tipo | Eve: nuevas tools `get_tenant_bookings`, `get_funnel` | Sólo lectura, agregadas |
 | 7 | **Recordatorios a músicos** (cron → WhatsApp internos) | Fase 4: `cronjob` toolset + tabla de logística | Toolset hoy deshabilitado |
-| 8 | **Cancelación por promotor** con código | Fase 4: `cancel_booking` + política del intake §2 | Requiere política de la banda |
+| 8 | **Cancelación por promotor** con código | Fase 4: `cancel_booking` + política de cancelaciones del intake | Requiere política de la banda |
 | 9 | **Multi-red** — Instagram/Facebook DM, web widget | Fase 5 | Otras plataformas Hermes |
 | 10 | **Dashboard del tenant** — la banda ve sus solicitudes | Fase 5: portal o `hermes dashboard` por cliente | Diseño multi-tenant |
 

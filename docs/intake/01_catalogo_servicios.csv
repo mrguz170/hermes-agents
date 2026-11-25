@@ -1,0 +1,5 @@
+codigo,nombre,descripcion,que_incluye,tarifa_base_mxn,duracion_minutos,activo
+evento_privado,Evento privado,Show completo para bodas XV años y celebraciones privadas,Show en vivo de la agrupación + plantilla técnica básica,35000,90,si
+baile_sonidero,Baile sonidero,Participación en baile sonidero con interacción del público,Set sonidero de 2 horas + interacción con sonido del evento,45000,120,si
+festival_publico,Festival / evento público,Presentación en ferias festivales y eventos masivos,Show formato festival de 75 minutos + riders estándar,60000,75,si
+aparicion_medios,Aparición en medios,Intervención en programas de TV y medios locales,Presentación corta + disponibilidad para entrevista,20000,45,si

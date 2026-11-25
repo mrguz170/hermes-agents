@@ -1,0 +1,4 @@
+codigo,nombre,recargo_porcentaje,activo
+puebla_local,Puebla capital,0,si
+puebla_estado,Interior del estado de Puebla,10,si
+foraneo_nacional,Foráneo nacional,25,si

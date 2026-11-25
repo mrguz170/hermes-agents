@@ -50,8 +50,12 @@ hermes/
 │   │                             platform_toolsets y servidor MCP "core"
 │   └── SOUL.md.template          Persona/instrucciones del agente dueño
 │
+├── hermes-client-template/       ★ Plantilla endurecida del agente cliente
+├── docs/intake/                  Paquete estandarizado `intake-v1` para la banda
+├── tools/validate_intake.py      Validador local del paquete intake
+│
 └── infra/                        Orquestación
-    ├── docker-compose.phase1.yml 4 servicios, 2 redes, 2 volúmenes
+    ├── docker-compose.phase1.yml Servicios Core + agentes + túnel opcional
     ├── .env.example              Plantilla de variables
     ├── .env.local                Credenciales reales (NO se comitea)
     ├── VERIFICACION_FASE1.md     Resultados de las pruebas automatizadas y curl

@@ -26,6 +26,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(builder.Configuration.GetSection("Reporting").Get<ReportingOptions>() ?? new ReportingOptions());
 builder.Services.AddSingleton(builder.Configuration.GetSection("OwnerSeed").Get<DevelopmentSeedOptions>() ?? new DevelopmentSeedOptions());
 builder.Services.AddSingleton(builder.Configuration.GetSection("Booking").Get<BookingOptions>() ?? new BookingOptions());
+builder.Services.AddSingleton(builder.Configuration.GetSection("GoogleCalendar").Get<GoogleCalendarOptions>() ?? new GoogleCalendarOptions());
 builder.Services.AddScoped<IRequestIdentityAccessor, RequestIdentityAccessor>();
 builder.Services.AddScoped<IAuditActor, RequestAuditActor>();
 builder.Services.AddScoped<IApiKeyAuthenticator, ApiKeyAuthenticator>();
@@ -33,6 +34,8 @@ builder.Services.AddScoped<IOwnerReportingQueries, OwnerReportingQueries>();
 builder.Services.AddScoped<IOwnerReportingService, OwnerReportingService>();
 builder.Services.AddScoped<IBookingStore, BookingStore>();
 builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddScoped<IBookingApprovalService, BookingApprovalService>();
+builder.Services.AddScoped<ICalendarEventWriter, GoogleCalendarEventWriter>();
 builder.Services.AddScoped<DevelopmentDataSeeder>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -42,7 +45,8 @@ builder.Services.AddHealthChecks()
 builder.Services.AddMcpServer()
     .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
     .WithTools<OwnerReportingTools>()
-    .WithTools<ClientBookingTools>();
+    .WithTools<ClientBookingTools>()
+    .WithTools<TenantAdminTools>();
 
 var app = builder.Build();
 

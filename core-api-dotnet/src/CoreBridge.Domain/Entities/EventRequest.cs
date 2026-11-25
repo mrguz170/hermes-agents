@@ -17,4 +17,12 @@ public sealed class EventRequest : AuditableEntity
     public decimal EstimatedTotalMxn { get; set; }
     public EventRequestStatus Status { get; set; }
     public DateTimeOffset ConfirmedAt { get; set; }
+    public DateTimeOffset? EventStartAt { get; set; }
+    public DateTimeOffset? EventEndAt { get; set; }
+    public string? VenueName { get; set; }
+    public string? VenueAddress { get; set; }
+    public string? CalendarEventId { get; set; }
+    public string? CalendarEventLink { get; set; }
+    public DateTimeOffset? CalendarConfirmedAt { get; set; }
+    public string? DecisionNotes { get; set; }
 }

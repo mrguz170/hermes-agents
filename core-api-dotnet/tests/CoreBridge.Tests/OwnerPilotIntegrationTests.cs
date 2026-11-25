@@ -81,16 +81,16 @@ public sealed class OwnerPilotIntegrationTests(CoreBridgeFactory factory) : ICla
         var tools = await client.ListToolsAsync();
 
         Assert.Equal(
-            ["check_availability", "confirm_booking", "get_daily_orders", "get_musicians", "get_services", "get_usage", "prepare_booking"],
+            ["accept_approved_quote", "approve_quote_request", "check_availability", "confirm_booking", "confirm_calendar_event", "get_booking_status", "get_daily_orders", "get_musicians", "get_pending_calendar_confirmations", "get_pending_quote_requests", "get_services", "get_usage", "prepare_booking", "reject_calendar_event", "reject_quote_request", "submit_booking_request"],
             tools.Select(x => x.Name).Order().ToArray());
         foreach (var tool in tools)
         {
             Assert.False(tool.ProtocolTool.Annotations?.DestructiveHint);
             Assert.Equal(
-                tool.Name is "get_daily_orders" or "get_usage" or "get_services" or "get_musicians" or "check_availability",
+                tool.Name is "get_daily_orders" or "get_usage" or "get_services" or "get_musicians" or "check_availability" or "get_booking_status" or "get_pending_calendar_confirmations" or "get_pending_quote_requests",
                 tool.ProtocolTool.Annotations?.ReadOnlyHint ?? false);
             Assert.Equal(
-                tool.Name is not "prepare_booking",
+                tool.Name is not "prepare_booking" and not "submit_booking_request",
                 tool.ProtocolTool.Annotations?.IdempotentHint ?? false);
             var properties = tool.ProtocolTool.InputSchema.GetProperty("properties").EnumerateObject().Select(x => x.Name).ToArray();
             Assert.DoesNotContain("TenantId", properties, StringComparer.OrdinalIgnoreCase);

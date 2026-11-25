@@ -59,4 +59,4 @@ mcp_servers:
     timeout: 30
     connect_timeout: 10
     tools:
-      include: [get_services, get_musicians, check_availability, prepare_booking, confirm_booking]
+      include: [get_services, get_musicians, check_availability, submit_booking_request, accept_approved_quote, get_booking_status]

@@ -163,6 +163,11 @@ public sealed class CoreBridgeDbContext(
             entity.Property(x => x.SurchargePercent).HasPrecision(5, 2);
             entity.Property(x => x.SurchargeAmountMxn).HasPrecision(18, 2);
             entity.Property(x => x.EstimatedTotalMxn).HasPrecision(18, 2);
+            entity.Property(x => x.ApprovedTotalMxn).HasPrecision(18, 2);
+            entity.Property(x => x.VenueName).HasMaxLength(200);
+            entity.Property(x => x.VenueAddress).HasMaxLength(300);
+            entity.Property(x => x.ApprovalNotes).HasMaxLength(500);
+            entity.Property(x => x.ReviewedBy).HasMaxLength(100);
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
             entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
         });
@@ -180,6 +185,11 @@ public sealed class CoreBridgeDbContext(
             entity.Property(x => x.RequesterName).HasMaxLength(200).IsRequired();
             entity.Property(x => x.RequesterContact).HasMaxLength(200).IsRequired();
             entity.Property(x => x.EstimatedTotalMxn).HasPrecision(18, 2);
+            entity.Property(x => x.VenueName).HasMaxLength(200);
+            entity.Property(x => x.VenueAddress).HasMaxLength(300);
+            entity.Property(x => x.CalendarEventId).HasMaxLength(200);
+            entity.Property(x => x.CalendarEventLink).HasMaxLength(500);
+            entity.Property(x => x.DecisionNotes).HasMaxLength(500);
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
             entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
         });

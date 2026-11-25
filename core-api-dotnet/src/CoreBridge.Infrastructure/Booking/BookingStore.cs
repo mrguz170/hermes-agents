@@ -51,4 +51,41 @@ public sealed class BookingStore(CoreBridgeDbContext dbContext) : IBookingStore
         await dbContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<BookingDraft>> GetDraftsByStatusAsync(Guid tenantId, Domain.Enums.BookingDraftStatus status, CancellationToken cancellationToken) =>
+        await dbContext.BookingDrafts.AsNoTracking()
+            .Where(x => x.TenantId == tenantId && x.Status == status)
+            .OrderBy(x => x.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<EventRequest>> GetEventRequestsByStatusAsync(Guid tenantId, Domain.Enums.EventRequestStatus status, CancellationToken cancellationToken) =>
+        await dbContext.EventRequests.AsNoTracking()
+            .Where(x => x.TenantId == tenantId && x.Status == status)
+            .OrderBy(x => x.ConfirmedAt)
+            .ToListAsync(cancellationToken);
+
+    public async Task AcceptQuoteAsync(BookingDraft draft, EventRequest request, CancellationToken cancellationToken)
+    {
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        dbContext.BookingDrafts.Update(draft);
+        dbContext.EventRequests.Add(request);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task ConfirmCalendarAsync(EventRequest request, Operation operation, CancellationToken cancellationToken)
+    {
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        dbContext.EventRequests.Update(request);
+        dbContext.Operations.Add(operation);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task SaveEventRequestAsync(EventRequest request, CancellationToken cancellationToken)
+    {
+        if (dbContext.Entry(request).State == EntityState.Detached)
+            dbContext.EventRequests.Update(request);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
 }

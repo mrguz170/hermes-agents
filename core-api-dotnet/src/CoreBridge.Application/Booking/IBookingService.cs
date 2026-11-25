@@ -30,4 +30,9 @@ public interface IBookingStore
     Task<EventRequest?> FindEventRequestByFolioAsync(Guid tenantId, string folio, CancellationToken cancellationToken);
     Task SaveDraftAsync(BookingDraft draft, CancellationToken cancellationToken);
     Task ConfirmAsync(BookingDraft draft, EventRequest request, Operation operation, CancellationToken cancellationToken);
+    Task<IReadOnlyList<BookingDraft>> GetDraftsByStatusAsync(Guid tenantId, BookingDraftStatus status, CancellationToken cancellationToken);
+    Task<IReadOnlyList<EventRequest>> GetEventRequestsByStatusAsync(Guid tenantId, EventRequestStatus status, CancellationToken cancellationToken);
+    Task AcceptQuoteAsync(BookingDraft draft, EventRequest request, CancellationToken cancellationToken);
+    Task ConfirmCalendarAsync(EventRequest request, Operation operation, CancellationToken cancellationToken);
+    Task SaveEventRequestAsync(EventRequest request, CancellationToken cancellationToken);
 }

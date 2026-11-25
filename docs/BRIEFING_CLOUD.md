@@ -15,12 +15,12 @@ con API key (el `TenantId` sale de la key, nunca del LLM).
 | Componente | Estado |
 |---|---|
 | Agente dueño "Eve" (Telegram + dashboard) | ✅ Producción local del dueño |
-| Core: reportes, auth, cuotas, auditoría, soft-delete, esquemas `platform`/`tenant` | ✅ 28/28 tests |
+| Core: reportes, auth, cuotas, auditoría, soft-delete, esquemas `platform`/`tenant` | ✅ 35/35 tests |
 | Agente cliente **Rockers Kumbia** (contratación de shows) | ✅ Core completo; WhatsApp Cloud API implementado, pendiente alta en Meta + túnel |
 | prepare→confirm idempotente (folio+código, 30 min) | ✅ Verificado E2E |
 | Paquete de intake para la banda | ✅ `docs/intake/` estandarizado `intake-v2` + validador; agenda fuera del intake |
 | WhatsApp cliente | 🚧 Cloud API oficial; falta configurar credenciales Meta y webhook público |
-| RK-Demo | 🚧 Base técnica implementada: tenant/seed/servicio compose separados; falta aprobación humana, Meta y Calendar |
+| RK-Demo | 🚧 Tenant/seed/compose separados + flujo de aprobación humana implementado y probado E2E; falta Meta, Calendar real y encendido E2E |
 | Admisión WhatsApp | ✅ Lista blanca por defecto; apertura pública queda como decisión explícita |
 
 ## Documentos de referencia (orden de lectura)
@@ -49,7 +49,7 @@ tools/             utilidades internas (`validate_intake.py`)
 ```bash
 cd core-api-dotnet
 dotnet build && dotnet format --verify-no-changes && dotnet test
-# 0 advertencias, 28/28 pruebas (Testcontainers levanta postgres:18.1 solo)
+# 0 advertencias, 35/35 pruebas (Testcontainers levanta postgres:18.1 solo)
 ```
 
 El stack completo también corre en la VM con:
@@ -78,17 +78,18 @@ workspace de Devin o crea valores de desarrollo nuevos:
 1. Implementar importador MVP de intake en el Core: Google Sheet maestro →
    exportación CSV → validación `--strict` → diff/aprobación → seed transaccional.
    Vive en Core/control plane, no en containers de cliente; ver `docs/PLAN_RK_DEMO.md`.
-2. Rediseñar el flujo comercial con aprobación humana: cotización primero al
-   propietario/comitiva, visible al cliente sólo tras aprobación; evento Calendar
-   sólo tras confirmación final. Migrar disponibilidad a fecha+hora/ubicación.
-3. Completar RK-Demo: ya existe base tenant/seed/compose separada; faltan reset
-   probado, aprobación humana, Meta de prueba y Calendar real.
-4. Integrar Google Calendar como fuente de disponibilidad y creación de eventos
-   (primero lectura; después escritura/apartado controlado).
-5. Completar alta de WhatsApp Cloud API (Meta Business, token permanente,
+2. Configurar Google Calendar real: credenciales OAuth/service account en
+   `GoogleCalendar:ServiceAccountJson` y `GoogleCalendar:CalendarId` del Core;
+   el escritor ya está implementado pero falla explícitamente sin credenciales.
+   Pendiente después: migrar `check_availability` de fecha-only a fecha+hora.
+3. Completar RK-Demo E2E: base tenant/seed/compose + aprobación humana ya
+   implementados; faltan reset probado, credenciales reales, Meta de prueba
+   y Calendar real.
+4. Completar alta de WhatsApp Cloud API (Meta Business, token permanente,
    Cloudflare Tunnel, webhook `messages`) y probar E2E.
-6. `get_booking_status` (consulta de folio por el promotor).
-7. Tools de administración para Eve/comitiva (`get_tenant_bookings`,
+5. Canal operativo para la comitiva (agente interno o mini-app) que use las
+   tools `TenantAdmin` ya implementadas en el Core.
+6. Tools de administración para Eve/comitiva (`get_tenant_bookings`,
    `update_client_soul`, aprobaciones auditables) — Fase 3, operar sin DBeaver.
 8. PWA móvil operativa — futura capa de experiencia para notificaciones,
    aprobaciones, presupuestos y folios; no prioridad inmediata ni app nativa.

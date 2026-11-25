@@ -199,6 +199,24 @@ public sealed class DevelopmentDataSeeder(
             }
         }
 
+        var adminKey = options.DemoAdminApiKey.Trim();
+        if (adminKey.Length >= 32)
+        {
+            var adminHash = ApiKeyHasher.Hash(adminKey);
+            if (!await dbContext.ApiKeys.AnyAsync(x => x.KeyHash == adminHash, cancellationToken))
+            {
+                dbContext.ApiKeys.Add(new ApiKey
+                {
+                    Id = Guid.NewGuid(),
+                    KeyHash = adminHash,
+                    Prefix = adminKey[..8],
+                    Role = ApiKeyRole.TenantAdmin,
+                    TenantId = RockersKumbiaDemoId,
+                    CreatedAt = now
+                });
+            }
+        }
+
         if (!await dbContext.EventTypes.AnyAsync(x => x.TenantId == RockersKumbiaDemoId, cancellationToken))
         {
             dbContext.EventTypes.AddRange(

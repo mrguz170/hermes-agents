@@ -23,4 +23,12 @@ public sealed class BookingDraft : AuditableEntity
     public decimal EstimatedTotalMxn { get; set; }
     public BookingDraftStatus Status { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset? EventStartAt { get; set; }
+    public DateTimeOffset? EventEndAt { get; set; }
+    public string? VenueName { get; set; }
+    public string? VenueAddress { get; set; }
+    public decimal? ApprovedTotalMxn { get; set; }
+    public string? ApprovalNotes { get; set; }
+    public DateTimeOffset? ReviewedAt { get; set; }
+    public string? ReviewedBy { get; set; }
 }

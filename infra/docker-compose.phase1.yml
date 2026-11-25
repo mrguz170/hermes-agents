@@ -37,6 +37,7 @@ services:
       OwnerSeed__ApiKey: ${CORE_API_KEY:?CORE_API_KEY is required}
       OwnerSeed__TenantApiKey: ${CLIENT_CORE_API_KEY:-}
       OwnerSeed__DemoTenantApiKey: ${CLIENT_DEMO_CORE_API_KEY:-}
+      OwnerSeed__DemoAdminApiKey: ${CLIENT_DEMO_ADMIN_CORE_API_KEY:-}
     depends_on:
       postgres-db:
         condition: service_healthy

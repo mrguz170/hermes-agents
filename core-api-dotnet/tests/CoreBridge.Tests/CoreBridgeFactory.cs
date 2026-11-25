@@ -11,6 +11,8 @@ namespace CoreBridge.Tests;
 
 public sealed class CoreBridgeFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public FakeCalendarEventWriter CalendarWriter { get; } = new();
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18.1")
         .WithDatabase("corebridge_test")
         .WithUsername("corebridge")
@@ -66,6 +68,8 @@ public sealed class CoreBridgeFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("ConnectionStrings:CoreBridge", _postgres.GetConnectionString());
         builder.UseSetting("Reporting:TimeZone", "UTC");
         builder.UseSetting("OwnerSeed:ApiKey", OwnerPilotIntegrationTests.OwnerKey);
+        builder.ConfigureServices(services =>
+            services.AddSingleton<CoreBridge.Application.Booking.ICalendarEventWriter>(CalendarWriter));
     }
 
     async Task IAsyncLifetime.DisposeAsync()

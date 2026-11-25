@@ -9,7 +9,8 @@ public enum TenantStatus
 public enum ApiKeyRole
 {
     OwnerAdmin = 1,
-    TenantAgent = 2
+    TenantAgent = 2,
+    TenantAdmin = 3
 }
 
 public enum OperationType
@@ -27,10 +28,17 @@ public enum BookingDraftStatus
 {
     Pending = 1,
     Confirmed = 2,
-    Expired = 3
+    Expired = 3,
+    PendingOwnerReview = 4,
+    QuoteApproved = 5,
+    QuoteRejected = 6,
+    ClientAccepted = 7
 }
 
 public enum EventRequestStatus
 {
-    PendingGestion = 1
+    PendingGestion = 1,
+    PendingCalendarConfirmation = 2,
+    CalendarConfirmed = 3,
+    CalendarRejected = 4
 }

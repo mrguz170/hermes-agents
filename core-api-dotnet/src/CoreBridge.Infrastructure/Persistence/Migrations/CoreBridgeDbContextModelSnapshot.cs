@@ -167,6 +167,16 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("ApprovalNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("approval_notes");
+
+                    b.Property<decimal?>("ApprovedTotalMxn")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("approved_total_mxn");
+
                     b.Property<decimal>("BasePriceMxn")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -206,6 +216,14 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly>("EventDate")
                         .HasColumnType("date")
                         .HasColumnName("event_date");
+
+                    b.Property<DateTimeOffset?>("EventEndAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("event_end_at");
+
+                    b.Property<DateTimeOffset?>("EventStartAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("event_start_at");
 
                     b.Property<string>("EventTypeCode")
                         .IsRequired()
@@ -247,6 +265,15 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("requester_name");
 
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reviewed_by");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -275,6 +302,16 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("updated_by");
+
+                    b.Property<string>("VenueAddress")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("venue_address");
+
+                    b.Property<string>("VenueName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("venue_name");
 
                     b.Property<string>("ZoneCode")
                         .IsRequired()
@@ -372,6 +409,20 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("CalendarConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("calendar_confirmed_at");
+
+                    b.Property<string>("CalendarEventId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("calendar_event_id");
+
+                    b.Property<string>("CalendarEventLink")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("calendar_event_link");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -396,6 +447,11 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasDefaultValue("sistema")
                         .HasColumnName("created_by");
 
+                    b.Property<string>("DecisionNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("decision_notes");
+
                     b.Property<decimal>("EstimatedTotalMxn")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -404,6 +460,14 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly>("EventDate")
                         .HasColumnType("date")
                         .HasColumnName("event_date");
+
+                    b.Property<DateTimeOffset?>("EventEndAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("event_end_at");
+
+                    b.Property<DateTimeOffset?>("EventStartAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("event_start_at");
 
                     b.Property<string>("EventTypeName")
                         .IsRequired()
@@ -453,6 +517,16 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("updated_by");
+
+                    b.Property<string>("VenueAddress")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("venue_address");
+
+                    b.Property<string>("VenueName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("venue_name");
 
                     b.Property<string>("ZoneCode")
                         .IsRequired()

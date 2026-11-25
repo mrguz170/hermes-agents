@@ -193,7 +193,93 @@ El reset no debe borrar `postgres-data` completo ni afectar datos productivos.
 10. Cliente recibe confirmación final.
 11. Eve/dueño plataforma muestra trazabilidad, no captura manual.
 
-## 9. Criterios de aceptación de RK-Demo
+## 9. Plan de presentación comercial
+
+### Objetivo
+
+Presentar en 12–15 minutos una experiencia creíble de principio a fin: un cliente
+escribe por WhatsApp, solicita cotización, la comitiva la aprueba, el cliente
+acepta y el evento queda confirmado en agenda. La presentación debe vender el
+flujo de negocio, no sólo mostrar un chatbot.
+
+### Uso del número de prueba
+
+El número personal aportado por el dueño de la plataforma puede usarse como
+**número receptor/probador** durante la demo, pero no debe usarse como número
+emisor del negocio si también es su WhatsApp personal. El emisor debe ser:
+
+1. preferentemente un número de prueba de Meta para desarrollo; o
+2. un número dedicado registrado en WhatsApp Business Platform/Cloud API.
+
+El número receptor se configura sólo en Meta y/o `WHATSAPP_CLOUD_ALLOWED_USERS`
+dentro de `.env.local`; no se comitea en el repositorio ni se incrusta en plantillas.
+
+### Roles de la presentación
+
+| Rol | Quién | Función |
+|---|---|---|
+| Presentador | Gustavo/Eve | narra el valor de negocio y controla la computadora |
+| Cliente | número receptor de prueba | escribe desde WhatsApp como promotor interesado |
+| Comitiva | segunda persona o el mismo presentador | aprueba/ajusta/rechaza desde el canal operativo |
+| Sistema | RK-Demo | conversa, valida, calcula, registra y agenda |
+
+Si no hay segunda persona, el presentador puede alternar entre el teléfono y la
+vista de comitiva, pero es menos elegante. Lo ideal es tener dos personas o dos
+dispositivos.
+
+### Preparación técnica mínima
+
+1. Implementar el flujo mínimo de aprobación humana en Core:
+   solicitud → aprobación comitiva → cotización visible → aceptación cliente →
+   confirmación final → evento Calendar.
+2. Crear tenant `rockers-demo` separado, con seed sintético y API key separada.
+3. Configurar Meta/WhatsApp Cloud API en ambiente de prueba:
+   app, WABA, número emisor de prueba o dedicado, token, verify token y webhook.
+4. Exponer webhook con Cloudflare Tunnel y validar firma/recepción.
+5. Agregar el número receptor como probador/allowlist en configuración local.
+6. Probar reset de demo dos veces antes de presentar.
+7. Preparar una fecha demo libre y una fecha demo ocupada.
+8. Tener respaldo grabado o capturas por si Meta/WhatsApp falla en vivo.
+
+### Guion sugerido de 12–15 minutos
+
+| Tiempo | Escena | Qué se muestra |
+|---|---|---|
+| 0:00–1:00 | Contexto | “Un promotor encuentra a Rockers Kumbia y escribe por WhatsApp.” |
+| 1:00–2:30 | Catálogo | Cliente pregunta servicios; bot responde sin inventar precios cerrados |
+| 2:30–4:30 | Disponibilidad | Cliente da fecha/hora/ubicación; bot consulta y detecta datos faltantes |
+| 4:30–5:30 | Solicitud interna | Bot confirma que enviará la solicitud a comitiva; no muestra cotización directa |
+| 5:30–7:00 | Aprobación humana | Comitiva ve solicitud, aprueba o ajusta; se evidencia control humano |
+| 7:00–8:30 | Cotización al cliente | Cliente recibe folio/código/vigencia sólo después de aprobación |
+| 8:30–9:30 | Aceptación cliente | Cliente responde folio+código; sistema registra aceptación idempotente |
+| 9:30–11:00 | Confirmación final | Comitiva confirma; Core crea evento Calendar con fecha/hora/ubicación |
+| 11:00–12:00 | Confirmación cliente | Cliente recibe mensaje final de apartado confirmado |
+| 12:00–15:00 | Valor plataforma | Eve muestra trazabilidad, control multi-tenant y visión de escalamiento |
+
+### Mensajes clave para vender
+
+- No es sólo un chatbot: es una operación comercial con control humano.
+- El cliente final no necesita instalarse nada ni entender claves/IDs.
+- La banda no pierde control de precios ni agenda.
+- El sistema evita capturas manuales repetidas y deja trazabilidad.
+- La misma arquitectura puede replicarse a otros clientes/giros como tenants.
+
+### Qué evitar durante la presentación
+
+- No mostrar API keys, tokens ni `.env.local`.
+- No usar teléfonos reales de músicos/comitiva en datos demo.
+- No editar BD manualmente en vivo; rompe la narrativa de automatización.
+- No prometer que la demo ya es producción; presentarla como piloto controlado.
+- No usar el WhatsApp personal del presentador como emisor del negocio.
+
+### Plan B si WhatsApp/Meta falla
+
+1. Mostrar la conversación en una simulación controlada o dashboard local.
+2. Usar video/capturas de una corrida real previa.
+3. Explicar el webhook y mostrar que la lógica Core/approval sí funciona.
+4. Dejar la prueba de WhatsApp real como follow-up inmediato, no bloquear la venta.
+
+## 10. Criterios de aceptación de RK-Demo
 
 - [ ] Tenant demo separado, con API key separada.
 - [ ] Sin teléfonos reales ni datos sensibles.

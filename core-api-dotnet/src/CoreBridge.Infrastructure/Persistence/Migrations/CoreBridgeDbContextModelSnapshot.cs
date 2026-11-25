@@ -98,7 +98,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_cat_api_keys_tenant_id");
 
-                    b.ToTable("cat_api_keys", (string)null);
+                    b.ToTable("cat_api_keys", "platform");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.BlockedDate", b =>
@@ -157,7 +157,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_info_blocked_dates_tenant_id_date");
 
-                    b.ToTable("info_blocked_dates", (string)null);
+                    b.ToTable("info_blocked_dates", "tenant");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.BookingDraft", b =>
@@ -298,7 +298,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_info_booking_drafts_tenant_id");
 
-                    b.ToTable("info_booking_drafts", (string)null);
+                    b.ToTable("info_booking_drafts", "tenant");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.Deployment", b =>
@@ -362,7 +362,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_info_deployments");
 
-                    b.ToTable("info_deployments", (string)null);
+                    b.ToTable("info_deployments", "platform");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.EventRequest", b =>
@@ -470,7 +470,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_info_event_requests_tenant_id");
 
-                    b.ToTable("info_event_requests", (string)null);
+                    b.ToTable("info_event_requests", "tenant");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.EventType", b =>
@@ -553,7 +553,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_cat_event_types_tenant_id_code");
 
-                    b.ToTable("cat_event_types", (string)null);
+                    b.ToTable("cat_event_types", "tenant");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.Musician", b =>
@@ -627,7 +627,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "DisplayOrder")
                         .HasDatabaseName("ix_cat_musicians_tenant_id_display_order");
 
-                    b.ToTable("cat_musicians", (string)null);
+                    b.ToTable("cat_musicians", "tenant");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.Operation", b =>
@@ -709,7 +709,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "OccurredAt")
                         .HasDatabaseName("ix_info_operations_tenant_id_occurred_at");
 
-                    b.ToTable("info_operations", (string)null);
+                    b.ToTable("info_operations", "tenant");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.Tenant", b =>
@@ -768,7 +768,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_cat_tenants");
 
-                    b.ToTable("cat_tenants", (string)null);
+                    b.ToTable("cat_tenants", "platform");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.UsageLog", b =>
@@ -850,7 +850,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "OccurredAt")
                         .HasDatabaseName("ix_info_usage_logs_tenant_id_occurred_at");
 
-                    b.ToTable("info_usage_logs", (string)null);
+                    b.ToTable("info_usage_logs", "platform");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.ZoneSurcharge", b =>
@@ -917,7 +917,7 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_cat_zone_surcharges_tenant_id_code");
 
-                    b.ToTable("cat_zone_surcharges", (string)null);
+                    b.ToTable("cat_zone_surcharges", "tenant");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.ApiKey", b =>

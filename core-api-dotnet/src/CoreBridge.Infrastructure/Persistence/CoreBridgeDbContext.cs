@@ -10,6 +10,9 @@ public sealed class CoreBridgeDbContext(
     TimeProvider timeProvider,
     IAuditActor auditActor) : DbContext(options)
 {
+    public const string PlatformSchema = "platform";
+    public const string TenantSchema = "tenant";
+
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
     public DbSet<Operation> Operations => Set<Operation>();
@@ -38,7 +41,7 @@ public sealed class CoreBridgeDbContext(
     {
         modelBuilder.Entity<Tenant>(entity =>
         {
-            entity.ToTable("cat_tenants");
+            entity.ToTable("cat_tenants", PlatformSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
@@ -48,7 +51,7 @@ public sealed class CoreBridgeDbContext(
 
         modelBuilder.Entity<ApiKey>(entity =>
         {
-            entity.ToTable("cat_api_keys");
+            entity.ToTable("cat_api_keys", PlatformSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.HasIndex(x => x.KeyHash).IsUnique();
@@ -60,7 +63,7 @@ public sealed class CoreBridgeDbContext(
 
         modelBuilder.Entity<Operation>(entity =>
         {
-            entity.ToTable("info_operations");
+            entity.ToTable("info_operations", TenantSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.HasIndex(x => new { x.TenantId, x.OccurredAt });
@@ -73,7 +76,7 @@ public sealed class CoreBridgeDbContext(
 
         modelBuilder.Entity<UsageLog>(entity =>
         {
-            entity.ToTable("info_usage_logs");
+            entity.ToTable("info_usage_logs", PlatformSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.HasIndex(x => new { x.TenantId, x.OccurredAt });
@@ -85,7 +88,7 @@ public sealed class CoreBridgeDbContext(
 
         modelBuilder.Entity<Deployment>(entity =>
         {
-            entity.ToTable("info_deployments");
+            entity.ToTable("info_deployments", PlatformSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.Property(x => x.Hostname).HasMaxLength(200).IsRequired();
@@ -95,7 +98,7 @@ public sealed class CoreBridgeDbContext(
 
         modelBuilder.Entity<EventType>(entity =>
         {
-            entity.ToTable("cat_event_types");
+            entity.ToTable("cat_event_types", TenantSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
@@ -109,7 +112,7 @@ public sealed class CoreBridgeDbContext(
 
         modelBuilder.Entity<ZoneSurcharge>(entity =>
         {
-            entity.ToTable("cat_zone_surcharges");
+            entity.ToTable("cat_zone_surcharges", TenantSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
@@ -121,7 +124,7 @@ public sealed class CoreBridgeDbContext(
 
         modelBuilder.Entity<Musician>(entity =>
         {
-            entity.ToTable("cat_musicians");
+            entity.ToTable("cat_musicians", TenantSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
@@ -133,7 +136,7 @@ public sealed class CoreBridgeDbContext(
 
         modelBuilder.Entity<BlockedDate>(entity =>
         {
-            entity.ToTable("info_blocked_dates");
+            entity.ToTable("info_blocked_dates", TenantSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.HasIndex(x => new { x.TenantId, x.Date }).IsUnique();
@@ -143,7 +146,7 @@ public sealed class CoreBridgeDbContext(
 
         modelBuilder.Entity<BookingDraft>(entity =>
         {
-            entity.ToTable("info_booking_drafts");
+            entity.ToTable("info_booking_drafts", TenantSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.HasIndex(x => x.Folio).IsUnique();
@@ -166,7 +169,7 @@ public sealed class CoreBridgeDbContext(
 
         modelBuilder.Entity<EventRequest>(entity =>
         {
-            entity.ToTable("info_event_requests");
+            entity.ToTable("info_event_requests", TenantSchema);
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.HasIndex(x => x.Folio).IsUnique();

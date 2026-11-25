@@ -155,6 +155,15 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
    propietario/comitiva → cotización aprobada visible al cliente → aceptación del
    cliente → confirmación final del propietario/comitiva → creación del evento en
    Google Calendar con fecha, hora y ubicación → aviso al cliente. ✅
+7. **Separación por esquemas PostgreSQL** — `platform` contiene control plane
+   (tenants, API keys, despliegues y uso agregado) y `tenant` contiene datos del
+   negocio cliente (catálogos, músicos/comitiva, agenda, cotizaciones, apartados
+   y operaciones). Es separación lógica preparatoria para aislamiento físico
+   futuro; no significa todavía una BD por cliente. ✅
+8. **Importador de intake** — debe vivir en Core Bridge/control plane, no en el
+   container del cliente. Primera versión: CSV exportado del Google Sheet →
+   validación strict → diff/aprobación → importación transaccional e idempotente.
+   Ver `docs/PLAN_RK_DEMO.md`. ⏳
 
 ### Flujo objetivo corregido
 
@@ -180,9 +189,9 @@ herramientas/acciones de aprobación auditables, no sólo tools del agente públ
 
 | Componente | Estado |
 |---|---|
-| Esquema (6 tablas + currency en operaciones) | ✅ Migraciones aplicadas |
+| Esquema separado `platform`/`tenant` | ✅ Migración generada y cubierta por convención |
 | Seed Rockers (tenant, key, catálogo, zonas, fechas, comitiva) | ✅ En producción local |
-| 5 herramientas MCP + prepare→confirm idempotente | ✅ 26/26 pruebas; base técnica, falta flujo de aprobación |
+| 5 herramientas MCP + prepare→confirm idempotente | ✅ 27/27 pruebas; base técnica, falta flujo de aprobación |
 | `cat_musicians` + `get_musicians` (roster interno) | ✅ Implementado |
 | Regla de auditoría obligatoria (`AuditConventionsTests` + `AGENTS.md`) | ✅ Reforzada en build |
 | Plantilla Hermes cliente (`hermes-client-template/`) | ✅ Lista |

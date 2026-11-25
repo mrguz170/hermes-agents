@@ -15,7 +15,7 @@ con API key (el `TenantId` sale de la key, nunca del LLM).
 | Componente | Estado |
 |---|---|
 | Agente dueño "Eve" (Telegram + dashboard) | ✅ Producción local del dueño |
-| Core: reportes, auth, cuotas, auditoría, soft-delete | ✅ 26/26 tests |
+| Core: reportes, auth, cuotas, auditoría, soft-delete, esquemas `platform`/`tenant` | ✅ 27/27 tests |
 | Agente cliente **Rockers Kumbia** (contratación de shows) | ✅ Core completo; WhatsApp Cloud API implementado, pendiente alta en Meta + túnel |
 | prepare→confirm idempotente (folio+código, 30 min) | ✅ Verificado E2E |
 | Paquete de intake para la banda | ✅ `docs/intake/` estandarizado `intake-v2` + validador; agenda fuera del intake |
@@ -28,8 +28,9 @@ con API key (el `TenantId` sale de la key, nunca del LLM).
    nomenclatura `cat_`/`info_`, transacciones). Violarlas rompe el build.
 2. `docs/PLAN_FASE2.md` — plan + estado de implementación + decisiones.
 3. `docs/GUIA_FASE1.md` — arquitectura completa, redes, comandos.
-4. `docs/ANALISIS_HERMES_ROCKERS.md` — alcance MVP y roadmap.
-5. `docs/rockers_kumbia_info-v2.json` — fuente del negocio.
+4. `docs/PLAN_RK_DEMO.md` — plan de RK-Demo, separación demo/producción e importador de intake.
+5. `docs/ANALISIS_HERMES_ROCKERS.md` — alcance MVP y roadmap.
+6. `docs/rockers_kumbia_info-v2.json` — fuente del negocio.
 
 ## Estructura
 
@@ -47,7 +48,7 @@ tools/             utilidades internas (`validate_intake.py`)
 ```bash
 cd core-api-dotnet
 dotnet build && dotnet format --verify-no-changes && dotnet test
-# 0 advertencias, 26/26 pruebas (Testcontainers levanta postgres:18.1 solo)
+# 0 advertencias, 27/27 pruebas (Testcontainers levanta postgres:18.1 solo)
 ```
 
 El stack completo también corre en la VM con:
@@ -71,21 +72,23 @@ workspace de Devin o crea valores de desarrollo nuevos:
 
 ## Trabajo pendiente (orden sugerido)
 
-1. Rediseñar el flujo comercial con aprobación humana: cotización primero al
+1. Implementar importador MVP de intake en el Core: Google Sheet maestro →
+   exportación CSV → validación `--strict` → diff/aprobación → seed transaccional.
+   Vive en Core/control plane, no en containers de cliente; ver `docs/PLAN_RK_DEMO.md`.
+2. Rediseñar el flujo comercial con aprobación humana: cotización primero al
    propietario/comitiva, visible al cliente sólo tras aprobación; evento Calendar
    sólo tras confirmación final. Migrar disponibilidad a fecha+hora/ubicación.
-2. Implementar importador intake: Google Sheet maestro → exportación CSV →
-   validación `--strict` → seed real, sustituyendo precios/contactos placeholder.
-3. Integrar Google Calendar como fuente de disponibilidad y creación de eventos
+3. Implementar RK-Demo como tenant separado y reseteable; ver `docs/PLAN_RK_DEMO.md`.
+4. Integrar Google Calendar como fuente de disponibilidad y creación de eventos
    (primero lectura; después escritura/apartado controlado).
-4. Completar alta de WhatsApp Cloud API (Meta Business, token permanente,
+5. Completar alta de WhatsApp Cloud API (Meta Business, token permanente,
    Cloudflare Tunnel, webhook `messages`) y probar E2E.
-5. `get_booking_status` (consulta de folio por el promotor).
-6. Tools de administración para Eve/comitiva (`get_tenant_bookings`,
+6. `get_booking_status` (consulta de folio por el promotor).
+7. Tools de administración para Eve/comitiva (`get_tenant_bookings`,
    `update_client_soul`, aprobaciones auditables) — Fase 3, operar sin DBeaver.
-7. PWA móvil operativa — futura capa de experiencia para notificaciones,
+8. PWA móvil operativa — futura capa de experiencia para notificaciones,
    aprobaciones, presupuestos y folios; no prioridad inmediata ni app nativa.
-8. Decidir cuándo abrir WhatsApp al público (`WHATSAPP_CLOUD_DM_POLICY=open`
+9. Decidir cuándo abrir WhatsApp al público (`WHATSAPP_CLOUD_DM_POLICY=open`
    más `WHATSAPP_CLOUD_ALLOW_ALL_USERS=true`).
 
 ## No hacer

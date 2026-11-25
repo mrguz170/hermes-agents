@@ -67,18 +67,19 @@ porque cualquier número de WhatsApp podría escribirle.
 
 | # | Mejora | Quién la hace | Notas |
 |---|---|---|---|
-| 1 | **Flujo de aprobación humana** — cotización primero al propietario/comitiva y evento Calendar sólo tras confirmación | Core + Eve/comitiva | Cambia prepare→confirm actual: precio/código no se muestran al cliente hasta aprobación; requiere acciones auditables |
-| 2 | **WhatsApp Cloud API** en `hermes-client-rockers` | Devin (config) + dueño (Meta Business, número dedicado, túnel HTTPS) | Integración implementada; falta alta en Meta y prueba E2E |
-| 3 | **Importar intake devuelto** (`docs/intake/*.csv` exportados del Sheet maestro) al seed real | Devin/Core | Primero validar con `tools/validate_intake.py`; después convertir CSV→seed/idempotente |
-| 4 | **Google Calendar** como fuente de disponibilidad y creación de eventos | Devin/Core + dueño/cuenta Google | Requiere migrar de fecha-only a ventanas fecha+hora con ubicación; primero lectura, después escritura controlada |
-| 5 | **Estado de apartado** — consultar estatus de un folio | Fase 3 Core: `get_booking_status` | Lectura de solicitudes/estados por folio |
-| 6 | **Tools administrativas/reportes para Eve** — funnel, eventos por tipo, gestión de solicitudes | Eve/Core | `get_tenant_bookings`, `get_funnel`, cambios de estado auditables |
-| 7 | **Recordatorios a músicos** (cron → WhatsApp internos) | Fase 4: `cronjob` toolset + tabla de logística | Toolset hoy deshabilitado |
-| 8 | **Cancelación por promotor** con código | Fase 4: `cancel_booking` + política de cancelaciones del intake | Requiere política de la banda |
-| 9 | **Anticipo/registro de pago** | Fase 4+: link de pago o marca `anticipo_recibido` | Fuera del piloto |
-| 10 | **PWA móvil operativa** — notificaciones, aprobaciones, presupuestos y folios | Fase 4/5 | No es prioridad inmediata, pero sí la capa de experiencia futura antes que una app nativa |
-| 11 | **Dashboard del tenant** — la banda ve sus solicitudes | Fase 5: portal o `hermes dashboard` por cliente | Diseño multi-tenant |
-| 12 | **Multi-red** — Instagram/Facebook DM, web widget | Fase 5+ | Otras plataformas Hermes |
+| 1 | **Importador MVP de intake** — CSV exportados del Sheet maestro → seed transaccional/idempotente en Core | Devin/Core | Prioridad alta y acotada; vive en Core/control plane, no en containers cliente; ver `PLAN_RK_DEMO.md` |
+| 2 | **Flujo de aprobación humana** — cotización primero al propietario/comitiva y evento Calendar sólo tras confirmación | Core + Eve/comitiva | Cambia prepare→confirm actual: precio/código no se muestran al cliente hasta aprobación; requiere acciones auditables |
+| 3 | **RK-Demo separado y reseteable** | Devin/Core + infra | Misma plantilla del cliente, tenant/API key/volumen/credenciales separadas; ver `PLAN_RK_DEMO.md` |
+| 4 | **WhatsApp Cloud API** en `hermes-client-rockers` | Devin (config) + dueño (Meta Business, número dedicado, túnel HTTPS) | Integración implementada; falta alta en Meta y prueba E2E |
+| 5 | **Google Calendar** como fuente de disponibilidad y creación de eventos | Devin/Core + dueño/cuenta Google | Requiere migrar de fecha-only a ventanas fecha+hora con ubicación; primero lectura, después escritura controlada |
+| 6 | **Estado de apartado** — consultar estatus de un folio | Fase 3 Core: `get_booking_status` | Lectura de solicitudes/estados por folio |
+| 7 | **Tools administrativas/reportes para Eve** — funnel, eventos por tipo, gestión de solicitudes | Eve/Core | `get_tenant_bookings`, `get_funnel`, cambios de estado auditables |
+| 8 | **Recordatorios a músicos** (cron → WhatsApp internos) | Fase 4: `cronjob` toolset + tabla de logística | Toolset hoy deshabilitado |
+| 9 | **Cancelación por promotor** con código | Fase 4: `cancel_booking` + política de cancelaciones del intake | Requiere política de la banda |
+| 10 | **Anticipo/registro de pago** | Fase 4+: link de pago o marca `anticipo_recibido` | Fuera del piloto |
+| 11 | **PWA móvil operativa** — notificaciones, aprobaciones, presupuestos y folios | Fase 4/5 | No es prioridad inmediata, pero sí la capa de experiencia futura antes que una app nativa |
+| 12 | **Dashboard del tenant** — la banda ve sus solicitudes | Fase 5: portal o `hermes dashboard` por cliente | Diseño multi-tenant |
+| 13 | **Multi-red** — Instagram/Facebook DM, web widget | Fase 5+ | Otras plataformas Hermes |
 
 ## 5. Lo que Eve (agente dueño) podría operar mañana
 

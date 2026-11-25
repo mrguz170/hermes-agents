@@ -30,8 +30,8 @@ public sealed class CoreBridgeFactory : WebApplicationFactory<Program>, IAsyncLi
         using var scope = Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<CoreBridgeDbContext>();
         await dbContext.Database.ExecuteSqlRawAsync(
-            "TRUNCATE TABLE cat_api_keys, info_operations, info_usage_logs, cat_tenants, info_deployments, " +
-            "cat_event_types, cat_zone_surcharges, cat_musicians, info_blocked_dates, info_booking_drafts, info_event_requests CASCADE;");
+            "TRUNCATE TABLE platform.cat_api_keys, tenant.info_operations, platform.info_usage_logs, platform.cat_tenants, platform.info_deployments, " +
+            "tenant.cat_event_types, tenant.cat_zone_surcharges, tenant.cat_musicians, tenant.info_blocked_dates, tenant.info_booking_drafts, tenant.info_event_requests CASCADE;");
     }
 
     public async Task UseDbAsync(Func<CoreBridgeDbContext, Task> action)

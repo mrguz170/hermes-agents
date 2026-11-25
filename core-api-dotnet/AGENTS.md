@@ -39,6 +39,22 @@ updated_by  →  idem
 Columnas y tablas en `snake_case` (EFCore.NamingConventions — automático, no
 escribir nombres a mano en migraciones nuevas).
 
+### Esquemas PostgreSQL por propiedad
+
+Toda tabla debe vivir explícitamente en uno de estos esquemas; no usar `public`
+para tablas de aplicación:
+
+| Esquema | Propiedad | Tablas actuales |
+|---|---|---|
+| `platform` | Control plane de Hermes: tenants, credenciales, despliegues, uso/costo agregado | `cat_tenants`, `cat_api_keys`, `info_deployments`, `info_usage_logs` |
+| `tenant` | Dominio operativo del negocio cliente | `cat_event_types`, `cat_zone_surcharges`, `cat_musicians`, `info_blocked_dates`, `info_booking_drafts`, `info_event_requests`, `info_operations` |
+
+`tenant` es una separación lógica de propiedad mientras coexisten varios clientes
+en una BD compartida; no sustituye aislamiento físico por tenant. Prepara la
+migración futura a esquema/BD por tenant. Nuevas tablas de aprobaciones,
+cotizaciones, agenda o catálogos del negocio van en `tenant`; nuevas tablas de
+billing, provisionamiento, API keys o telemetría de plataforma van en `platform`.
+
 ## 4. Reglas transaccionales
 
 - `TenantId` siempre proviene de la API key autenticada; nunca es argumento del

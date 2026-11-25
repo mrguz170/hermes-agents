@@ -77,6 +77,11 @@ hermes/
 - **Prefijos de tabla:** `cat_` para catálogos (`cat_tenants`, `cat_api_keys`),
   `info_` para datos de procesos/relaciones (`info_operations`, `info_usage_logs`,
   `info_deployments`). Columnas en `snake_case` vía `EFCore.NamingConventions`.
+- **Esquemas PostgreSQL por propiedad:** `platform` para control plane
+  (tenants, API keys, despliegues, uso/costo agregado) y `tenant` para dominio
+  del negocio cliente (catálogos, músicos/comitiva, cotizaciones, apartados,
+  agenda y operaciones). Es separación lógica preparatoria; no sustituye aún
+  aislamiento físico por tenant.
 - **Auditoría homologada** en todas las tablas (`AuditableEntity`):
   `is_active` (borrado lógico, nunca físico en operación normal), `created_at`,
   `updated_at`, `created_by`, `updated_by`. Las consultas llevan `HasQueryFilter`

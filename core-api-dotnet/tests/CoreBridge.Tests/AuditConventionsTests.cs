@@ -37,7 +37,44 @@ public sealed class AuditConventionsTests(CoreBridgeFactory factory) : IClassFix
             {
                 var filters = entityType.GetDeclaredQueryFilters();
                 Assert.NotEmpty(filters);
-                Assert.Contains(filters, f => f.Expression.Body.ToString()!.Contains("IsActive"));
+                Assert.Contains(filters, f => f.Expression?.Body?.ToString()?.Contains("IsActive") == true);
+            }
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
+    public async Task ApplicationTablesUsePlatformOrTenantSchemas()
+    {
+        var expectedSchemas = new Dictionary<string, string>
+        {
+            ["cat_tenants"] = CoreBridgeDbContext.PlatformSchema,
+            ["cat_api_keys"] = CoreBridgeDbContext.PlatformSchema,
+            ["info_deployments"] = CoreBridgeDbContext.PlatformSchema,
+            ["info_usage_logs"] = CoreBridgeDbContext.PlatformSchema,
+            ["cat_event_types"] = CoreBridgeDbContext.TenantSchema,
+            ["cat_zone_surcharges"] = CoreBridgeDbContext.TenantSchema,
+            ["cat_musicians"] = CoreBridgeDbContext.TenantSchema,
+            ["info_blocked_dates"] = CoreBridgeDbContext.TenantSchema,
+            ["info_booking_drafts"] = CoreBridgeDbContext.TenantSchema,
+            ["info_event_requests"] = CoreBridgeDbContext.TenantSchema,
+            ["info_operations"] = CoreBridgeDbContext.TenantSchema
+        };
+
+        await factory.UseDbAsync(db =>
+        {
+            var mappedTables = db.Model.GetEntityTypes()
+                .Where(x => x.BaseType is null)
+                .Select(x => x.GetTableName())
+                .Where(x => x is not null)
+                .Cast<string>()
+                .ToHashSet();
+
+            Assert.Equal(expectedSchemas.Keys.Order(), mappedTables.Order());
+            foreach (var entityType in db.Model.GetEntityTypes().Where(x => x.BaseType is null))
+            {
+                var tableName = entityType.GetTableName()!;
+                Assert.Equal(expectedSchemas[tableName], entityType.GetSchema());
             }
             return Task.CompletedTask;
         });
@@ -53,8 +90,15 @@ public sealed class AuditConventionsTests(CoreBridgeFactory factory) : IClassFix
             db.Tenants.Add(new Tenant { Id = tenantId, Name = "TestSoftDelete", Status = Domain.Enums.TenantStatus.Active, MonthlyQuotaUsd = 10m });
             db.EventTypes.Add(new EventType
             {
-                Id = Guid.NewGuid(), TenantId = tenantId, Code = "hidden", Name = "Oculto",
-                Description = "d", IncludesText = "i", BasePriceMxn = 1m, DurationMinutes = 1, IsActive = false
+                Id = Guid.NewGuid(),
+                TenantId = tenantId,
+                Code = "hidden",
+                Name = "Oculto",
+                Description = "d",
+                IncludesText = "i",
+                BasePriceMxn = 1m,
+                DurationMinutes = 1,
+                IsActive = false
             });
             await db.SaveChangesAsync();
         });

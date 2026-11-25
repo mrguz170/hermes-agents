@@ -15,20 +15,22 @@ El piloto está listo para operar cuando existan estas cinco cosas:
 1. Escribe al WhatsApp del asistente.
 2. Pregunta servicios, disponibilidad o precio aproximado.
 3. El asistente responde sólo con información aprobada.
-4. Si hay intención real de contratar, genera una cotización estimada con:
-   - tipo de evento,
-   - fecha,
-   - ciudad/zona,
-   - total estimado,
-   - folio,
-   - código de confirmación,
-   - vigencia.
-5. Si el promotor confirma con folio + código, el sistema registra la solicitud.
-6. La comitiva revisa y cierra por fuera: precio final, contrato, anticipo,
-   logística y detalles del evento.
+4. Si hay intención real de contratar, el asistente recaba tipo de evento,
+   fecha, horario, ubicación/ciudad y datos del solicitante.
+5. La cotización se envía primero al propietario/comitiva autorizada. El cliente
+   todavía no la ve.
+6. La comitiva la aprueba, ajusta o rechaza. **Sólo si fue aprobada**, el
+   asistente la comparte con el cliente junto con folio, código y vigencia.
+7. Si el cliente acepta con folio + código, el sistema pide confirmación final
+   al propietario/comitiva.
+8. Al confirmarse, se crea el evento en Google Calendar con fecha, hora y
+   ubicación, y el asistente informa al cliente que el apartado quedó confirmado.
+9. La comitiva cierra por fuera precio final, contrato, anticipo, logística y
+   detalles del evento.
 
 ## Qué debe revisar la comitiva
 
+- Que las cotizaciones lleguen primero a revisión y nunca directo al cliente.
 - Que las cotizaciones tengan sentido.
 - Que el asistente no prometa precio final.
 - Que las derivaciones lleguen al contacto correcto.
@@ -59,7 +61,9 @@ Reporten con captura y hora aproximada cuando el asistente:
 
 ## Límites del piloto
 
-- La cotización siempre es estimada.
+- La cotización siempre es estimada hasta aprobación humana.
+- La cotización no se muestra al cliente si el propietario/comitiva no la aprobó.
+- El evento en Calendar no se crea sin confirmación del propietario/comitiva.
 - El apartado queda pendiente de gestión humana.
 - El asistente no cobra ni confirma anticipos.
 - El asistente no cancela eventos.

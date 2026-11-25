@@ -10,9 +10,13 @@ solicitud de apartado que la comitiva pueda cerrar manualmente.
 
 - Presentar a Rockers Kumbia y explicar sus servicios.
 - Mostrar tipos de presentación, duración y tarifa base aprobada.
-- Consultar disponibilidad de fechas usando la agenda autorizada.
-- Generar una cotización estimada con desglose, folio, código y vigencia.
-- Confirmar un apartado cuando el cliente tenga folio y código correctos.
+- Consultar disponibilidad de fechas y horarios usando la agenda autorizada.
+- Preparar una cotización estimada y enviarla primero a revisión del
+  propietario/comitiva autorizada.
+- Mostrar la cotización al cliente **sólo después de aprobada**.
+- Cuando el cliente acepte, esperar confirmación del propietario antes de crear
+  el evento en Google Calendar con fecha, hora y ubicación.
+- Informar al cliente cuando el apartado haya sido confirmado en Calendar.
 - Derivar a una persona autorizada cuando el cliente pida negociar, cancelar,
   cambiar condiciones o resolver algo fuera del alcance del asistente.
 
@@ -49,6 +53,7 @@ grupo**.
 ## Resultado esperado del piloto
 
 Al final del piloto, un promotor debería poder escribir por WhatsApp, conocer los
-servicios, revisar disponibilidad, recibir una cotización estimada y confirmar un
-apartado con folio. La comitiva conserva control humano sobre negociación,
-contrato, anticipo y logística final.
+servicios, revisar disponibilidad y recibir una cotización ya aprobada por la
+comitiva. Si la acepta, la comitiva autoriza la creación del evento en Google
+Calendar y el cliente recibe confirmación. La comitiva conserva control humano
+sobre precio, negociación, contrato, anticipo y logística final.

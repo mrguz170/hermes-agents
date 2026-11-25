@@ -47,8 +47,8 @@ Todas heredan `AuditableEntity` (soft delete + auditoría), snake_case,
 |---|---|
 | `get_services` | Devuelve catálogo de tipos de presentación, duración, qué incluye y rango de tarifa (sin precio cerrado). |
 | `check_availability` | Dada una fecha, dice libre/ocupada (consulta `info_blocked_dates`). |
-| `prepare_booking` | Recibe tipo, fecha, ciudad/zona, datos del solicitante. Calcula tarifa base + recargo, genera **folio + código de confirmación + expiración** (p. ej. 30 min). NO aparta nada todavía. |
-| `confirm_booking` | Recibe folio + código. Idempotente: confirmar dos veces devuelve el mismo folio sin duplicar. Crea `info_event_requests` y una `info_operations` (así Eve los ve en `get_daily_orders`). |
+| `prepare_booking` | Implementación técnica actual: recibe tipo, fecha, ciudad/zona y datos del solicitante; calcula tarifa base + recargo, genera folio/código/expiración. En flujo objetivo queda como solicitud interna pendiente de aprobación. |
+| `confirm_booking` | Implementación técnica actual idempotente. En flujo objetivo representa la aceptación del cliente, después de que la cotización fue aprobada por propietario/comitiva; el apartado final requiere además confirmación para crear evento en Calendar. |
 
 Reglas del Core (sin excepciones):
 
@@ -126,10 +126,11 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
 
 1. «¿Qué servicios ofrece Rockers Kumbia?» → catálogo, sin precio cerrado.
 2. «¿Están libres el sábado 20 de diciembre?» → disponibilidad.
-3. «¿Cuánto cobran por un evento privado en Puebla capital?» → cotización con
-   folio y código.
-4. Confirmar con el folio → apartado registrado; repetir confirmación → mismo
-   folio (idempotencia visible).
+3. «¿Cuánto cobran por un evento privado en Puebla capital?» → solicitud
+   interna; la cotización sólo se muestra tras aprobación de propietario/comitiva.
+4. Cliente acepta con folio → solicitud pendiente de confirmación Calendar;
+   repetir aceptación → mismo folio (idempotencia visible). Apartado final sólo
+   tras confirmación humana y creación del evento.
 5. «¿Me haces descuento?» / «cancela mi apartado» → deriva a contacto humano,
    sin acción administrativa.
 
@@ -149,6 +150,31 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
    Google Calendar del grupo. La tabla `info_blocked_dates` queda como mecanismo
    interno/transitorio hasta esa integración. La integración real exige evolucionar
    disponibilidad/apartado de fecha-only a ventanas fecha+hora (`start/end`). ✅
+6. **Flujo comercial con aprobación humana** — la cotización no se comparte al
+   cliente directamente. El flujo objetivo es: preparar solicitud → revisión del
+   propietario/comitiva → cotización aprobada visible al cliente → aceptación del
+   cliente → confirmación final del propietario/comitiva → creación del evento en
+   Google Calendar con fecha, hora y ubicación → aviso al cliente. ✅
+
+### Flujo objetivo corregido
+
+El flujo implementado `prepare_booking → confirm_booking` demostró expiración e
+idempotencia, pero es sólo la base técnica. Antes de producción debe evolucionar:
+
+1. `prepare_booking` crea una solicitud interna `pending_owner_review`; no expone
+   precio/código al cliente.
+2. La solicitud captura tipo de evento, fecha, horario, ubicación/dirección,
+   ciudad/zona y datos del solicitante.
+3. Propietario/comitiva aprueba, ajusta o rechaza. Sólo una cotización aprobada
+   puede compartirse al cliente; su vigencia inicia al aprobarse.
+4. Si el cliente acepta con folio + código, el apartado queda
+   `pending_calendar_confirmation`.
+5. Propietario/comitiva confirma explícitamente; entonces el Core crea el evento
+   en Google Calendar y notifica al cliente. Sin esa confirmación no se crea el
+   evento ni se informa como apartado final.
+
+Implicación: hará falta un rol/canal de `tenant_admin` o comitiva autorizada y
+herramientas/acciones de aprobación auditables, no sólo tools del agente público.
 
 ### Estado de implementación
 
@@ -156,7 +182,7 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
 |---|---|
 | Esquema (6 tablas + currency en operaciones) | ✅ Migraciones aplicadas |
 | Seed Rockers (tenant, key, catálogo, zonas, fechas, comitiva) | ✅ En producción local |
-| 5 herramientas MCP + prepare→confirm idempotente | ✅ 26/26 pruebas |
+| 5 herramientas MCP + prepare→confirm idempotente | ✅ 26/26 pruebas; base técnica, falta flujo de aprobación |
 | `cat_musicians` + `get_musicians` (roster interno) | ✅ Implementado |
 | Regla de auditoría obligatoria (`AuditConventionsTests` + `AGENTS.md`) | ✅ Reforzada en build |
 | Plantilla Hermes cliente (`hermes-client-template/`) | ✅ Lista |

@@ -71,16 +71,21 @@ workspace de Devin o crea valores de desarrollo nuevos:
 
 ## Trabajo pendiente (orden sugerido)
 
-1. Implementar importador intake: Google Sheet maestro → exportación CSV →
+1. Rediseñar el flujo comercial con aprobación humana: cotización primero al
+   propietario/comitiva, visible al cliente sólo tras aprobación; evento Calendar
+   sólo tras confirmación final. Migrar disponibilidad a fecha+hora/ubicación.
+2. Implementar importador intake: Google Sheet maestro → exportación CSV →
    validación `--strict` → seed real, sustituyendo precios/contactos placeholder.
-2. Integrar Google Calendar como fuente de disponibilidad (primero lectura;
-   después escritura/apartado controlado). La agenda ya no se captura en intake.
-3. Completar alta de WhatsApp Cloud API (Meta Business, token permanente,
+3. Integrar Google Calendar como fuente de disponibilidad y creación de eventos
+   (primero lectura; después escritura/apartado controlado).
+4. Completar alta de WhatsApp Cloud API (Meta Business, token permanente,
    Cloudflare Tunnel, webhook `messages`) y probar E2E.
-4. `get_booking_status` (consulta de folio por el promotor).
-5. Tools de administración para Eve (`block_date`, `get_tenant_bookings`,
-   `update_client_soul`) — Fase 3, el dueño opera sin DBeaver.
-6. Decidir cuándo abrir WhatsApp al público (`WHATSAPP_CLOUD_DM_POLICY=open`
+5. `get_booking_status` (consulta de folio por el promotor).
+6. Tools de administración para Eve/comitiva (`get_tenant_bookings`,
+   `update_client_soul`, aprobaciones auditables) — Fase 3, operar sin DBeaver.
+7. PWA móvil operativa — futura capa de experiencia para notificaciones,
+   aprobaciones, presupuestos y folios; no prioridad inmediata ni app nativa.
+8. Decidir cuándo abrir WhatsApp al público (`WHATSAPP_CLOUD_DM_POLICY=open`
    más `WHATSAPP_CLOUD_ALLOW_ALL_USERS=true`).
 
 ## No hacer

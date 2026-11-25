@@ -1,0 +1,63 @@
+model:
+  provider: openrouter
+  default: "${OPENROUTER_MODEL}"
+  base_url: ""
+  api_mode: chat_completions
+
+fallback_model:
+  provider: openrouter
+  model: "${OPENROUTER_FALLBACK_MODEL}"
+
+agent:
+  max_turns: 10
+  disabled_toolsets:
+    - terminal
+    - browser
+    - file
+    - code_execution
+    - delegation
+    - cronjob
+    - web
+    - search
+    - x_search
+    - skills
+    - session_search
+    - vision
+    - video
+    - image_gen
+    - video_gen
+    - computer_use
+    - connections
+    - catalog
+    - coding
+    - debugging
+    - kanban
+    - project
+    - desktop_ui
+    - discord
+    - discord_admin
+    - feishu_doc
+    - feishu_drive
+    - tts
+    - bot_room
+
+platform_toolsets:
+  telegram: [clarify, todo]
+
+approvals:
+  unattended_mode: deny
+
+platforms:
+  telegram:
+    extra:
+      max_concurrent_updates: 2
+
+mcp_servers:
+  core:
+    url: "http://core-api:8080/mcp"
+    headers:
+      X-Api-Key: "${CLIENT_CORE_API_KEY}"
+    timeout: 30
+    connect_timeout: 10
+    tools:
+      include: [get_services, get_musicians, check_availability, prepare_booking, confirm_booking]

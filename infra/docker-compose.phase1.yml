@@ -1,0 +1,129 @@
+name: hermes-owner-pilot
+
+x-core-build: &core-build
+  build:
+    context: ..
+    dockerfile: core-api-dotnet/Dockerfile
+
+services:
+  postgres-db:
+    image: postgres:18.1@sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: corebridge
+      POSTGRES_USER: corebridge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    networks:
+      - backend-net
+      - db-access-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U corebridge -d corebridge"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  core-seed:
+    <<: *core-build
+    command: ["--seed-only"]
+    restart: "no"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__CoreBridge: "Host=postgres-db;Port=5432;Database=corebridge;Username=corebridge;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+      OwnerSeed__ApiKey: ${CORE_API_KEY:?CORE_API_KEY is required}
+      OwnerSeed__TenantApiKey: ${CLIENT_CORE_API_KEY:-}
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    networks:
+      - backend-net
+
+  core-api:
+    <<: *core-build
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__CoreBridge: "Host=postgres-db;Port=5432;Database=corebridge;Username=corebridge;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+      Reporting__TimeZone: ${REPORTING_TIMEZONE:-UTC}
+    ports:
+      - "127.0.0.1:5080:8080"
+    depends_on:
+      core-seed:
+        condition: service_completed_successfully
+    networks:
+      - backend-net
+      - owner-net
+      - client-rockers-net
+
+  hermes-owner:
+    build:
+      context: ..
+      dockerfile: hermes-template/Dockerfile
+    restart: unless-stopped
+    command: ["gateway", "run"]
+    environment:
+      API_SERVER_ENABLED: "false"
+      HERMES_DASHBOARD: "1"
+      HERMES_DASHBOARD_BASIC_AUTH_USERNAME: ${DASHBOARD_USER:-admin}
+      HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: ${DASHBOARD_PASSWORD:?DASHBOARD_PASSWORD is required}
+      HERMES_DASHBOARD_SESSION_TOKEN: ${DASHBOARD_SESSION_TOKEN:?DASHBOARD_SESSION_TOKEN is required}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?TELEGRAM_BOT_TOKEN is required}
+      TELEGRAM_ALLOWED_USERS: ${TELEGRAM_ALLOWED_USERS:?TELEGRAM_ALLOWED_USERS is required}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is required}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:?OPENROUTER_MODEL is required}
+      CORE_API_KEY: ${CORE_API_KEY:?CORE_API_KEY is required}
+    ports:
+      - "127.0.0.1:9119:9119"
+    volumes:
+      - hermes-owner-data:/opt/data
+    depends_on:
+      core-api:
+        condition: service_started
+    networks:
+      - owner-net
+    mem_limit: 768m
+    cpus: 0.50
+    pids_limit: 150
+
+  hermes-client-rockers:
+    profiles: ["client"]
+    build:
+      context: ..
+      dockerfile: hermes-client-template/Dockerfile
+    restart: unless-stopped
+    command: ["gateway", "run"]
+    environment:
+      API_SERVER_ENABLED: "false"
+      HERMES_DASHBOARD: "0"
+      TELEGRAM_BOT_TOKEN: ${CLIENT_TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_USERS: ${CLIENT_TELEGRAM_ALLOWED_USERS:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is required}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:?OPENROUTER_MODEL is required}
+      OPENROUTER_FALLBACK_MODEL: ${OPENROUTER_FALLBACK_MODEL:-}
+      CLIENT_CORE_API_KEY: ${CLIENT_CORE_API_KEY:?CLIENT_CORE_API_KEY is required}
+    volumes:
+      - hermes-client-rockers-data:/opt/data
+    depends_on:
+      core-api:
+        condition: service_started
+    networks:
+      - client-rockers-net
+    mem_limit: 768m
+    cpus: 0.50
+    pids_limit: 150
+
+networks:
+  backend-net:
+    internal: true
+  owner-net:
+  client-rockers-net:
+  db-access-net:
+
+volumes:
+  postgres-data:
+  hermes-owner-data:
+  hermes-client-rockers-data:

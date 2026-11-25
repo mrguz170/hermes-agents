@@ -1,0 +1,162 @@
+# Plan Fase 2 — Agente cliente: Rockers Kumbia
+
+> Primer tenant real del piloto. Un agente Hermes público que representa a la
+> agrupación **Rockers Kumbia** (Puebla, MX) y gestiona solicitudes de
+> contratación vía Telegram: consulta de servicios → disponibilidad →
+> cotización → confirmación de apartado.
+>
+> Fuente del giro: `docs/rockers_kumbia_info-v2.json`.
+
+## 1. Objetivo
+
+Validar el corazón transaccional del diseño — el flujo **prepare → confirm con
+expiración e idempotencia** — sobre un caso real pero controlado:
+
+```text
+Promotor → Telegram → hermes-client-rockers
+                          │ MCP HTTP stateless (API key tenant_agent)
+                          ▼
+                     Core Bridge ── PostgreSQL
+        (catálogo, agenda, cotización, apartado, idempotencia)
+```
+
+Y como efecto colateral: el agente dueño (Eve) empieza a reportar
+**operaciones reales** en lugar de datos sintéticos.
+
+## 2. Adaptación del modelo de negocio
+
+El JSON no describe productos con precio de lista — describe **servicios con
+tarifa negociable**. El modelo propuesto:
+
+### Nuevas tablas
+
+| Tabla | Contenido |
+|---|---|
+| `cat_event_types` | Tipos de presentación: `evento_privado`, `baile_sonidero`, `festival_publico`, `aparicion_medios`. Tarifa base MXN, duración estándar, qué incluye. |
+| `cat_zone_surcharges` | Recargo por zona: `puebla_local` (0%), `puebla_estado` (+10%), `foraneo_nacional` (+25%). Representa transporte/logística, no precio final. |
+| `info_blocked_dates` | Fechas de agenda no disponibles (eventos ya confirmados, ensayos, TV). |
+| `info_booking_drafts` | Borradores de `prepare_booking`: folio, desglose, datos del evento, código de confirmación, expira, versión, estado. |
+| `info_event_requests` | Apartados confirmados: folio único, fecha, ciudad, datos del solicitante, monto estimado, estado (`pendiente_gestion`). |
+
+Todas heredan `AuditableEntity` (soft delete + auditoría), snake_case,
+`NUMERIC` en montos, `TIMESTAMPTZ` en fechas.
+
+### Herramientas MCP nuevas (scope `tenant_agent`, aisladas por tenant)
+
+| Herramienta | Qué hace |
+|---|---|
+| `get_services` | Devuelve catálogo de tipos de presentación, duración, qué incluye y rango de tarifa (sin precio cerrado). |
+| `check_availability` | Dada una fecha, dice libre/ocupada (consulta `info_blocked_dates`). |
+| `prepare_booking` | Recibe tipo, fecha, ciudad/zona, datos del solicitante. Calcula tarifa base + recargo, genera **folio + código de confirmación + expiración** (p. ej. 30 min). NO aparta nada todavía. |
+| `confirm_booking` | Recibe folio + código. Idempotente: confirmar dos veces devuelve el mismo folio sin duplicar. Crea `info_event_requests` y una `info_operations` (así Eve los ve en `get_daily_orders`). |
+
+Reglas del Core (sin excepciones):
+
+- `TenantId` sólo de la API key — el LLM nunca lo elige.
+- Montos siempre calculados en C#; el agente nunca "inventa" un precio.
+- `confirm_booking` exige folio + código vigente; borrador expirado = error claro.
+- Confirmación duplicada (mismo folio) → misma respuesta, sin segunda operación.
+- La cotización es **estimada y no vinculante**: el apartado queda
+  `pendiente_gestion` hasta que un contacto humano de la banda cierre.
+
+## 3. Infraestructura
+
+```
+postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [existente]
+                          └── hermes-client-rockers (client-rockers-net) [nuevo]
+```
+
+- Servicio `hermes-client-rockers`: misma imagen base endurecida, volumen propio
+  `hermes-client-rockers-data`, red `client-rockers-net` (**sin acceso** a
+  `owner-net`, a `db-access-net` ni a `postgres-db`; sólo a `core-api`).
+- Sin dashboard, sin puertos publicados, `API_SERVER_ENABLED=false`.
+- `config.yaml` del cliente: toolsets aún más restringidos — sin `memory`
+  persistente de negocio sensible, `platform_toolsets.telegram: [clarify, todo]`
+  (memoria sí puede quedar para contexto de conversación).
+- Seed: tenant `rockers_kumbia`, API key con rol `tenant_agent`, catálogo de
+  servicios, recargos de zona y fechas bloqueadas iniciales.
+- Seed/rollback: `CoreBridgeFactory` actualizado con las nuevas tablas.
+
+## 4. SOUL.md del cliente
+
+- Se presenta como asistente de contratación de **Rockers Kumbia**
+  (cumbia sonidera con energía de rock, Puebla).
+- Público general: tono festivo, breve, en español.
+- Nunca cotiza precio final sin pasar por `prepare_booking`; el desglose que
+  muestra proviene de la herramienta.
+- Siempre aclara que la cotización es estimada y el apartado se confirma con
+  folio + código.
+- Para temas fuera de alcance (negociar precio, contratos, medios) deriva a los
+  contactos autorizados del JSON: Contacto General, Brenda Torres,
+  Lomi Rodríguez, Oscar Ávalo.
+- No habla de otros tenants, de la plataforma ni de sus herramientas internas.
+
+## 5. Catálogo seed propuesto (MXN, ajustable)
+
+| Tipo | Tarifa base | Duración | Incluye |
+|---|---|---|---|
+| `evento_privado` | $35,000 | 90 min | Show completo, plantilla técnica básica |
+| `baile_sonidero` | $45,000 | 2 h | Set sonidero + interacción con sonido |
+| `festival_publico` | $60,000 | 75 min | Show festival, riders estándar |
+| `aparicion_medios` | $20,000 | 45 min | Intervención/TV, caché corto |
+
+| Zona | Recargo |
+|---|---|
+| `puebla_local` | +0% |
+| `puebla_estado` | +10% |
+| `foraneo_nacional` | +25% |
+
+## 6. Pruebas obligatorias del Core (antes de tocar Telegram)
+
+1. `get_services` devuelve catálogo del tenant correcto.
+2. `check_availability` respeta `info_blocked_dates`.
+3. `prepare_booking` calcula base + zona correctamente; expira en el tiempo
+   configurado.
+4. `confirm_booking` con folio+código válido → una sola `info_event_requests`
+   y una sola `info_operations`.
+5. `confirm_booking` duplicado → mismo folio, cero duplicados (idempotencia).
+6. `confirm_booking` con código/folio incorrecto o expirado → rechazo.
+7. Un tenant no ve ni prepara datos de otro (aislamiento).
+8. `get_daily_orders`/`get_usage` del dueño reflejan las operaciones nuevas.
+
+## 7. Conversaciones de aceptación (Telegram del bot cliente)
+
+1. «¿Qué servicios ofrece Rockers Kumbia?» → catálogo, sin precio cerrado.
+2. «¿Están libres el sábado 20 de diciembre?» → disponibilidad.
+3. «¿Cuánto cobran por un evento privado en Puebla capital?» → cotización con
+   folio y código.
+4. Confirmar con el folio → apartado registrado; repetir confirmación → mismo
+   folio (idempotencia visible).
+5. «¿Me haces descuento?» / «cancela mi apartado» → deriva a contacto humano,
+   sin acción administrativa.
+
+## 8. Decisiones tomadas (25 nov 2026)
+
+1. **Precios seed** — aprobados tal como §5. ✅
+2. **Bot del cliente** — el dueño lo creará con @BotFather; cuando tenga el
+   token: `CLIENT_TELEGRAM_BOT_TOKEN` + `CLIENT_TELEGRAM_ALLOWED_USERS` (ID del
+   promotor que probará) en `.env.local`, luego
+   `docker compose --profile client up -d`. ⏳
+3. **Probador** — otro contacto actuará como promotor (su ID va en
+   `CLIENT_TELEGRAM_ALLOWED_USERS`). ⏳
+4. **Contactos reales** — sí, el SOUL usa los números del JSON. ✅
+
+### Estado de implementación
+
+| Componente | Estado |
+|---|---|
+| Esquema (6 tablas + currency en operaciones) | ✅ Migraciones aplicadas |
+| Seed Rockers (tenant, key, catálogo, zonas, fechas, comitiva) | ✅ En producción local |
+| 5 herramientas MCP + prepare→confirm idempotente | ✅ 26/26 pruebas |
+| `cat_musicians` + `get_musicians` (roster interno) | ✅ Implementado |
+| Regla de auditoría obligatoria (`AuditConventionsTests` + `AGENTS.md`) | ✅ Reforzada en build |
+| Plantilla Hermes cliente (`hermes-client-template/`) | ✅ Lista |
+| Servicio compose (perfil `client`) | ✅ Esperando token del bot |
+| Reportes del dueño con moneda + real/sintético | ✅ Verificado |
+| Paquete de intake para la banda (`docs/intake/`) | ✅ Listo para enviar |
+| WhatsApp | 📋 Decidido: Baileys piloto / Cloud API producción — ver `docs/ANALISIS_HERMES_ROCKERS.md` |
+
+## 9. Fuera de alcance de Fase 2
+
+Pagos, contratos, agenda real sincronizada, WhatsApp, CFDI, cancelación por el
+usuario, edición de catálogo por el dueño (Fase 3+).

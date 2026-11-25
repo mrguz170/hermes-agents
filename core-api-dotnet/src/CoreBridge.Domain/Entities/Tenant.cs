@@ -1,0 +1,11 @@
+using CoreBridge.Domain.Enums;
+
+namespace CoreBridge.Domain.Entities;
+
+public sealed class Tenant : AuditableEntity
+{
+    public Guid Id { get; set; }
+    public required string Name { get; set; }
+    public TenantStatus Status { get; set; }
+    public decimal MonthlyQuotaUsd { get; set; }
+}

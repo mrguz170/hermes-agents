@@ -1,0 +1,214 @@
+using CoreBridge.Application.Auditing;
+using CoreBridge.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace CoreBridge.Infrastructure.Persistence;
+
+public sealed class CoreBridgeDbContext(
+    DbContextOptions<CoreBridgeDbContext> options,
+    TimeProvider timeProvider,
+    IAuditActor auditActor) : DbContext(options)
+{
+    public DbSet<Tenant> Tenants => Set<Tenant>();
+    public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
+    public DbSet<Operation> Operations => Set<Operation>();
+    public DbSet<UsageLog> UsageLogs => Set<UsageLog>();
+    public DbSet<Deployment> Deployments => Set<Deployment>();
+    public DbSet<EventType> EventTypes => Set<EventType>();
+    public DbSet<ZoneSurcharge> ZoneSurcharges => Set<ZoneSurcharge>();
+    public DbSet<Musician> Musicians => Set<Musician>();
+    public DbSet<BlockedDate> BlockedDates => Set<BlockedDate>();
+    public DbSet<BookingDraft> BookingDrafts => Set<BookingDraft>();
+    public DbSet<EventRequest> EventRequests => Set<EventRequest>();
+
+    public override int SaveChanges()
+    {
+        StampAudit();
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        StampAudit();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Tenant>(entity =>
+        {
+            entity.ToTable("cat_tenants");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.MonthlyQuotaUsd).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<ApiKey>(entity =>
+        {
+            entity.ToTable("cat_api_keys");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => x.KeyHash).IsUnique();
+            entity.Property(x => x.KeyHash).HasMaxLength(64).IsRequired();
+            entity.Property(x => x.Prefix).HasMaxLength(16).IsRequired();
+            entity.Property(x => x.Role).HasConversion<string>().HasMaxLength(32);
+            entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Operation>(entity =>
+        {
+            entity.ToTable("info_operations");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => new { x.TenantId, x.OccurredAt });
+            entity.Property(x => x.Type).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.Total).HasPrecision(18, 2);
+            entity.Property(x => x.Currency).HasMaxLength(3).HasDefaultValue("USD").IsRequired();
+            entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<UsageLog>(entity =>
+        {
+            entity.ToTable("info_usage_logs");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => new { x.TenantId, x.OccurredAt });
+            entity.Property(x => x.Source).HasMaxLength(64).IsRequired();
+            entity.Property(x => x.Model).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.CostUsd).HasPrecision(18, 6);
+            entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Deployment>(entity =>
+        {
+            entity.ToTable("info_deployments");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.Property(x => x.Hostname).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.Environment).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.AppVersion).HasMaxLength(50).IsRequired();
+        });
+
+        modelBuilder.Entity<EventType>(entity =>
+        {
+            entity.ToTable("cat_event_types");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+            entity.Property(x => x.Code).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.Description).HasMaxLength(500).IsRequired();
+            entity.Property(x => x.IncludesText).HasMaxLength(500).IsRequired();
+            entity.Property(x => x.BasePriceMxn).HasPrecision(18, 2);
+            entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ZoneSurcharge>(entity =>
+        {
+            entity.ToTable("cat_zone_surcharges");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+            entity.Property(x => x.Code).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.Percent).HasPrecision(5, 2);
+            entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Musician>(entity =>
+        {
+            entity.ToTable("cat_musicians");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.Role).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.Phone).HasMaxLength(50);
+            entity.HasIndex(x => new { x.TenantId, x.DisplayOrder });
+            entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<BlockedDate>(entity =>
+        {
+            entity.ToTable("info_blocked_dates");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => new { x.TenantId, x.Date }).IsUnique();
+            entity.Property(x => x.Reason).HasMaxLength(200);
+            entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<BookingDraft>(entity =>
+        {
+            entity.ToTable("info_booking_drafts");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => x.Folio).IsUnique();
+            entity.Property(x => x.Folio).HasMaxLength(40).IsRequired();
+            entity.Property(x => x.ConfirmationCode).HasMaxLength(10).IsRequired();
+            entity.Property(x => x.EventTypeCode).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.EventTypeName).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.ZoneCode).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.ZoneName).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.City).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.RequesterName).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.RequesterContact).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.BasePriceMxn).HasPrecision(18, 2);
+            entity.Property(x => x.SurchargePercent).HasPrecision(5, 2);
+            entity.Property(x => x.SurchargeAmountMxn).HasPrecision(18, 2);
+            entity.Property(x => x.EstimatedTotalMxn).HasPrecision(18, 2);
+            entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
+            entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<EventRequest>(entity =>
+        {
+            entity.ToTable("info_event_requests");
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => x.Folio).IsUnique();
+            entity.Property(x => x.Folio).HasMaxLength(40).IsRequired();
+            entity.Property(x => x.EventTypeName).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.ZoneCode).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.City).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.RequesterName).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.RequesterContact).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.EstimatedTotalMxn).HasPrecision(18, 2);
+            entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
+            entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+
+    private void StampAudit()
+    {
+        var now = timeProvider.GetUtcNow();
+        var actor = auditActor.Name;
+        foreach (var entry in ChangeTracker.Entries<AuditableEntity>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                if (entry.Entity.CreatedAt == default)
+                    entry.Entity.CreatedAt = now;
+                if (entry.Entity.CreatedBy is "sistema")
+                    entry.Entity.CreatedBy = actor;
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.UpdatedAt = now;
+                entry.Entity.UpdatedBy = actor;
+            }
+        }
+    }
+
+    private static void AuditConfig<T>(EntityTypeBuilder<T> entity) where T : AuditableEntity
+    {
+        entity.HasQueryFilter(x => x.IsActive);
+        entity.Property(x => x.IsActive).HasDefaultValue(true);
+        entity.Property(x => x.CreatedAt).HasDefaultValueSql("now()");
+        entity.Property(x => x.CreatedBy).HasMaxLength(100).HasDefaultValue("sistema");
+        entity.Property(x => x.UpdatedBy).HasMaxLength(100);
+    }
+}

@@ -1,0 +1,20 @@
+using CoreBridge.Domain.Enums;
+
+namespace CoreBridge.Domain.Entities;
+
+public sealed class EventRequest : AuditableEntity
+{
+    public Guid Id { get; set; }
+    public Guid TenantId { get; set; }
+    public Tenant Tenant { get; set; } = null!;
+    public required string Folio { get; set; }
+    public required string EventTypeName { get; set; }
+    public DateOnly EventDate { get; set; }
+    public required string ZoneCode { get; set; }
+    public required string City { get; set; }
+    public required string RequesterName { get; set; }
+    public required string RequesterContact { get; set; }
+    public decimal EstimatedTotalMxn { get; set; }
+    public EventRequestStatus Status { get; set; }
+    public DateTimeOffset ConfirmedAt { get; set; }
+}

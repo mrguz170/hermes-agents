@@ -1,0 +1,81 @@
+using CoreBridge.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol.Client;
+using Testcontainers.PostgreSql;
+
+namespace CoreBridge.Tests;
+
+public sealed class CoreBridgeFactory : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18.1")
+        .WithDatabase("corebridge_test")
+        .WithUsername("corebridge")
+        .WithPassword("test-only-password")
+        .Build();
+
+    public async Task InitializeAsync()
+    {
+        await _postgres.StartAsync();
+        _ = Services;
+        using var scope = Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<CoreBridgeDbContext>().Database.MigrateAsync();
+    }
+
+    public async Task ResetDatabaseAsync()
+    {
+        using var scope = Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<CoreBridgeDbContext>();
+        await dbContext.Database.ExecuteSqlRawAsync(
+            "TRUNCATE TABLE cat_api_keys, info_operations, info_usage_logs, cat_tenants, info_deployments, " +
+            "cat_event_types, cat_zone_surcharges, cat_musicians, info_blocked_dates, info_booking_drafts, info_event_requests CASCADE;");
+    }
+
+    public async Task UseDbAsync(Func<CoreBridgeDbContext, Task> action)
+    {
+        using var scope = Services.CreateScope();
+        await action(scope.ServiceProvider.GetRequiredService<CoreBridgeDbContext>());
+    }
+
+    public async Task<McpClient> CreateMcpClientAsync(string apiKey)
+    {
+        var httpClient = CreateClient();
+        httpClient.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
+        var transport = new HttpClientTransport(
+            new HttpClientTransportOptions { Endpoint = new Uri(httpClient.BaseAddress!, "/mcp") },
+            httpClient);
+        return await McpClient.CreateAsync(transport);
+    }
+
+    public async Task<HttpResponseMessage> PostEmptyMcpAsync(string? apiKey)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/mcp")
+        {
+            Content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json")
+        };
+        if (apiKey is not null) request.Headers.Add("X-Api-Key", apiKey);
+        return await CreateClient().SendAsync(request);
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:CoreBridge", _postgres.GetConnectionString());
+        builder.UseSetting("Reporting:TimeZone", "UTC");
+        builder.UseSetting("OwnerSeed:ApiKey", OwnerPilotIntegrationTests.OwnerKey);
+    }
+
+    async Task IAsyncLifetime.DisposeAsync()
+    {
+        await DisposeAsync();
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await _postgres.DisposeAsync();
+        await base.DisposeAsync();
+    }
+}

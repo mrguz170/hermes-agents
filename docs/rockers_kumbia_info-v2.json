@@ -1,0 +1,77 @@
+{
+  "agrupacion": "Rockers Kumbia (Rocker's Kumbia)",
+  "origen": "Puebla, México",
+  "giro_y_descripcion_negocio": {
+    "sector": "Industria Musical y Entretenimiento en Vivo",
+    "propuesta_musical": "Fusión de cumbia sonidera y tropical con energía e instrumentación de rock",
+    "servicios": [
+      "Presentaciones musicales en vivo para eventos públicos, ferias y festivales masivos",
+      "Participación en bailes sonideros y eventos privados",
+      "Producción y distribución de música original y adaptaciones en plataformas digitales",
+      "Apariciones en programas de televisión y medios locales"
+    ]
+  },
+  "contratacion": {
+    "esquema": "Gestión directa a través de comitiva autorizada (sin mánager único)",
+    "contactos": [
+      {
+        "nombre": "Contacto Directo General",
+        "telefono": "+52 222 838 1928"
+      },
+      {
+        "nombre": "Brenda Torres",
+        "telefono": "+52 222 836 8411"
+      },
+      {
+        "nombre": "Lomi Rodríguez",
+        "telefono": "+52 222 355 8462"
+      },
+      {
+        "nombre": "Oscar Ávalo",
+        "telefono": "+52 221 382 2581"
+      }
+    ]
+  },
+  "redes_sociales": [
+    {
+      "plataforma": "Instagram",
+      "usuario": "@rockers.kumbia",
+      "url": "https://www.instagram.com/rockers.kumbia/",
+      "contenido": "Reels de shows en vivo, flyers de eventos, detrás de cámaras y comunicados oficiales"
+    },
+    {
+      "plataforma": "Facebook",
+      "pagina": "Rocker's Kumbia",
+      "url": "https://www.facebook.com/p/Rockers-Kumbia-61564069987838/",
+      "contenido": "Fragmentos en vivo, anuncios de estrenos inéditos y agenda semanal"
+    }
+  ],
+  "donde_ver_y_escuchar": {
+    "plataformas_digitales": [
+      {
+        "plataforma": "Spotify",
+        "url": "https://open.spotify.com/intl-de/artist/1y5mSw2us8vbLea5I1WHLh",
+        "lanzamientos_destacados": [
+          "Primer Beso",
+          "Kumbia Rockers Patos (Adaptación)",
+          "Dos en Uno",
+          "Noche de Besos"
+        ]
+      },
+      {
+        "plataforma": "Apple Music",
+        "url": "https://music.apple.com/mx/album/kumbia-rockers-patos-adaptaci%C3%B3n-single/1854212211"
+      },
+      {
+        "plataforma": "YouTube",
+        "ejemplo_presentacion": "Rockers Kumbia en Tókale Papá",
+        "url": "https://www.youtube.com/watch?v=8z4mm84FJis"
+      }
+    ],
+    "espacios_en_vivo": [
+      "Festivales masivos en Puebla (ej. Noviembre Fest en Paseo Bravo junto a Músicos Poblanos Unidos)",
+      "Bailes sonideros",
+      "Programas de televisión regional (ej. Ren Roldán Presenta)"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+# Briefing — contexto para sesión cloud
+
+> Este documento transfiere el contexto del piloto a una sesión de Devin en la
+> nube. Léelo completo antes de tocar código.
+
+## Qué es este proyecto
+
+Plataforma B2B multi-tenant: **Hermes** (agentes conversacionales en Docker) +
+**Core Bridge** (.NET 10, ASP.NET Core + PostgreSQL) + **MCP HTTP stateless**.
+Un tenant = un contenedor Hermes aislado por red, que habla con el Core vía MCP
+con API key (el `TenantId` sale de la key, nunca del LLM).
+
+## Estado actual (al generar este briefing)
+
+| Componente | Estado |
+|---|---|
+| Agente dueño "Eve" (Telegram + dashboard) | ✅ Producción local del dueño |
+| Core: reportes, auth, cuotas, auditoría, soft-delete | ✅ 26/26 tests |
+| Agente cliente **Rockers Kumbia** (contratación de shows) | ✅ Core completo; bot de Telegram pendiente de credenciales |
+| prepare→confirm idempotente (folio+código, 30 min) | ✅ Verificado E2E |
+| Paquete de intake para la banda | ✅ `docs/intake/` |
+| WhatsApp cliente | 📋 Decidido Baileys-piloto / Cloud API-producción |
+| Bot cliente `CLIENT_TELEGRAM_*` | ⏳ Falta que el dueño cree el bot |
+
+## Documentos de referencia (orden de lectura)
+
+1. `core-api-dotnet/AGENTS.md` — **reglas obligatorias** (auditoría, tipos,
+   nomenclatura `cat_`/`info_`, transacciones). Violarlas rompe el build.
+2. `infra/PLAN_FASE2.md` — plan + estado de implementación + decisiones.
+3. `infra/GUIA_FASE1.md` — arquitectura completa, redes, comandos.
+4. `docs/ANALISIS_HERMES_ROCKERS.md` — alcance MVP y roadmap.
+5. `docs/rockers_kumbia_info-v2.json` — fuente del negocio.
+
+## Estructura
+
+```
+core-api-dotnet/   Solución .NET 10 (Domain/Application/Infrastructure/Api + tests)
+hermes-template/   Imagen+config del agente DUEÑO (Eve)
+hermes-client-template/  Imagen+config del agente CLIENTE (Rockers Kumbia)
+infra/             docker-compose.phase1.yml, guías, .env.example
+docs/              JSON del negocio, análisis, intake/ (plantillas para el cliente)
+```
+
+## Cómo verificar
+
+```bash
+cd core-api-dotnet
+dotnet build && dotnet format --verify-no-changes && dotnet test
+# 0 advertencias, 26/26 pruebas (Testcontainers levanta postgres:18.1 solo)
+```
+
+El stack completo también corre en la VM con:
+`docker compose -f infra/docker-compose.phase1.yml --env-file infra/.env.local up -d --build`
+(necesita `.env.local` creado desde los secrets — ver abajo).
+
+## Secretos que NO están en el repo (intencional)
+
+`.env.local` está gitignored. La sesión cloud los obtiene de los secrets del
+workspace de Devin o crea valores de desarrollo nuevos:
+
+- `POSTGRES_PASSWORD`, `CORE_API_KEY` (owner, ≥32 chars), `CLIENT_CORE_API_KEY`
+- `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL`
+- `DASHBOARD_USER/PASSWORD/SESSION_TOKEN`
+- ⚠️ `TELEGRAM_BOT_TOKEN`/`CLIENT_TELEGRAM_BOT_TOKEN`: **NUNCA reusar los de
+  producción local** — dos consumidores de polling en el mismo bot se roban
+  mensajes. En cloud se usan bots de prueba separados o se corre sin Telegram.
+
+## Trabajo pendiente (orden sugerido)
+
+1. Recibir intake devuelto por la banda → seed desde `docs/intake/*.csv`
+   (convertir CSV→seed real, sustituyendo precios/contactos placeholder).
+2. WhatsApp Baileys en `hermes-client-rockers` (platform `whatsapp` en config).
+3. `get_booking_status` (consulta de folio por el promotor).
+4. Tools de administración para Eve (`block_date`, `get_tenant_bookings`,
+   `update_client_soul`) — Fase 3, el dueño opera sin DBeaver.
+5. Política de admisión WhatsApp (abierto vs lista blanca de promotores).
+
+## No hacer
+
+- No subir secrets reales al repo.
+- No exponer `postgres-db`/`core-api` fuera de `127.0.0.1` en producción local.
+- No agregar toolsets de ejecución (terminal/file/web/browser) a los agentes —
+  el modelo de amenaza está en `README.md` y `AGENTS.md`.

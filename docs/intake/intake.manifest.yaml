@@ -1,9 +1,11 @@
-schema_version: intake-v1
+schema_version: intake-v2
 tenant_code: rockers_kumbia
 tenant_name: Rockers Kumbia
 locale: es-MX
 currency: MXN
 timezone: America/Mexico_City
+operational_source: google_sheet_maestro
+availability_source: google_calendar
 
 files:
   services:
@@ -16,22 +18,18 @@ files:
     required: true
     target_table: cat_zone_surcharges
     key_columns: [codigo]
-  blocked_dates:
-    path: 03_agenda_bloqueada.csv
-    required: false
-    target_table: info_blocked_dates
-    key_columns: [fecha]
   musicians:
-    path: 04_musicos.csv
+    path: 03_musicos.csv
     required: true
     target_table: cat_musicians
     key_columns: [nombre]
   policies_faq:
-    path: 05_politicas_faq.csv
+    path: 04_politicas_faq.csv
     required: true
     target_table: null
     key_columns: [categoria, pregunta]
 
 notes:
-  - "No editar este manifiesto; lo usa el validador/importador."
-  - "05_politicas_faq.csv no alimenta una tabla en Fase 2; alimenta el conocimiento editorial del agente."
+  - "Los CSV son plantillas/exportaciones técnicas; la fuente operativa es un solo Google Sheet maestro."
+  - "La agenda no forma parte del intake; la disponibilidad saldrá de Google Calendar."
+  - "04_politicas_faq.csv no alimenta una tabla en Fase 2; alimenta el conocimiento editorial del agente."

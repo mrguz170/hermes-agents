@@ -34,7 +34,7 @@ tarifa negociable**. El modelo propuesto:
 |---|---|
 | `cat_event_types` | Tipos de presentación: `evento_privado`, `baile_sonidero`, `festival_publico`, `aparicion_medios`. Tarifa base MXN, duración estándar, qué incluye. |
 | `cat_zone_surcharges` | Recargo por zona: `puebla_local` (0%), `puebla_estado` (+10%), `foraneo_nacional` (+25%). Representa transporte/logística, no precio final. |
-| `info_blocked_dates` | Fechas de agenda no disponibles (eventos ya confirmados, ensayos, TV). |
+| `info_blocked_dates` | Fechas no disponibles. En Fase 2 sirve como mecanismo interno/transitorio; la fuente operativa objetivo es Google Calendar, no captura manual en intake. |
 | `info_booking_drafts` | Borradores de `prepare_booking`: folio, desglose, datos del evento, código de confirmación, expira, versión, estado. |
 | `info_event_requests` | Apartados confirmados: folio único, fecha, ciudad, datos del solicitante, monto estimado, estado (`pendiente_gestion`). |
 
@@ -76,7 +76,8 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
   persistente de negocio sensible, `platform_toolsets.whatsapp_cloud: [clarify, todo]`
   (memoria sí puede quedar para contexto de conversación).
 - Seed: tenant `rockers_kumbia`, API key con rol `tenant_agent`, catálogo de
-  servicios, recargos de zona y fechas bloqueadas iniciales.
+  servicios, recargos de zona y fechas bloqueadas internas de desarrollo. La
+  agenda real se integrará desde Google Calendar.
 - Seed/rollback: `CoreBridgeFactory` actualizado con las nuevas tablas.
 
 ## 4. SOUL.md del cliente
@@ -144,6 +145,10 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
    bot al público hay que confirmar explícitamente `WHATSAPP_CLOUD_DM_POLICY=open`
    y `WHATSAPP_CLOUD_ALLOW_ALL_USERS=true`. ⏳
 4. **Contactos reales** — sí, el SOUL usa los números del JSON. ✅
+5. **Agenda** — no se captura en el intake; la fuente operativa objetivo es el
+   Google Calendar del grupo. La tabla `info_blocked_dates` queda como mecanismo
+   interno/transitorio hasta esa integración. La integración real exige evolucionar
+   disponibilidad/apartado de fecha-only a ventanas fecha+hora (`start/end`). ✅
 
 ### Estado de implementación
 
@@ -157,11 +162,12 @@ postgres-db ── core-api ──┬── hermes-owner     (owner-net)     [ex
 | Plantilla Hermes cliente (`hermes-client-template/`) | ✅ Lista |
 | Servicio compose (perfil `client`) | ✅ Implementado; esperando credenciales Meta/túnel |
 | Reportes del dueño con moneda + real/sintético | ✅ Verificado |
-| Paquete de intake para la banda (`docs/intake/`) | ✅ Estandarizado `intake-v1` + validador |
+| Paquete de intake para la banda (`docs/intake/`) | ✅ Estandarizado `intake-v2` + validador |
 | WhatsApp Cloud API | 🚧 Integración de cliente implementada; falta configurar Meta + túnel HTTPS y probar E2E |
 
 ## 9. Fuera de alcance de Fase 2
 
-Pagos, contratos, agenda real sincronizada, CFDI, cancelación por el usuario,
-plantillas proactivas fuera de la ventana de 24 h y edición de catálogo por el
-dueño (Fase 3+).
+Pagos, contratos, CFDI, cancelación por el usuario, plantillas proactivas fuera
+de la ventana de 24 h y edición de catálogo por el dueño (Fase 3+). La
+integración Google Calendar se diseña como siguiente dependencia operativa:
+primero lectura de disponibilidad y después escritura/apartado controlado.

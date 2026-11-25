@@ -7,7 +7,6 @@ import argparse
 import csv
 import re
 import sys
-from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -25,8 +24,7 @@ SPECS = {
         "activo",
     ],
     "02_zonas_recargos.csv": ["codigo", "nombre", "recargo_porcentaje", "activo"],
-    "03_agenda_bloqueada.csv": ["fecha", "motivo", "activo"],
-    "04_musicos.csv": [
+    "03_musicos.csv": [
         "nombre",
         "rol_o_instrumento",
         "telefono",
@@ -34,7 +32,7 @@ SPECS = {
         "orden_visualizacion",
         "activo",
     ],
-    "05_politicas_faq.csv": ["categoria", "pregunta", "respuesta_oficial", "activo"],
+    "04_politicas_faq.csv": ["categoria", "pregunta", "respuesta_oficial", "activo"],
 }
 
 errors: list[str] = []
@@ -132,21 +130,6 @@ def validate_zones(file: str, rows: list[dict[str, str]]) -> None:
     validate_unique(file, rows, ["codigo"])
 
 
-def validate_blocked_dates(file: str, rows: list[dict[str, str]]) -> None:
-    for index, row in enumerate(rows, start=2):
-        try:
-            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["fecha"]):
-                raise ValueError("formato no exacto")
-            datetime.strptime(row["fecha"], "%Y-%m-%d")
-        except ValueError:
-            error(file, index, "fecha debe usar formato aaaa-mm-dd válido")
-        if not row["motivo"].strip():
-            warn(file, index, "motivo vacío; se recomienda explicar el bloqueo")
-        if not is_bool(row["activo"]):
-            error(file, index, "activo debe ser si/no")
-    validate_unique(file, rows, ["fecha"])
-
-
 def validate_musicians(file: str, rows: list[dict[str, str]]) -> None:
     if not rows:
         error(file, 1, "la lista de músicos/comitiva no puede quedar vacía")
@@ -201,8 +184,8 @@ def validate_manifest(root: Path) -> None:
         errors.append("intake.manifest.yaml:1: falta el manifiesto")
         return
     text = manifest.read_text(encoding="utf-8")
-    if "schema_version: intake-v1" not in text:
-        errors.append("intake.manifest.yaml:1: schema_version debe ser intake-v1")
+    if "schema_version: intake-v2" not in text:
+        errors.append("intake.manifest.yaml:1: schema_version debe ser intake-v2")
     for file in SPECS:
         if file not in text:
             errors.append(f"intake.manifest.yaml:1: no declara {file}")
@@ -223,9 +206,8 @@ def main() -> int:
     validators = {
         "01_catalogo_servicios.csv": validate_services,
         "02_zonas_recargos.csv": validate_zones,
-        "03_agenda_bloqueada.csv": validate_blocked_dates,
-        "04_musicos.csv": validate_musicians,
-        "05_politicas_faq.csv": validate_faq,
+        "03_musicos.csv": validate_musicians,
+        "04_politicas_faq.csv": validate_faq,
     }
     total_rows = 0
     for file in SPECS:

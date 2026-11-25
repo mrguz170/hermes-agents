@@ -18,7 +18,7 @@ con API key (el `TenantId` sale de la key, nunca del LLM).
 | Core: reportes, auth, cuotas, auditoría, soft-delete | ✅ 26/26 tests |
 | Agente cliente **Rockers Kumbia** (contratación de shows) | ✅ Core completo; WhatsApp Cloud API implementado, pendiente alta en Meta + túnel |
 | prepare→confirm idempotente (folio+código, 30 min) | ✅ Verificado E2E |
-| Paquete de intake para la banda | ✅ `docs/intake/` estandarizado `intake-v1` + validador |
+| Paquete de intake para la banda | ✅ `docs/intake/` estandarizado `intake-v2` + validador; agenda fuera del intake |
 | WhatsApp cliente | 🚧 Cloud API oficial; falta configurar credenciales Meta y webhook público |
 | Admisión WhatsApp | ✅ Lista blanca por defecto; apertura pública queda como decisión explícita |
 
@@ -38,7 +38,7 @@ core-api-dotnet/   Solución .NET 10 (Domain/Application/Infrastructure/Api + te
 hermes-template/   Imagen+config del agente DUEÑO (Eve)
 hermes-client-template/  Imagen+config del agente CLIENTE (Rockers Kumbia)
 infra/             docker-compose.phase1.yml, guías, .env.example
-docs/              JSON del negocio, análisis, intake/ (plantillas para el cliente)
+docs/              JSON del negocio, análisis, intake/ (esquema), cliente/ (guías)
 tools/             utilidades internas (`validate_intake.py`)
 ```
 
@@ -71,15 +71,16 @@ workspace de Devin o crea valores de desarrollo nuevos:
 
 ## Trabajo pendiente (orden sugerido)
 
-1. Recibir intake devuelto por la banda → validar con
-   `python3 tools/validate_intake.py docs/intake --strict` y convertir CSV→seed real,
-   sustituyendo precios/contactos placeholder.
-2. Completar alta de WhatsApp Cloud API (Meta Business, token permanente,
+1. Implementar importador intake: Google Sheet maestro → exportación CSV →
+   validación `--strict` → seed real, sustituyendo precios/contactos placeholder.
+2. Integrar Google Calendar como fuente de disponibilidad (primero lectura;
+   después escritura/apartado controlado). La agenda ya no se captura en intake.
+3. Completar alta de WhatsApp Cloud API (Meta Business, token permanente,
    Cloudflare Tunnel, webhook `messages`) y probar E2E.
-3. `get_booking_status` (consulta de folio por el promotor).
-4. Tools de administración para Eve (`block_date`, `get_tenant_bookings`,
+4. `get_booking_status` (consulta de folio por el promotor).
+5. Tools de administración para Eve (`block_date`, `get_tenant_bookings`,
    `update_client_soul`) — Fase 3, el dueño opera sin DBeaver.
-5. Decidir cuándo abrir WhatsApp al público (`WHATSAPP_CLOUD_DM_POLICY=open`
+6. Decidir cuándo abrir WhatsApp al público (`WHATSAPP_CLOUD_DM_POLICY=open`
    más `WHATSAPP_CLOUD_ALLOW_ALL_USERS=true`).
 
 ## No hacer

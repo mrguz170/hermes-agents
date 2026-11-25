@@ -51,7 +51,8 @@ hermes/
 │   └── SOUL.md.template          Persona/instrucciones del agente dueño
 │
 ├── hermes-client-template/       ★ Plantilla endurecida del agente cliente
-├── docs/intake/                  Paquete estandarizado `intake-v1` para la banda
+├── docs/intake/                  Esquema `intake-v2` y plantillas técnicas
+├── docs/cliente/                 Resumen ejecutivo y guías cliente-facing
 ├── tools/validate_intake.py      Validador local del paquete intake
 │
 └── infra/                        Orquestación

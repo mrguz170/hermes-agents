@@ -15,11 +15,12 @@ con API key (el `TenantId` sale de la key, nunca del LLM).
 | Componente | Estado |
 |---|---|
 | Agente dueño "Eve" (Telegram + dashboard) | ✅ Producción local del dueño |
-| Core: reportes, auth, cuotas, auditoría, soft-delete, esquemas `platform`/`tenant` | ✅ 27/27 tests |
+| Core: reportes, auth, cuotas, auditoría, soft-delete, esquemas `platform`/`tenant` | ✅ 28/28 tests |
 | Agente cliente **Rockers Kumbia** (contratación de shows) | ✅ Core completo; WhatsApp Cloud API implementado, pendiente alta en Meta + túnel |
 | prepare→confirm idempotente (folio+código, 30 min) | ✅ Verificado E2E |
 | Paquete de intake para la banda | ✅ `docs/intake/` estandarizado `intake-v2` + validador; agenda fuera del intake |
 | WhatsApp cliente | 🚧 Cloud API oficial; falta configurar credenciales Meta y webhook público |
+| RK-Demo | 🚧 Base técnica implementada: tenant/seed/servicio compose separados; falta aprobación humana, Meta y Calendar |
 | Admisión WhatsApp | ✅ Lista blanca por defecto; apertura pública queda como decisión explícita |
 
 ## Documentos de referencia (orden de lectura)
@@ -48,7 +49,7 @@ tools/             utilidades internas (`validate_intake.py`)
 ```bash
 cd core-api-dotnet
 dotnet build && dotnet format --verify-no-changes && dotnet test
-# 0 advertencias, 27/27 pruebas (Testcontainers levanta postgres:18.1 solo)
+# 0 advertencias, 28/28 pruebas (Testcontainers levanta postgres:18.1 solo)
 ```
 
 El stack completo también corre en la VM con:
@@ -60,12 +61,14 @@ El stack completo también corre en la VM con:
 `.env.local` está gitignored. La sesión cloud los obtiene de los secrets del
 workspace de Devin o crea valores de desarrollo nuevos:
 
-- `POSTGRES_PASSWORD`, `CORE_API_KEY` (owner, ≥32 chars), `CLIENT_CORE_API_KEY`
+- `POSTGRES_PASSWORD`, `CORE_API_KEY` (owner, ≥32 chars), `CLIENT_CORE_API_KEY`,
+  `CLIENT_DEMO_CORE_API_KEY` para RK-Demo
 - `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL`
 - `DASHBOARD_USER/PASSWORD/SESSION_TOKEN`
 - `WHATSAPP_CLOUD_PHONE_NUMBER_ID`, `WHATSAPP_CLOUD_ACCESS_TOKEN`,
   `WHATSAPP_CLOUD_APP_SECRET`, `WHATSAPP_CLOUD_VERIFY_TOKEN` y, para el túnel,
-  `CLOUDFLARE_TUNNEL_TOKEN`
+  `CLOUDFLARE_TUNNEL_TOKEN`; RK-Demo usa las variantes `WHATSAPP_CLOUD_DEMO_*`
+  y `CLOUDFLARE_DEMO_TUNNEL_TOKEN`
 - ⚠️ `TELEGRAM_BOT_TOKEN`: **NUNCA reusar el de producción local** — dos
   consumidores de polling en el mismo bot se roban mensajes. El cliente ya no
   usa Telegram; el dueño sí.
@@ -78,7 +81,8 @@ workspace de Devin o crea valores de desarrollo nuevos:
 2. Rediseñar el flujo comercial con aprobación humana: cotización primero al
    propietario/comitiva, visible al cliente sólo tras aprobación; evento Calendar
    sólo tras confirmación final. Migrar disponibilidad a fecha+hora/ubicación.
-3. Implementar RK-Demo como tenant separado y reseteable; ver `docs/PLAN_RK_DEMO.md`.
+3. Completar RK-Demo: ya existe base tenant/seed/compose separada; faltan reset
+   probado, aprobación humana, Meta de prueba y Calendar real.
 4. Integrar Google Calendar como fuente de disponibilidad y creación de eventos
    (primero lectura; después escritura/apartado controlado).
 5. Completar alta de WhatsApp Cloud API (Meta Business, token permanente,

@@ -2,15 +2,20 @@
 set -eu
 
 missing=0
-for var in WHATSAPP_CLOUD_PHONE_NUMBER_ID WHATSAPP_CLOUD_ACCESS_TOKEN WHATSAPP_CLOUD_APP_SECRET WHATSAPP_CLOUD_VERIFY_TOKEN; do
+for var in WHATSAPP_CLOUD_PHONE_NUMBER_ID WHATSAPP_CLOUD_ACCESS_TOKEN WHATSAPP_CLOUD_APP_SECRET WHATSAPP_CLOUD_VERIFY_TOKEN CLIENT_CORE_API_KEY; do
     eval "value=\${$var:-}"
     if [ -z "$value" ]; then
-        echo "ERROR: configura $var en .env.local antes de levantar el perfil 'client'." >&2
+        echo "ERROR: configura $var en .env.local antes de levantar el perfil cliente seleccionado." >&2
         missing=1
     fi
 done
 
 if [ "$missing" -ne 0 ]; then
+    exit 1
+fi
+
+if [ "${#CLIENT_CORE_API_KEY}" -lt 32 ]; then
+    echo "ERROR: CLIENT_CORE_API_KEY debe tener al menos 32 caracteres." >&2
     exit 1
 fi
 
@@ -32,7 +37,12 @@ if [ "$allow_all_opted_in" -eq 0 ] && \
     exit 1
 fi
 
+soul_template=SOUL.md
+if [ "${CLIENT_SOUL_VARIANT:-}" = "demo" ]; then
+    soul_template=SOUL_DEMO.md
+fi
+
 cp /opt/client-bootstrap/config.yaml /opt/data/config.yaml
-cp /opt/client-bootstrap/SOUL.md /opt/data/SOUL.md
+cp "/opt/client-bootstrap/$soul_template" /opt/data/SOUL.md
 chmod 0644 /opt/data/config.yaml /opt/data/SOUL.md
 exec /opt/hermes/docker/entrypoint-dispatch.sh "$@"

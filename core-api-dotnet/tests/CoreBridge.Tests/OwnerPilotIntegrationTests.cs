@@ -189,13 +189,13 @@ public sealed class OwnerPilotIntegrationTests(CoreBridgeFactory factory) : ICla
         });
         await factory.UseDbAsync(async db =>
         {
-            Assert.Equal(3, await db.Tenants.CountAsync());
+            Assert.Equal(4, await db.Tenants.CountAsync());
             Assert.Equal(1, await db.ApiKeys.CountAsync());
             Assert.Equal(5, await db.Operations.CountAsync());
             Assert.Equal(4, await db.UsageLogs.CountAsync());
-            Assert.Equal(4, await db.EventTypes.CountAsync());
-            Assert.Equal(3, await db.ZoneSurcharges.CountAsync());
-            Assert.Equal(2, await db.BlockedDates.CountAsync());
+            Assert.Equal(7, await db.EventTypes.CountAsync());
+            Assert.Equal(6, await db.ZoneSurcharges.CountAsync());
+            Assert.Equal(4, await db.BlockedDates.CountAsync());
         });
     }
 

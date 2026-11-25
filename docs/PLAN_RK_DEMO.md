@@ -1,7 +1,10 @@
 # Plan para aplicar y encender RK-Demo
 
 Fecha: 2026-11-25
-Estado: propuesta operativa; pendiente de aprobación e implementación.
+Estado: base técnica inicial implementada —tenant demo, seed sintético, servicio
+compose, variables separadas, SOUL demo sin contactos reales y túnel demo
+opcional—; pendiente de flujo de aprobación humana, credenciales Meta, Calendar
+real y ensayo E2E.
 
 ## 1. Decisión de arquitectura
 
@@ -50,7 +53,7 @@ WhatsApp/MCP/Core, pero no debe presentarse como flujo comercial final porque ho
 
 ### 4.1 Seed
 
-Agregar en el seed de desarrollo:
+Implementado en el seed de desarrollo:
 
 - tenant `Rockers Kumbia DEMO`, con GUID fijo distinto del tenant productivo;
 - API key propia, derivada de `CLIENT_DEMO_CORE_API_KEY`;
@@ -64,15 +67,19 @@ sobre la demo.
 
 ### 4.2 Compose
 
-Agregar servicio separado, por ejemplo:
+Implementado como servicio separado:
 
 - `hermes-client-rockers-demo`
 - volumen `hermes-client-rockers-demo-data`
 - red `client-rockers-demo-net`
 - API key `CLIENT_DEMO_CORE_API_KEY`
 - prefijo/etiqueta visible `[DEMO]` cuando el canal lo permita
+- `CLIENT_SOUL_VARIANT=demo` para usar un SOUL sin teléfonos reales y con el
+  flujo comercial objetivo de aprobación humana
 
-No reutilizar el volumen ni la API key del tenant productivo.
+No reutilizar el volumen ni la API key del tenant productivo. Las variables de la
+demo usan prefijo `WHATSAPP_CLOUD_DEMO_*`, `CLIENT_DEMO_CORE_API_KEY` y
+`CLOUDFLARE_DEMO_TUNNEL_TOKEN`; ver `infra/.env.example`.
 
 ### 4.3 Canal de demostración
 
@@ -281,11 +288,104 @@ dispositivos.
 
 ## 10. Criterios de aceptación de RK-Demo
 
-- [ ] Tenant demo separado, con API key separada.
-- [ ] Sin teléfonos reales ni datos sensibles.
+- [x] Tenant demo separado, con API key separada.
+- [x] Sin teléfonos reales ni datos sensibles.
 - [ ] Reset probado al menos dos veces.
 - [ ] Cotización nunca visible al cliente antes de aprobación.
 - [ ] Evento Calendar nunca creado antes de confirmación humana.
 - [ ] Importación reproducible desde el intake aprobado.
 - [ ] Logs/auditoría permiten reconstruir quién aprobó qué.
 - [ ] Se puede repetir el guion completo sin intervención manual en BD.
+
+## 11. Diseño del slice mínimo de aprobación humana
+
+El slice mínimo debe implementarse como un flujo vertical completo pero pequeño,
+sin esperar a que exista toda la Fase 3.
+
+### Modelo y estados
+
+1. Extender la solicitud de apartado/cotización con:
+   - `event_start_at` / `event_end_at` (`TIMESTAMPTZ`);
+   - `venue_name` y/o `venue_address`;
+   - `city`, `zone_code`;
+   - datos del solicitante;
+   - estado de revisión, monto aprobado, notas de decisión, actor y fecha de aprobación.
+2. Estado mínimo recomendado:
+
+```text
+draft
+→ pending_owner_review
+→ quote_approved | quote_rejected
+→ client_accepted
+→ pending_calendar_confirmation
+→ calendar_confirmed | calendar_rejected
+```
+
+3. La vigencia de la cotización debe iniciar cuando la comitiva aprueba, no cuando
+   el cliente hace la solicitud.
+4. Repetir aprobación/aceptación/confirmación debe ser idempotente: mismo folio,
+   sin duplicar eventos ni operaciones.
+
+### Roles y herramientas
+
+Agregar rol `TenantAdmin` separado de `TenantAgent`:
+
+| Rol | Uso | Herramientas |
+|---|---|---|
+| `TenantAgent` | cliente público | catálogo, disponibilidad, enviar solicitud, aceptar cotización aprobada |
+| `TenantAdmin` | comitiva/negocio | ver pendientes, aprobar, ajustar, rechazar, confirmar Calendar |
+| `OwnerAdmin` | plataforma/Eve | reportes, operación, auditoría y soporte |
+
+Tools mínimas públicas:
+
+- `submit_booking_request` — crea solicitud interna; no devuelve precio/código
+  visible al cliente.
+- `get_booking_status` — consulta folio sin exponer datos internos excesivos.
+- `accept_approved_quote` — cliente acepta folio+código después de aprobación.
+
+Tools mínimas de comitiva:
+
+- `get_pending_quote_requests`
+- `approve_quote_request`
+- `adjust_quote_request`
+- `reject_quote_request`
+- `get_pending_calendar_confirmations`
+- `confirm_calendar_event`
+- `reject_calendar_event`
+
+Para el slice no hace falta construir todavía una PWA. La comitiva puede operar
+por un agente/canal interno o una pantalla web sencilla; lo importante es que la
+mutación pase por Core con rol, auditoría e idempotencia.
+
+### Notificaciones
+
+Primera versión: bandeja/cola de pendientes consultable por la comitiva. Las
+notificaciones proactivas por WhatsApp no deben depender de mensajes libres fuera
+de la ventana de 24 h; si se usan, requerirán plantillas aprobadas. Para la demo
+se puede operar con una vista de pendientes y notificación manual/controlada.
+
+### Calendar real
+
+Definir en Core una abstracción pequeña tipo `ICalendarEventWriter`:
+
+```text
+confirm_calendar_event
+  → validar estado pending_calendar_confirmation
+  → crear evento Google Calendar con fecha/hora/ubicación
+  → guardar calendar_event_id, enlace y resultado
+  → marcar calendar_confirmed
+```
+
+La integración real debe vivir en Infrastructure del Core. Las credenciales de
+Google se configuran en el servidor/Core, nunca en el contenedor del agente ni en
+el LLM. Para un calendario de grupo conviene evaluar service account con acceso
+compartido al calendario o OAuth instalado/refresh token; la elección depende del
+tipo de cuenta Google y de cómo se haya creado el proyecto en Cloud Console.
+
+### Compatibilidad incremental
+
+Para no romper todo de golpe, el flujo nuevo puede implementarse con tools nuevas
+y mantener temporalmente `prepare_booking`/`confirm_booking` como implementación
+técnica anterior. Cuando el slice esté verificado, el agente RK-Demo debe usar
+sólo las tools nuevas; las viejas se retiran o quedan restringidas fuera del
+agente público.

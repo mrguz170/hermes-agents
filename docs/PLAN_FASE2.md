@@ -191,13 +191,14 @@ herramientas/acciones de aprobación auditables, no sólo tools del agente públ
 |---|---|
 | Esquema separado `platform`/`tenant` | ✅ Migración generada y cubierta por convención |
 | Seed Rockers (tenant, key, catálogo, zonas, fechas, comitiva) | ✅ En producción local |
-| 5 herramientas MCP + prepare→confirm idempotente | ✅ 27/27 pruebas; base técnica, falta flujo de aprobación |
+| 5 herramientas MCP + prepare→confirm idempotente | ✅ 28/28 pruebas; base técnica, falta flujo de aprobación |
 | `cat_musicians` + `get_musicians` (roster interno) | ✅ Implementado |
 | Regla de auditoría obligatoria (`AuditConventionsTests` + `AGENTS.md`) | ✅ Reforzada en build |
 | Plantilla Hermes cliente (`hermes-client-template/`) | ✅ Lista |
 | Servicio compose (perfil `client`) | ✅ Implementado; esperando credenciales Meta/túnel |
 | Reportes del dueño con moneda + real/sintético | ✅ Verificado |
 | Paquete de intake para la banda (`docs/intake/`) | ✅ Estandarizado `intake-v2` + validador |
+| RK-Demo separado (tenant, seed sintético, compose) | ✅ Base implementada; falta aprobación humana, Meta y Calendar |
 | WhatsApp Cloud API | 🚧 Integración de cliente implementada; falta configurar Meta + túnel HTTPS y probar E2E |
 
 ## 9. Fuera de alcance de Fase 2

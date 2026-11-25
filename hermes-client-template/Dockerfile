@@ -4,4 +4,5 @@ USER root
 COPY --chmod=0755 hermes-client-template/bootstrap.sh /opt/client-bootstrap/bootstrap.sh
 COPY hermes-client-template/config.yaml.template /opt/client-bootstrap/config.yaml
 COPY hermes-client-template/SOUL.md.template /opt/client-bootstrap/SOUL.md
+COPY hermes-client-template/SOUL_DEMO.md.template /opt/client-bootstrap/SOUL_DEMO.md
 ENTRYPOINT ["/opt/client-bootstrap/bootstrap.sh"]

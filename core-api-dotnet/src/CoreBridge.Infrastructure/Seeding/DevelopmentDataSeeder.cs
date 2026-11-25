@@ -14,6 +14,7 @@ public sealed class DevelopmentDataSeeder(
     public static readonly Guid ClientZeroId = Guid.Parse("00000000-0000-0000-0000-000000000001");
     public static readonly Guid ClientOneId = Guid.Parse("00000000-0000-0000-0000-000000000002");
     public static readonly Guid RockersKumbiaId = Guid.Parse("00000000-0000-0000-0000-000000000010");
+    public static readonly Guid RockersKumbiaDemoId = Guid.Parse("00000000-0000-0000-0000-000000000011");
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
@@ -70,6 +71,7 @@ public sealed class DevelopmentDataSeeder(
         }
 
         await SeedRockersKumbiaAsync(now, cancellationToken);
+        await SeedRockersKumbiaDemoAsync(now, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
@@ -171,6 +173,93 @@ public sealed class DevelopmentDataSeeder(
             dbContext.BlockedDates.AddRange(
                 new BlockedDate { Id = Guid.NewGuid(), TenantId = RockersKumbiaId, Date = DateOnly.FromDateTime(now.UtcDateTime.AddDays(10)), Reason = "Evento ya confirmado", CreatedAt = now },
                 new BlockedDate { Id = Guid.NewGuid(), TenantId = RockersKumbiaId, Date = DateOnly.FromDateTime(now.UtcDateTime.AddDays(20)), Reason = "Grabación en medios", CreatedAt = now });
+        }
+    }
+
+    private async Task SeedRockersKumbiaDemoAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (!await dbContext.Tenants.AnyAsync(x => x.Id == RockersKumbiaDemoId, cancellationToken))
+            dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaDemoId, Name = "Rockers Kumbia DEMO", Status = TenantStatus.Active, MonthlyQuotaUsd = 10m });
+
+        var demoKey = options.DemoTenantApiKey.Trim();
+        if (demoKey.Length >= 32)
+        {
+            var demoHash = ApiKeyHasher.Hash(demoKey);
+            if (!await dbContext.ApiKeys.AnyAsync(x => x.KeyHash == demoHash, cancellationToken))
+            {
+                dbContext.ApiKeys.Add(new ApiKey
+                {
+                    Id = Guid.NewGuid(),
+                    KeyHash = demoHash,
+                    Prefix = demoKey[..8],
+                    Role = ApiKeyRole.TenantAgent,
+                    TenantId = RockersKumbiaDemoId,
+                    CreatedAt = now
+                });
+            }
+        }
+
+        if (!await dbContext.EventTypes.AnyAsync(x => x.TenantId == RockersKumbiaDemoId, cancellationToken))
+        {
+            dbContext.EventTypes.AddRange(
+                new EventType
+                {
+                    Id = Guid.NewGuid(),
+                    TenantId = RockersKumbiaDemoId,
+                    Code = "evento_privado",
+                    Name = "[DEMO] Evento privado",
+                    Description = "Show demo para bodas, XV años y celebraciones privadas.",
+                    IncludesText = "Show en vivo de prueba, plantilla técnica básica.",
+                    BasePriceMxn = 25000m,
+                    DurationMinutes = 90,
+                    CreatedAt = now
+                },
+                new EventType
+                {
+                    Id = Guid.NewGuid(),
+                    TenantId = RockersKumbiaDemoId,
+                    Code = "baile_sonidero",
+                    Name = "[DEMO] Baile sonidero",
+                    Description = "Participación demo en baile sonidero.",
+                    IncludesText = "Set sonidero de prueba de 2 horas.",
+                    BasePriceMxn = 32000m,
+                    DurationMinutes = 120,
+                    CreatedAt = now
+                },
+                new EventType
+                {
+                    Id = Guid.NewGuid(),
+                    TenantId = RockersKumbiaDemoId,
+                    Code = "festival_publico",
+                    Name = "[DEMO] Festival / evento público",
+                    Description = "Presentación demo en ferias, festivales y eventos masivos.",
+                    IncludesText = "Show formato festival de prueba.",
+                    BasePriceMxn = 42000m,
+                    DurationMinutes = 75,
+                    CreatedAt = now
+                });
+        }
+
+        if (!await dbContext.ZoneSurcharges.AnyAsync(x => x.TenantId == RockersKumbiaDemoId, cancellationToken))
+        {
+            dbContext.ZoneSurcharges.AddRange(
+                new ZoneSurcharge { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Code = "puebla_local", Name = "[DEMO] Puebla capital", Percent = 0m, CreatedAt = now },
+                new ZoneSurcharge { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Code = "puebla_estado", Name = "[DEMO] Interior de Puebla", Percent = 10m, CreatedAt = now },
+                new ZoneSurcharge { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Code = "foraneo_nacional", Name = "[DEMO] Foráneo nacional", Percent = 25m, CreatedAt = now });
+        }
+
+        if (!await dbContext.Musicians.AnyAsync(x => x.TenantId == RockersKumbiaDemoId, cancellationToken))
+        {
+            dbContext.Musicians.AddRange(
+                new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Name = "[DEMO] Comitiva de prueba", Role = "Comitiva autorizada demo", Phone = null, IsAuthorizedContact = true, DisplayOrder = 1, CreatedAt = now },
+                new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Name = "[DEMO] Vocalista de prueba", Role = "Voz principal demo", Phone = null, IsAuthorizedContact = false, DisplayOrder = 2, CreatedAt = now });
+        }
+
+        if (!await dbContext.BlockedDates.AnyAsync(x => x.TenantId == RockersKumbiaDemoId, cancellationToken))
+        {
+            dbContext.BlockedDates.AddRange(
+                new BlockedDate { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Date = DateOnly.FromDateTime(now.UtcDateTime.AddDays(7)), Reason = "[DEMO] Fecha ocupada de prueba", CreatedAt = now },
+                new BlockedDate { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Date = DateOnly.FromDateTime(now.UtcDateTime.AddDays(14)), Reason = "[DEMO] Evento confirmado de prueba", CreatedAt = now });
         }
     }
 

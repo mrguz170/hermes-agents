@@ -20,6 +20,16 @@ o archivos duplicados por WhatsApp.
 Los CSV de esta carpeta son **plantillas técnicas de esquema** para crear esa
 hoja y para validar exportaciones. No son la copia de trabajo del cliente.
 
+El archivo bootstrap para crear el Google Sheet se genera desde el repo:
+
+```bash
+python tools/build_intake_xlsx.py
+# produce docs/cliente/RK-Intake-maestro-BOOTSTRAP.xlsx
+```
+
+Ese `.xlsx` se sube a Drive una sola vez, se convierte a Google Sheet nativo y
+deja de editarse como Excel.
+
 ## Fuente de verdad por tema
 
 | Tema | Fuente de verdad |

@@ -2,58 +2,93 @@
 
 ## Qué es
 
-Hermes será un asistente oficial de contratación de Rockers Kumbia en WhatsApp.
-Su objetivo es responder rápido, ordenar la información del cliente y generar una
-solicitud de apartado que la comitiva pueda cerrar manualmente.
+Hermes es el asistente oficial de contratación de Rockers Kumbia en WhatsApp.
+Atiende promotores y clientes potenciales con la información aprobada por la
+agrupación, ordena las solicitudes y ejecuta el flujo de cotización y apartado
+**siempre bajo control humano de la comitiva**.
 
-## Qué hará el asistente
+La regla central: **el asistente informa y gestiona, pero la comitiva decide.**
+Ninguna cotización llega al cliente sin aprobación humana y ningún evento se
+agenda sin confirmación humana.
 
-- Presentar a Rockers Kumbia y explicar sus servicios.
-- Mostrar tipos de presentación, duración y tarifa base aprobada.
-- Consultar disponibilidad de fechas y horarios usando la agenda autorizada.
-- Preparar una cotización estimada y enviarla primero a revisión del
-  propietario/comitiva autorizada.
-- Mostrar la cotización al cliente **sólo después de aprobada**.
-- Cuando el cliente acepte, esperar confirmación del propietario antes de crear
-  el evento en Google Calendar con fecha, hora y ubicación.
-- Informar al cliente cuando el apartado haya sido confirmado en Calendar.
-- Derivar a una persona autorizada cuando el cliente pida negociar, cancelar,
-  cambiar condiciones o resolver algo fuera del alcance del asistente.
+## Funciones del asistente (alcance definido)
 
-## Qué no hará
+### Lo que el asistente SÍ hace
 
-- No inventará precios ni disponibilidad.
-- No cerrará un precio final ni negociará descuentos.
-- No cobrará ni pedirá anticipos.
-- No cancelará ni moverá eventos por sí mismo.
-- No compartirá teléfonos internos ni datos no autorizados.
-- No reemplazará la confirmación humana final de la agrupación.
+| # | Función | Detalle |
+|---|---|---|
+| 1 | Presentar a la agrupación | Explica servicios, tipos de show, duración y qué incluye cada uno |
+| 2 | Responder preguntas frecuentes | Sólo con las respuestas oficiales aprobadas por la banda en el intake |
+| 3 | Informar tarifas base | Precios base aprobados por tipo de evento y recargos por zona |
+| 4 | Consultar disponibilidad | Revisa si una fecha está ocupada antes de levantar una solicitud |
+| 5 | Levantar solicitud de cotización | Captura tipo de evento, fecha, horario, sede, ciudad y datos del solicitante |
+| 6 | Entregar cotización aprobada | Comparte al cliente monto, folio, código de aceptación y vigencia — **sólo después de que la comitiva la aprueba** |
+| 7 | Registrar la aceptación del cliente | Folio + código; pasa el apartado a confirmación final de la comitiva |
+| 8 | Agendar en Google Calendar | Al confirmarse la comitiva, crea el evento con fecha, horario y ubicación |
+| 9 | Informar estado de una solicitud | El cliente puede consultar su folio en cualquier momento |
+| 10 | Derivar a una persona autorizada | Negociaciones, cancelaciones, cambios de fecha, contratos y todo lo fuera de alcance |
 
-## Información necesaria para empezar
+### Lo que el asistente NO hace (límites estrictos)
 
-| Información | Cómo se captura |
-|---|---|
-| Servicios, tarifas base y duración | Google Sheet maestro |
-| Zonas y recargos | Google Sheet maestro |
-| Comitiva y contactos autorizados | Google Sheet maestro |
-| Políticas, preguntas frecuentes y tono | Google Sheet maestro |
-| Agenda real del grupo | Google Calendar del grupo |
-| Canal oficial de atención | WhatsApp Business / Meta |
+| # | Límite | Razón |
+|---|---|---|
+| 1 | No muestra cotizaciones sin aprobar | El cliente nunca ve un precio que la comitiva no haya validado |
+| 2 | No negocia ni da descuentos | Toda negociación se deriva a la comitiva |
+| 3 | No cierra precio final | Toda cotización es estimada hasta aprobación humana |
+| 4 | No agenda sin confirmación humana | El evento en Calendar requiere autorización expresa |
+| 5 | No cobra ni gestiona anticipos | No maneja dinero; eso siempre es gestión de la comitiva |
+| 6 | No cancela ni mueve eventos | Esos cambios los atiende una persona autorizada |
+| 7 | No inventa precios ni disponibilidad | Si no tiene el dato aprobado, lo escala o lo aclara |
+| 8 | No comparte datos internos | Teléfonos de músicos no autorizados jamás se exponen |
 
-## Regla principal de trabajo
+## Flujo completo de una contratación
 
-Se usará **un solo Google Sheet maestro** para los datos del piloto. No se
-trabajará con archivos duplicados, copias por WhatsApp o versiones sueltas de
-Excel/CSV. Las correcciones se hacen dentro del mismo archivo para conservar
-historial y evitar información desactualizada.
+```text
+Cliente escribe por WhatsApp
+  → el asistente informa servicios y disponibilidad
+  → el cliente decide y da sus datos del evento
+  → la comitiva recibe la solicitud y la APRUEBA / AJUSTA / RECHAZA
+  → sólo si fue aprobada, el cliente recibe cotización + folio + código
+  → el cliente acepta con folio y código
+  → la comitiva da la CONFIRMACIÓN FINAL
+  → el evento se crea en Google Calendar automáticamente
+  → el cliente recibe la confirmación de su fecha
+```
 
-La agenda no se llenará en hojas de cálculo: saldrá del **Google Calendar del
-grupo**.
+La comitiva conserva en todo momento el control sobre precio, negociación,
+contrato, anticipo y logística.
+
+## Roles en el piloto
+
+| Rol | Quién | Qué hace |
+|---|---|---|
+| Cliente / promotor | Cualquier persona que escribe al WhatsApp | Pregunta, solicita, acepta cotizaciones |
+| Comitiva autorizada | Integrantes designados de Rockers Kumbia | Aprueban cotizaciones, confirman eventos, atienden escalaciones |
+| Equipo técnico | Implementación Hermes | Configura, valida datos, mantiene el sistema |
+
+## Información necesaria para arrancar
+
+| Información | Fuente | Quién la proporciona |
+|---|---|---|
+| Servicios, tarifas base y duración | Google Sheet maestro | Comitiva |
+| Zonas de cobertura y recargos | Google Sheet maestro | Comitiva |
+| Contactos autorizados de la comitiva | Google Sheet maestro | Comitiva |
+| Políticas, FAQs y tono del asistente | Google Sheet maestro | Comitiva |
+| Agenda real del grupo | Google Calendar del grupo | Comitiva |
+| Canal oficial de WhatsApp | Meta Business | Equipo técnico + comitiva |
+
+## Regla principal de datos
+
+**Un solo Google Sheet maestro.** No se trabaja con archivos duplicados, copias
+por WhatsApp ni versiones sueltas de Excel. Las correcciones se hacen dentro del
+mismo archivo conservando historial. La agenda no se captura en hojas: sale del
+Google Calendar del grupo.
 
 ## Resultado esperado del piloto
 
-Al final del piloto, un promotor debería poder escribir por WhatsApp, conocer los
-servicios, revisar disponibilidad y recibir una cotización ya aprobada por la
-comitiva. Si la acepta, la comitiva autoriza la creación del evento en Google
-Calendar y el cliente recibe confirmación. La comitiva conserva control humano
-sobre precio, negociación, contrato, anticipo y logística final.
+Al final del piloto, un promotor podrá escribir por WhatsApp, conocer los
+servicios, revisar disponibilidad y recibir una cotización aprobada por la
+comitiva en minutos u horas — no en días de idas y vueltas. Al aceptarla y
+confirmarse, la fecha queda agendada en el calendario oficial del grupo sin
+captura manual duplicada. La comitiva reduce trabajo repetitivo de mensajes y
+conserva el control total de las decisiones de negocio.

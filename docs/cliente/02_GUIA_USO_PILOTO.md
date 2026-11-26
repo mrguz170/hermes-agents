@@ -2,70 +2,120 @@
 
 ## Antes de empezar
 
-El piloto está listo para operar cuando existan estas cinco cosas:
+El piloto opera cuando existen estas cinco cosas:
 
 1. Google Sheet maestro completo y en estado `aprobado`.
-2. Google Calendar del grupo definido y con eventos reales.
+2. Google Calendar del grupo definido y con los eventos reales registrados.
 3. WhatsApp Business/Meta configurado por el equipo técnico.
-4. Números de prueba autorizados.
-5. Una persona de la comitiva asignada para resolver escalaciones.
+4. Integrantes de la comitiva designados para aprobaciones y escalaciones.
+5. Datos importados y validados por el equipo técnico.
 
-## Cómo lo usará un promotor
+## Experiencia del cliente (promotor)
 
-1. Escribe al WhatsApp del asistente.
-2. Pregunta servicios, disponibilidad o precio aproximado.
-3. El asistente responde sólo con información aprobada.
-4. Si hay intención real de contratar, el asistente recaba tipo de evento,
-   fecha, horario, ubicación/ciudad y datos del solicitante.
-5. La cotización se envía primero al propietario/comitiva autorizada. El cliente
-   todavía no la ve.
-6. La comitiva la aprueba, ajusta o rechaza. **Sólo si fue aprobada**, el
-   asistente la comparte con el cliente junto con folio, código y vigencia.
-7. Si el cliente acepta con folio + código, el sistema pide confirmación final
-   al propietario/comitiva.
-8. Al confirmarse, se crea el evento en Google Calendar con fecha, hora y
-   ubicación, y el asistente informa al cliente que el apartado quedó confirmado.
-9. La comitiva cierra por fuera precio final, contrato, anticipo, logística y
-   detalles del evento.
+1. Escribe al número oficial de WhatsApp de Rockers Kumbia.
+2. Pregunta por servicios, precios aproximados o disponibilidad.
+3. El asistente responde sólo con información aprobada por la agrupación.
+4. Si hay intención real de contratar, el asistente le pide en conversación:
+   - tipo de evento,
+   - fecha,
+   - horario de inicio y fin,
+   - sede/lugar y ciudad,
+   - su nombre y un medio de contacto.
+5. El asistente confirma el resumen y le avisa que la cotización pasará a
+   revisión de la comitiva — **el cliente aún no recibe precio**.
+6. Cuando la comitiva aprueba, el cliente recibe la cotización con:
+   - monto estimado total,
+   - folio,
+   - código de aceptación,
+   - vigencia de la cotización.
+7. Si el cliente decide contratar, responde aceptando con su folio y código.
+8. La comitiva da la confirmación final y el evento se crea automáticamente en
+   el Google Calendar del grupo con fecha, horario y ubicación.
+9. El cliente recibe el aviso de fecha confirmada.
+10. Si el cliente pide negociar, cambiar fecha, cancelar o algo fuera de lo
+    anterior, el asistente lo deriva con un contacto autorizado de la comitiva.
 
-## Qué debe revisar la comitiva
+## Tareas de la comitiva durante el piloto
 
-- Que las cotizaciones lleguen primero a revisión y nunca directo al cliente.
-- Que las cotizaciones tengan sentido.
-- Que el asistente no prometa precio final.
-- Que las derivaciones lleguen al contacto correcto.
-- Que las fechas reales estén ocupadas en Google Calendar.
-- Que las respuestas de políticas y FAQ coincidan con lo aprobado.
+### Aprobaciones (lo más importante)
 
-## Operación diaria
+La comitiva recibe cada solicitud nueva y decide:
+
+| Acción | Efecto |
+|---|---|
+| **Aprobar** | El cliente recibe la cotización con folio, código y vigencia |
+| **Aprobar con ajuste** | Igual, pero con el monto modificado por la comitiva |
+| **Rechazar** | El cliente no recibe cotización; el asistente informa cortésmente |
+
+Después de que el cliente acepta, la comitiva da una **segunda decisión**:
+
+| Acción | Efecto |
+|---|---|
+| **Confirmar evento** | Se crea el evento en Google Calendar automáticamente |
+| **No confirmar** | El apartado no se agenda; se atiende manualmente |
+
+### Operación diaria
 
 | Necesidad | Dónde se actualiza |
 |---|---|
-| Cambiar tarifa base o descripción | Google Sheet maestro |
+| Cambiar tarifa base o descripción de un servicio | Google Sheet maestro |
 | Agregar o quitar zona de cobertura | Google Sheet maestro |
 | Cambiar contacto autorizado | Google Sheet maestro |
-| Actualizar políticas o FAQs | Google Sheet maestro |
-| Apartar una fecha real | Google Calendar |
-| Revisar folios/solicitudes | Reporte o panel que indique el equipo técnico |
+| Actualizar políticas o respuestas frecuentes | Google Sheet maestro |
+| Registrar un evento cerrado por fuera del asistente | Google Calendar del grupo |
+| Atender negociaciones, contratos y anticipos | Directamente la comitiva |
 
-## Qué reportar como problema
+### Qué debe revisar la comitiva periódicamente
 
-Reporten con captura y hora aproximada cuando el asistente:
+- Que las solicitudes estén llegando a revisión (no directo al cliente).
+- Que los montos aprobados tengan sentido.
+- Que las fechas reales estén ocupadas en Google Calendar.
+- Que las respuestas del asistente coincidan con las políticas aprobadas.
+- Que las escalaciones lleguen al contacto correcto.
 
-- Invente un precio o una fecha.
-- No entienda una pregunta frecuente.
-- Comparta un dato que no debía compartir.
-- No genere folio cuando debería.
-- No derive correctamente a una persona autorizada.
-- Diga que una fecha está libre cuando el calendario la tiene ocupada.
+## Qué reportar como problema al equipo técnico
 
-## Límites del piloto
+Reporten con captura de pantalla y hora aproximada cuando el asistente:
 
-- La cotización siempre es estimada hasta aprobación humana.
-- La cotización no se muestra al cliente si el propietario/comitiva no la aprobó.
-- El evento en Calendar no se crea sin confirmación del propietario/comitiva.
-- El apartado queda pendiente de gestión humana.
-- El asistente no cobra ni confirma anticipos.
-- El asistente no cancela eventos.
-- Los cambios de precio final, contrato y logística siempre los atiende una
-  persona autorizada.
+- invente un precio o una fecha;
+- muestre una cotización sin que la comitiva la haya aprobado;
+- no entienda una pregunta frecuente ya capturada;
+- comparta un dato que no debía compartir;
+- no genere folio cuando debería;
+- no derive correctamente a una persona autorizada;
+- diga que una fecha está libre cuando el calendario la tiene ocupada;
+- confirme o agende algo sin la autorización de la comitiva.
+
+## Límites del piloto (importantes)
+
+- Toda cotización es **estimada** hasta que la comitiva la apruebe.
+- El cliente **nunca** ve una cotización sin aprobación humana.
+- El evento en Calendar **nunca** se crea sin confirmación humana.
+- El asistente no cobra, no confirma anticipos ni maneja dinero.
+- El asistente no cancela ni mueve eventos.
+- El asistente no negocia descuentos ni condiciones especiales.
+- Precio final, contrato, anticipo y logística siempre los cierra una persona
+  autorizada de la comitiva.
+- El asistente responde en WhatsApp dentro de la ventana de atención de la
+  conversación; las notificaciones fuera de plazo pueden requerir plantillas
+  oficiales de Meta.
+
+## Preguntas frecuentes de operación
+
+**¿Qué pasa si la comitiva tarda en aprobar?**
+El cliente queda informado de que su solicitud está en revisión. El tiempo de
+respuesta de la comitiva es parte de la experiencia: conviene definir un
+compromiso interno (por ejemplo, mismo día hábil).
+
+**¿La cotización aprobada puede expirar?**
+Sí. Toda cotización tiene vigencia. Si expira, el cliente puede pedir una nueva
+revisión.
+
+**¿Dos clientes pueden pedir la misma fecha?**
+Sí, y por eso existe la confirmación humana final: la comitiva decide cuál se
+agenda. El calendario del grupo es la fuente de verdad de la disponibilidad.
+
+**¿El asistente reemplaza a quien contesta hoy el WhatsApp?**
+No. Le quita el trabajo repetitivo (informar precios, servicios, disponibilidad
+y ordenar solicitudes), pero las decisiones y los casos especiales los sigue
+atendiendo la comitiva.

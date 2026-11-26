@@ -5,9 +5,15 @@ using QuestPDF.Infrastructure;
 
 namespace CoreBridge.Infrastructure.Booking;
 
-public sealed class QuestPdfQuoteRenderer : IQuotePdfRenderer
+public sealed class QuotePdfOptions
 {
-    private const string AccentColor = "#7B1E3B";
+    public string LogoPath { get; set; } = string.Empty;
+}
+
+public sealed class QuestPdfQuoteRenderer(QuotePdfOptions options) : IQuotePdfRenderer
+{
+    private const string AccentColor = "#CF1F07";
+    private const string DarkColor = "#1A1A1A";
     private const string MutedColor = "#6B7280";
 
     static QuestPdfQuoteRenderer()
@@ -25,7 +31,11 @@ public sealed class QuestPdfQuoteRenderer : IQuotePdfRenderer
             {
                 page.Size(PageSizes.Letter);
                 page.Margin(1.6f, Unit.Centimetre);
-                page.DefaultTextStyle(x => x.FontSize(10.5f).FontColor("#111827"));
+                page.DefaultTextStyle(x => x.FontSize(10.5f).FontColor(DarkColor));
+
+                var logoBytes = !string.IsNullOrWhiteSpace(options.LogoPath) && File.Exists(options.LogoPath)
+                    ? File.ReadAllBytes(options.LogoPath)
+                    : null;
 
                 page.Header().Column(header =>
                 {
@@ -33,7 +43,9 @@ public sealed class QuestPdfQuoteRenderer : IQuotePdfRenderer
                     {
                         row.RelativeItem().Column(col =>
                         {
-                            col.Item().Text(model.TenantName).FontSize(20).Bold().FontColor(AccentColor);
+                            if (logoBytes is not null)
+                                col.Item().Height(2.2f, Unit.Centimetre).Image(logoBytes).FitHeight();
+                            col.Item().PaddingTop(logoBytes is not null ? 4 : 0).Text(model.TenantName).FontSize(20).Bold().FontColor(AccentColor);
                             col.Item().Text("Cotización de presentación").FontSize(11).FontColor(MutedColor);
                         });
                         row.ConstantItem(200).Column(col =>

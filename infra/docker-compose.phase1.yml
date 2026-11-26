@@ -53,8 +53,10 @@ services:
       Reporting__TimeZone: ${REPORTING_TIMEZONE:-UTC}
       GoogleCalendar__ServiceAccountJsonPath: /run/secrets/gcal.json
       GoogleCalendar__CalendarId: ${GCAL_CALENDAR_ID:-}
+      QuotePdf__LogoPath: /run/branding/rk-logo.jpg
     volumes:
       - ./gcal.json:/run/secrets/gcal.json:ro
+      - ./branding:/run/branding:ro
     ports:
       - "127.0.0.1:5080:8080"
     depends_on:

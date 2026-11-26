@@ -177,6 +177,10 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("approved_total_mxn");
 
+                    b.Property<int?>("AttendanceEstimate")
+                        .HasColumnType("integer")
+                        .HasColumnName("attendance_estimate");
+
                     b.Property<decimal>("BasePriceMxn")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -418,6 +422,10 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<int?>("AttendanceEstimate")
+                        .HasColumnType("integer")
+                        .HasColumnName("attendance_estimate");
 
                     b.Property<DateTimeOffset?>("CalendarConfirmedAt")
                         .HasColumnType("timestamp with time zone")

@@ -47,6 +47,8 @@ public sealed class BookingApprovalService(
             throw new ArgumentException("La latitud debe estar entre -90 y 90.");
         if (input.Longitude is < -180m or > 180m)
             throw new ArgumentException("La longitud debe estar entre -180 y 180.");
+        if (input.AttendanceEstimate is < 1 or > 100000)
+            throw new ArgumentException("El aforo estimado debe estar entre 1 y 100000 personas.");
 
         RequireText(input.City, "La ciudad del evento es obligatoria.");
         RequireText(input.VenueName, "El nombre del salón o ubicación es obligatorio.");
@@ -75,6 +77,7 @@ public sealed class BookingApprovalService(
             VenueAddress = input.VenueAddress.Trim(),
             Latitude = input.Latitude,
             Longitude = input.Longitude,
+            AttendanceEstimate = input.AttendanceEstimate,
             RequesterName = input.RequesterName.Trim(),
             RequesterContact = input.RequesterContact.Trim(),
             BasePriceMxn = eventType.BasePriceMxn,
@@ -187,6 +190,7 @@ public sealed class BookingApprovalService(
             VenueAddress = draft.VenueAddress,
             Latitude = draft.Latitude,
             Longitude = draft.Longitude,
+            AttendanceEstimate = draft.AttendanceEstimate,
             RequesterName = draft.RequesterName,
             RequesterContact = draft.RequesterContact,
             EstimatedTotalMxn = draft.ApprovedTotalMxn ?? draft.EstimatedTotalMxn,
@@ -239,7 +243,8 @@ public sealed class BookingApprovalService(
             x.RequesterContact,
             x.EstimatedTotalMxn,
             Currency,
-            x.ConfirmedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture))).ToList());
+            x.ConfirmedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture),
+            x.AttendanceEstimate)).ToList());
     }
 
     public async Task<CalendarConfirmedResult> ConfirmCalendarEventAsync(string folio, CancellationToken cancellationToken)
@@ -259,6 +264,8 @@ public sealed class BookingApprovalService(
         var location = string.Join(", ", new[] { request.VenueName, request.VenueAddress, request.City }
             .Where(x => !string.IsNullOrWhiteSpace(x)));
         var description = $"Folio: {request.Folio}\nSolicitante: {request.RequesterName}\nContacto: {request.RequesterContact}\nTotal estimado: {request.EstimatedTotalMxn:0.00} {Currency}";
+        if (request.AttendanceEstimate is not null)
+            description += $"\nAforo estimado: {request.AttendanceEstimate} personas";
         var created = await calendarWriter.CreateEventAsync(new CalendarEventInput(
             $"{request.EventTypeName} — {request.RequesterName} ({request.Folio})",
             location,
@@ -390,7 +397,8 @@ public sealed class BookingApprovalService(
         x.SurchargeAmountMxn,
         x.EstimatedTotalMxn,
         Currency,
-        x.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture));
+        x.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture),
+        x.AttendanceEstimate);
 
     private ApprovedQuoteResult ToApproved(BookingDraft draft, bool alreadyReviewed) => new(
         draft.Folio,

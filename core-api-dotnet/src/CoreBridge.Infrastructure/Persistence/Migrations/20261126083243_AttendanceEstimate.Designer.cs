@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace CoreBridge.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(CoreBridgeDbContext))]
-    [Migration("20261126073958_TenantBranding")]
-    partial class TenantBranding
+    [Migration("20261126083243_AttendanceEstimate")]
+    partial class AttendanceEstimate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -179,6 +179,10 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("approved_total_mxn");
+
+                    b.Property<int?>("AttendanceEstimate")
+                        .HasColumnType("integer")
+                        .HasColumnName("attendance_estimate");
 
                     b.Property<decimal>("BasePriceMxn")
                         .HasPrecision(18, 2)
@@ -421,6 +425,10 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<int?>("AttendanceEstimate")
+                        .HasColumnType("integer")
+                        .HasColumnName("attendance_estimate");
 
                     b.Property<DateTimeOffset?>("CalendarConfirmedAt")
                         .HasColumnType("timestamp with time zone")

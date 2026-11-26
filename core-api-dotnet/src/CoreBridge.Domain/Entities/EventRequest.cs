@@ -23,6 +23,7 @@ public sealed class EventRequest : AuditableEntity
     public string? VenueAddress { get; set; }
     public decimal? Latitude { get; set; }
     public decimal? Longitude { get; set; }
+    public int? AttendanceEstimate { get; set; }
     public string? CalendarEventId { get; set; }
     public string? CalendarEventLink { get; set; }
     public DateTimeOffset? CalendarConfirmedAt { get; set; }

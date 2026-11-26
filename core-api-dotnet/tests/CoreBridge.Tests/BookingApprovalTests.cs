@@ -41,6 +41,7 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
             Assert.Equal("Salón Demo", draft.VenueName);
             Assert.Equal(19.0433m, draft.Latitude);
             Assert.Equal(-98.1987m, draft.Longitude);
+            Assert.Equal(150, draft.AttendanceEstimate);
         });
     }
 
@@ -86,6 +87,7 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         {
             Assert.Equal(1, await db.EventRequests.CountAsync(x => x.Folio == folio));
             Assert.Equal(EventRequestStatus.PendingCalendarConfirmation, (await db.EventRequests.SingleAsync(x => x.Folio == folio)).Status);
+            Assert.Equal(150, (await db.EventRequests.SingleAsync(x => x.Folio == folio)).AttendanceEstimate);
             Assert.Equal(BookingDraftStatus.ClientAccepted, (await db.BookingDrafts.SingleAsync(x => x.Folio == folio)).Status);
         });
     }
@@ -104,6 +106,7 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         Assert.Equal("https://calendar.example.test/fake-event-1", confirmed.CalendarEventLink);
         Assert.Equal(19.0433m, factory.CalendarWriter.LastInput!.Latitude);
         Assert.Equal(-98.1987m, factory.CalendarWriter.LastInput!.Longitude);
+        Assert.Contains("Aforo estimado: 150", factory.CalendarWriter.LastInput!.Description);
 
         var repeat = await adminClient.CallToolAsync("confirm_calendar_event", new Dictionary<string, object?> { ["folio"] = folio });
         Assert.True(repeat.StructuredContent!.Value.Deserialize<CalendarConfirmedResult>(JsonOptions)!.AlreadyConfirmed);
@@ -271,7 +274,8 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         ["requesterName"] = "Promotor Prueba",
         ["requesterContact"] = "5551234567",
         ["latitude"] = 19.0433m,
-        ["longitude"] = -98.1987m
+        ["longitude"] = -98.1987m,
+        ["attendanceEstimate"] = 150
     };
 
     private async Task SeedTenantAsync()

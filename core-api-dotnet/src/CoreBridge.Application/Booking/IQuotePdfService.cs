@@ -21,7 +21,8 @@ public sealed record QuotePdfModel(
     string ValidUntil,
     string IssuedAt,
     string? AccentColor = null,
-    byte[]? LogoBytes = null);
+    byte[]? LogoBytes = null,
+    int? AttendanceEstimate = null);
 
 public interface IQuotePdfRenderer
 {

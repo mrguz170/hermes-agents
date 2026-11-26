@@ -60,7 +60,8 @@ public sealed class QuotePdfService(
             validUntilLocal.ToString("yyyy-MM-dd HH:mm"),
             TimeZoneInfo.ConvertTime(now, _timeZone).ToString("yyyy-MM-dd HH:mm"),
             branding?.AccentColor,
-            branding?.Logo);
+            branding?.Logo,
+            draft.AttendanceEstimate);
 
         return renderer.Render(model);
     }

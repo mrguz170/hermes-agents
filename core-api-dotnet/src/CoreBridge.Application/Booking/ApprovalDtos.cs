@@ -12,7 +12,8 @@ public sealed record SubmitBookingRequestInput(
     string RequesterName,
     string RequesterContact,
     decimal? Latitude = null,
-    decimal? Longitude = null);
+    decimal? Longitude = null,
+    int? AttendanceEstimate = null);
 
 public sealed record SubmittedBookingRequest(
     string Folio,
@@ -42,7 +43,8 @@ public sealed record PendingQuoteItem(
     decimal SurchargeAmountMxn,
     decimal EstimatedTotalMxn,
     string Currency,
-    string CreatedAt);
+    string CreatedAt,
+    int? AttendanceEstimate = null);
 
 public sealed record PendingQuoteListResult(IReadOnlyList<PendingQuoteItem> Requests);
 
@@ -101,7 +103,8 @@ public sealed record PendingCalendarItem(
     string RequesterContact,
     decimal EstimatedTotalMxn,
     string Currency,
-    string AcceptedAt);
+    string AcceptedAt,
+    int? AttendanceEstimate = null);
 
 public sealed record PendingCalendarListResult(IReadOnlyList<PendingCalendarItem> Requests);
 

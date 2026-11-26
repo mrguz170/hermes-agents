@@ -92,6 +92,8 @@ public sealed class QuestPdfQuoteRenderer : IQuotePdfRenderer
                             Row("Sede", model.VenueName);
                             Row("Dirección", model.VenueAddress);
                             Row("Ciudad", model.City);
+                            if (model.AttendanceEstimate is not null)
+                                Row("Aforo estimado", $"{model.AttendanceEstimate:N0} personas");
                         });
                     });
 

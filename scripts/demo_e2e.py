@@ -88,6 +88,7 @@ sub = call(TENANT_KEY, "submit_booking_request", {
     "requesterContact": "0000000000",
     "latitude": 19.0433,
     "longitude": -98.1987,
+    "attendanceEstimate": 150,
 }, tenant_s)
 folio = sub["folio"]
 print(f"   folio: {folio}  estado: {sub['status']}")

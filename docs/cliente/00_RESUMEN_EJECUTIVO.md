@@ -21,12 +21,13 @@ agenda sin confirmación humana.
 | 2 | Responder preguntas frecuentes | Sólo con las respuestas oficiales aprobadas por la banda en el intake |
 | 3 | Informar tarifas base | Precios base aprobados por tipo de evento y recargos por zona |
 | 4 | Consultar disponibilidad | Revisa si una fecha está ocupada antes de levantar una solicitud |
-| 5 | Levantar solicitud de cotización | Captura tipo de evento, fecha, horario, sede, ciudad y datos del solicitante |
-| 6 | Entregar cotización aprobada | Comparte al cliente monto, folio, código de aceptación y vigencia — **sólo después de que la comitiva la aprueba** |
+| 5 | Levantar solicitud de cotización | Captura tipo de evento, fecha, horario, sede, ciudad, aforo estimado, pin de ubicación y datos del solicitante |
+| 6 | Entregar cotización aprobada en PDF | Documento profesional con la marca de la agrupación (logo y colores), monto, folio, código de aceptación y vigencia — **sólo después de que la comitiva la aprueba** |
 | 7 | Registrar la aceptación del cliente | Folio + código; pasa el apartado a confirmación final de la comitiva |
-| 8 | Agendar en Google Calendar | Al confirmarse la comitiva, crea el evento con fecha, horario y ubicación |
+| 8 | Agendar en Google Calendar | Al confirmarse la comitiva, crea el evento con fecha, horario, ubicación y pin exacto en el mapa |
 | 9 | Informar estado de una solicitud | El cliente puede consultar su folio en cualquier momento |
-| 10 | Derivar a una persona autorizada | Negociaciones, cancelaciones, cambios de fecha, contratos y todo lo fuera de alcance |
+| 10 | Facilitar la llamada de cierre | Cuando el cliente lo prefiere, la comitiva lo llama habiendo ya recibido él la cotización — el trato se cierra por voz con contexto completo |
+| 11 | Derivar a una persona autorizada | Negociaciones, cancelaciones, cambios de fecha, contratos y todo lo fuera de alcance |
 
 ### Lo que el asistente NO hace (límites estrictos)
 
@@ -47,11 +48,12 @@ agenda sin confirmación humana.
 Cliente escribe por WhatsApp
   → el asistente informa servicios y disponibilidad
   → el cliente decide y da sus datos del evento
-  → la comitiva recibe la solicitud y la APRUEBA / AJUSTA / RECHAZA
-  → sólo si fue aprobada, el cliente recibe cotización + folio + código
+  → la comitiva recibe la solicitud EN SU PROPIO WHATSAPP y la APRUEBA / AJUSTA / RECHAZA
+  → sólo si fue aprobada, el cliente recibe la cotización en PDF (con la marca del grupo) + folio + código
+  → si el cliente lo prefiere, la comitiva lo llama para cerrar el trato — ya con la cotización en mano
   → el cliente acepta con folio y código
   → la comitiva da la CONFIRMACIÓN FINAL
-  → el evento se crea en Google Calendar automáticamente
+  → el evento se crea en Google Calendar automáticamente con pin de ubicación
   → el cliente recibe la confirmación de su fecha
 ```
 
@@ -74,8 +76,10 @@ contrato, anticipo y logística.
 | Zonas de cobertura y recargos | Google Sheet maestro | Comitiva |
 | Contactos autorizados de la comitiva | Google Sheet maestro | Comitiva |
 | Políticas, FAQs y tono del asistente | Google Sheet maestro | Comitiva |
-| Agenda real del grupo | Google Calendar del grupo | Comitiva |
+| Agenda real del grupo | Google Calendar en la cuenta de Google DEL GRUPO (no del equipo técnico) | Comitiva |
 | Canal oficial de WhatsApp | Meta Business | Equipo técnico + comitiva |
+| Logo en alta resolución y colores de marca | Archivos de diseño de la agrupación | Comitiva |
+| Números de WhatsApp de los integrantes autorizados | Definición interna | Comitiva |
 
 ## Regla principal de datos
 

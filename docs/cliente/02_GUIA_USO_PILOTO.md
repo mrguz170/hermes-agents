@@ -20,26 +20,32 @@ El piloto opera cuando existen estas cinco cosas:
    - fecha,
    - horario de inicio y fin,
    - sede/lugar y ciudad,
+   - aforo estimado (para cuántas personas es el evento),
+   - pin de ubicación si puede compartirlo (ubicación exacta del evento),
    - su nombre y un medio de contacto.
 5. El asistente confirma el resumen y le avisa que la cotización pasará a
    revisión de la comitiva — **el cliente aún no recibe precio**.
-6. Cuando la comitiva aprueba, el cliente recibe la cotización con:
-   - monto estimado total,
+6. Cuando la comitiva aprueba, el cliente recibe la cotización como **documento PDF con la marca de la agrupación**, que incluye:
+   - monto estimado total y desglose,
+   - datos completos de su evento,
    - folio,
    - código de aceptación,
    - vigencia de la cotización.
-7. Si el cliente decide contratar, responde aceptando con su folio y código.
-8. La comitiva da la confirmación final y el evento se crea automáticamente en
-   el Google Calendar del grupo con fecha, horario y ubicación.
-9. El cliente recibe el aviso de fecha confirmada.
-10. Si el cliente pide negociar, cambiar fecha, cancelar o algo fuera de lo
+7. Si el cliente prefiere hablar por voz, la comitiva puede llamarlo — el cliente ya tiene la cotización en mano y la llamada sirve para cerrar el trato, no para empezarlo.
+8. Si el cliente decide contratar, responde aceptando con su folio y código.
+9. La comitiva da la confirmación final y el evento se crea automáticamente en
+   el Google Calendar del grupo con fecha, horario, ubicación y pin exacto en el mapa.
+10. El cliente recibe el aviso de fecha confirmada.
+11. Si el cliente pide negociar, cambiar fecha, cancelar o algo fuera de lo
     anterior, el asistente lo deriva con un contacto autorizado de la comitiva.
 
 ## Tareas de la comitiva durante el piloto
 
 ### Aprobaciones (lo más importante)
 
-La comitiva recibe cada solicitud nueva y decide:
+La comitiva gestiona todo **desde su propio WhatsApp**, en el canal interno autorizado — no necesita abrir ninguna aplicación ni panel adicional. Cuando llega una solicitud nueva, los integrantes autorizados reciben un mensaje con el resumen (tipo de evento, fecha, horario, sede, zona, aforo y monto estimado) y responden en lenguaje natural, por ejemplo: "apruébalo", "apruébalo pero súbele a 42,000" o "recházalo, esa fecha no podemos".
+
+Las decisiones disponibles son:
 
 | Acción | Efecto |
 |---|---|

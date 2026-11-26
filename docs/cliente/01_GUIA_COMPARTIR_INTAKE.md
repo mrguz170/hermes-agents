@@ -76,14 +76,13 @@ La agenda del grupo será la fuente de disponibilidad.
 
 Antes de la integración:
 
-1. Definir si usarán un calendario existente o crear `Rockers Kumbia — Agenda`.
-2. Registrar eventos con fecha, horario y ciudad/lugar cuando aplique.
-3. Mantener eventos reales como ocupados; no usar sólo descripciones externas.
-4. Esperar la cuenta técnica o método de acceso que indique el equipo de
-   implementación. No compartir contraseñas de Google.
+1. El calendario debe vivir en una cuenta de Google **del grupo** (no personal de un integrante ni del equipo técnico).
+2. Definir si usarán un calendario existente o crear `Rockers Kumbia — Agenda`.
+3. Registrar eventos con fecha, horario y ciudad/lugar cuando aplique.
+4. Mantener eventos reales como ocupados; no usar sólo descripciones externas.
+5. Compartirlo con la cuenta técnica que indique el equipo de implementación, con permiso de **"Hacer cambios en los eventos"**. No compartir contraseñas de Google.
 
-La integración se hará en etapas: primero lectura de disponibilidad y después,
-cuando las reglas estén validadas, escritura/apartado de horarios.
+Los eventos confirmados se agendarán automáticamente en este calendario con fecha, horario, ubicación y pin exacto en el mapa.
 
 ## 7. Qué significa “compartirlo” para empezar
 

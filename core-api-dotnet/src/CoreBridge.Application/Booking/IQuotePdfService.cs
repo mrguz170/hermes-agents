@@ -1,5 +1,7 @@
 namespace CoreBridge.Application.Booking;
 
+public sealed record TenantBranding(string Name, string? AccentColor, byte[]? Logo);
+
 public sealed record QuotePdfModel(
     string TenantName,
     string Folio,
@@ -17,7 +19,9 @@ public sealed record QuotePdfModel(
     decimal TotalMxn,
     string Currency,
     string ValidUntil,
-    string IssuedAt);
+    string IssuedAt,
+    string? AccentColor = null,
+    byte[]? LogoBytes = null);
 
 public interface IQuotePdfRenderer
 {

@@ -181,6 +181,15 @@ public sealed class DevelopmentDataSeeder(
         if (!await dbContext.Tenants.AnyAsync(x => x.Id == RockersKumbiaDemoId, cancellationToken))
             dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaDemoId, Name = "Rockers Kumbia DEMO", Status = TenantStatus.Active, MonthlyQuotaUsd = 10m });
 
+        var demoTenant = await dbContext.Tenants.FirstOrDefaultAsync(x => x.Id == RockersKumbiaDemoId, cancellationToken);
+        if (demoTenant is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(options.DemoBrandAccentColor))
+                demoTenant.BrandAccentColor = options.DemoBrandAccentColor.Trim();
+            if (!string.IsNullOrWhiteSpace(options.DemoBrandLogoPath) && File.Exists(options.DemoBrandLogoPath))
+                demoTenant.BrandLogo = await File.ReadAllBytesAsync(options.DemoBrandLogoPath, cancellationToken);
+        }
+
         var demoKey = options.DemoTenantApiKey.Trim();
         if (demoKey.Length >= 32)
         {

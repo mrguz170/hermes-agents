@@ -813,6 +813,15 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("BrandAccentColor")
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)")
+                        .HasColumnName("brand_accent_color");
+
+                    b.Property<byte[]>("BrandLogo")
+                        .HasColumnType("bytea")
+                        .HasColumnName("brand_logo");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")

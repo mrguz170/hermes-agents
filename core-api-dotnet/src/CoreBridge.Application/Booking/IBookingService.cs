@@ -27,7 +27,7 @@ public interface IBookingStore
     Task<ZoneSurcharge?> GetZoneSurchargeAsync(Guid tenantId, string code, CancellationToken cancellationToken);
     Task<BlockedDate?> GetBlockedDateAsync(Guid tenantId, DateOnly date, CancellationToken cancellationToken);
     Task<BookingDraft?> FindDraftByFolioAsync(Guid tenantId, string folio, CancellationToken cancellationToken);
-    Task<string?> GetTenantNameAsync(Guid tenantId, CancellationToken cancellationToken);
+    Task<TenantBranding?> GetTenantBrandingAsync(Guid tenantId, CancellationToken cancellationToken);
     Task<EventRequest?> FindEventRequestByFolioAsync(Guid tenantId, string folio, CancellationToken cancellationToken);
     Task SaveDraftAsync(BookingDraft draft, CancellationToken cancellationToken);
     Task ConfirmAsync(BookingDraft draft, EventRequest request, Operation operation, CancellationToken cancellationToken);

@@ -6,4 +6,6 @@ public sealed class DevelopmentSeedOptions
     public string TenantApiKey { get; set; } = string.Empty;
     public string DemoTenantApiKey { get; set; } = string.Empty;
     public string DemoAdminApiKey { get; set; } = string.Empty;
+    public string DemoBrandLogoPath { get; set; } = string.Empty;
+    public string DemoBrandAccentColor { get; set; } = string.Empty;
 }

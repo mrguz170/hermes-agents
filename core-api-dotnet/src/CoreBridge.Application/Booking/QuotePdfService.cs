@@ -35,14 +35,14 @@ public sealed class QuotePdfService(
         if (!visible)
             throw new ArgumentException("La cotización aún no está aprobada; el PDF se genera sólo después de la aprobación de la comitiva.");
 
-        var tenantName = await store.GetTenantNameAsync(tenantId, cancellationToken) ?? string.Empty;
+        var branding = await store.GetTenantBrandingAsync(tenantId, cancellationToken);
         var now = timeProvider.GetUtcNow();
         string FormatTime(DateTimeOffset? value) =>
             value is null ? string.Empty : TimeZoneInfo.ConvertTime(value.Value, _timeZone).ToString("HH:mm");
         var validUntilLocal = TimeZoneInfo.ConvertTime(draft.ExpiresAt, _timeZone);
 
         var model = new QuotePdfModel(
-            tenantName,
+            branding?.Name ?? string.Empty,
             draft.Folio,
             draft.RequesterName,
             draft.EventTypeName,
@@ -58,7 +58,9 @@ public sealed class QuotePdfService(
             draft.ApprovedTotalMxn ?? draft.EstimatedTotalMxn,
             Currency,
             validUntilLocal.ToString("yyyy-MM-dd HH:mm"),
-            TimeZoneInfo.ConvertTime(now, _timeZone).ToString("yyyy-MM-dd HH:mm"));
+            TimeZoneInfo.ConvertTime(now, _timeZone).ToString("yyyy-MM-dd HH:mm"),
+            branding?.AccentColor,
+            branding?.Logo);
 
         return renderer.Render(model);
     }

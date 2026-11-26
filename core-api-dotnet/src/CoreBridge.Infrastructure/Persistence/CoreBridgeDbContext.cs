@@ -47,6 +47,7 @@ public sealed class CoreBridgeDbContext(
             entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
             entity.Property(x => x.MonthlyQuotaUsd).HasPrecision(18, 2);
+            entity.Property(x => x.BrandAccentColor).HasMaxLength(9);
         });
 
         modelBuilder.Entity<ApiKey>(entity =>

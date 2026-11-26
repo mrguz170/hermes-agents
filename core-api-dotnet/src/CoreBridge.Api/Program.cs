@@ -27,7 +27,6 @@ builder.Services.AddSingleton(builder.Configuration.GetSection("Reporting").Get<
 builder.Services.AddSingleton(builder.Configuration.GetSection("OwnerSeed").Get<DevelopmentSeedOptions>() ?? new DevelopmentSeedOptions());
 builder.Services.AddSingleton(builder.Configuration.GetSection("Booking").Get<BookingOptions>() ?? new BookingOptions());
 builder.Services.AddSingleton(builder.Configuration.GetSection("GoogleCalendar").Get<GoogleCalendarOptions>() ?? new GoogleCalendarOptions());
-builder.Services.AddSingleton(builder.Configuration.GetSection("QuotePdf").Get<QuotePdfOptions>() ?? new QuotePdfOptions());
 builder.Services.AddScoped<IRequestIdentityAccessor, RequestIdentityAccessor>();
 builder.Services.AddScoped<IAuditActor, RequestAuditActor>();
 builder.Services.AddScoped<IApiKeyAuthenticator, ApiKeyAuthenticator>();

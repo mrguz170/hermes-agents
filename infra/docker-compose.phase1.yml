@@ -38,6 +38,10 @@ services:
       OwnerSeed__TenantApiKey: ${CLIENT_CORE_API_KEY:-}
       OwnerSeed__DemoTenantApiKey: ${CLIENT_DEMO_CORE_API_KEY:-}
       OwnerSeed__DemoAdminApiKey: ${CLIENT_DEMO_ADMIN_CORE_API_KEY:-}
+      OwnerSeed__DemoBrandLogoPath: /run/branding/rk-logo.jpg
+      OwnerSeed__DemoBrandAccentColor: "#CF1F07"
+    volumes:
+      - ./branding:/run/branding:ro
     depends_on:
       postgres-db:
         condition: service_healthy
@@ -53,10 +57,8 @@ services:
       Reporting__TimeZone: ${REPORTING_TIMEZONE:-UTC}
       GoogleCalendar__ServiceAccountJsonPath: /run/secrets/gcal.json
       GoogleCalendar__CalendarId: ${GCAL_CALENDAR_ID:-}
-      QuotePdf__LogoPath: /run/branding/rk-logo.jpg
     volumes:
       - ./gcal.json:/run/secrets/gcal.json:ro
-      - ./branding:/run/branding:ro
     ports:
       - "127.0.0.1:5080:8080"
     depends_on:

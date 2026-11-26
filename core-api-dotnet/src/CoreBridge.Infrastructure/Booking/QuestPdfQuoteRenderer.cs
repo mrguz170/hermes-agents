@@ -5,14 +5,9 @@ using QuestPDF.Infrastructure;
 
 namespace CoreBridge.Infrastructure.Booking;
 
-public sealed class QuotePdfOptions
+public sealed class QuestPdfQuoteRenderer : IQuotePdfRenderer
 {
-    public string LogoPath { get; set; } = string.Empty;
-}
-
-public sealed class QuestPdfQuoteRenderer(QuotePdfOptions options) : IQuotePdfRenderer
-{
-    private const string AccentColor = "#CF1F07";
+    private const string DefaultAccentColor = "#CF1F07";
     private const string DarkColor = "#1A1A1A";
     private const string MutedColor = "#6B7280";
 
@@ -23,6 +18,7 @@ public sealed class QuestPdfQuoteRenderer(QuotePdfOptions options) : IQuotePdfRe
 
     public byte[] Render(QuotePdfModel model)
     {
+        var accent = string.IsNullOrWhiteSpace(model.AccentColor) ? DefaultAccentColor : model.AccentColor;
         string Money(decimal amount) => $"$ {amount:N2} {model.Currency}";
 
         return Document.Create(container =>
@@ -33,9 +29,7 @@ public sealed class QuestPdfQuoteRenderer(QuotePdfOptions options) : IQuotePdfRe
                 page.Margin(1.6f, Unit.Centimetre);
                 page.DefaultTextStyle(x => x.FontSize(10.5f).FontColor(DarkColor));
 
-                var logoBytes = !string.IsNullOrWhiteSpace(options.LogoPath) && File.Exists(options.LogoPath)
-                    ? File.ReadAllBytes(options.LogoPath)
-                    : null;
+                var logoBytes = model.LogoBytes;
 
                 page.Header().Column(header =>
                 {
@@ -45,7 +39,7 @@ public sealed class QuestPdfQuoteRenderer(QuotePdfOptions options) : IQuotePdfRe
                         {
                             if (logoBytes is not null)
                                 col.Item().Height(2.2f, Unit.Centimetre).Image(logoBytes).FitHeight();
-                            col.Item().PaddingTop(logoBytes is not null ? 4 : 0).Text(model.TenantName).FontSize(20).Bold().FontColor(AccentColor);
+                            col.Item().PaddingTop(logoBytes is not null ? 4 : 0).Text(model.TenantName).FontSize(20).Bold().FontColor(accent);
                             col.Item().Text("Cotización de presentación").FontSize(11).FontColor(MutedColor);
                         });
                         row.ConstantItem(200).Column(col =>
@@ -55,7 +49,7 @@ public sealed class QuestPdfQuoteRenderer(QuotePdfOptions options) : IQuotePdfRe
                             col.Item().AlignRight().Text($"Emitida: {model.IssuedAt}").FontSize(9).FontColor(MutedColor);
                         });
                     });
-                    header.Item().PaddingVertical(6).LineHorizontal(1).LineColor(AccentColor);
+                    header.Item().PaddingVertical(6).LineHorizontal(1).LineColor(accent);
                 });
 
                 page.Content().Column(content =>
@@ -111,8 +105,8 @@ public sealed class QuestPdfQuoteRenderer(QuotePdfOptions options) : IQuotePdfRe
 
                         table.Header(header =>
                         {
-                            header.Cell().Background(AccentColor).Padding(6).Text("Concepto").FontColor(Colors.White).Bold();
-                            header.Cell().Background(AccentColor).Padding(6).AlignRight().Text("Importe").FontColor(Colors.White).Bold();
+                            header.Cell().Background(accent).Padding(6).Text("Concepto").FontColor(Colors.White).Bold();
+                            header.Cell().Background(accent).Padding(6).AlignRight().Text("Importe").FontColor(Colors.White).Bold();
                         });
 
                         table.Cell().BorderBottom(0.5f).BorderColor("#E5E7EB").Padding(6).Text($"Tarifa base — {model.EventTypeName}");

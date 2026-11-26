@@ -151,7 +151,7 @@ public sealed class OwnerPilotIntegrationTests(CoreBridgeFactory factory) : ICla
         Assert.True(report.IsSynthetic);
         Assert.Equal(1300, zero.InputTokens);
         Assert.Equal(350, zero.OutputTokens);
-        Assert.Equal(0.020000m, zero.CostUsd);
+        Assert.Equal(0.020000m, zero.CostAmount);
         Assert.Equal(0.02m, zero.UsagePercent);
         Assert.Equal(0.01m, one.UsagePercent);
     }
@@ -222,8 +222,8 @@ public sealed class OwnerPilotIntegrationTests(CoreBridgeFactory factory) : ICla
         await factory.UseDbAsync(async db =>
         {
             db.Tenants.AddRange(
-                new Tenant { Id = TenantZeroId, Name = "Cliente 0", Status = TenantStatus.Active, MonthlyQuotaUsd = 100m },
-                new Tenant { Id = TenantOneId, Name = "Cliente 1", Status = TenantStatus.Active, MonthlyQuotaUsd = 100m });
+                new Tenant { Id = TenantZeroId, Name = "Cliente 0", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m },
+                new Tenant { Id = TenantOneId, Name = "Cliente 1", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });
             db.ApiKeys.Add(NewOwnerKey(OwnerKey));
             await db.SaveChangesAsync();
         });
@@ -233,7 +233,7 @@ public sealed class OwnerPilotIntegrationTests(CoreBridgeFactory factory) : ICla
     {
         await factory.UseDbAsync(async db =>
         {
-            db.Tenants.Add(new Tenant { Id = TenantZeroId, Name = "Cliente 0", Status = status, MonthlyQuotaUsd = quota });
+            db.Tenants.Add(new Tenant { Id = TenantZeroId, Name = "Cliente 0", Status = status, MonthlyQuotaAmount = quota });
             db.ApiKeys.Add(new ApiKey
             {
                 Id = Guid.NewGuid(),
@@ -280,7 +280,7 @@ public sealed class OwnerPilotIntegrationTests(CoreBridgeFactory factory) : ICla
         Model = "synthetic-model",
         InputTokens = input,
         OutputTokens = output,
-        CostUsd = cost,
+        CostAmount = cost,
         OccurredAt = occurredAt,
         IsSynthetic = true
     };

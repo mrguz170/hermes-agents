@@ -850,10 +850,16 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(true)
                         .HasColumnName("is_active");
 
-                    b.Property<decimal>("MonthlyQuotaUsd")
+                    b.Property<decimal>("MonthlyQuotaAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
-                        .HasColumnName("monthly_quota_usd");
+                        .HasColumnName("monthly_quota_amount");
+
+                    b.Property<string>("MonthlyQuotaCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("monthly_quota_currency");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -889,10 +895,16 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<decimal>("CostUsd")
+                    b.Property<decimal>("CostAmount")
                         .HasPrecision(18, 6)
                         .HasColumnType("numeric(18,6)")
-                        .HasColumnName("cost_usd");
+                        .HasColumnName("cost_amount");
+
+                    b.Property<string>("CostCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("cost_currency");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()

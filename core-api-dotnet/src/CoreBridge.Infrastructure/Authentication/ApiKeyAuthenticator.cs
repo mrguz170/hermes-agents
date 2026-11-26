@@ -30,9 +30,9 @@ public sealed class ApiKeyAuthenticator(CoreBridgeDbContext dbContext, TimeProvi
 
             var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
             var used = await dbContext.UsageLogs.AsNoTracking()
-                .Where(x => x.TenantId == key.TenantId && x.OccurredAt >= monthStart && x.OccurredAt < monthStart.AddMonths(1))
-                .SumAsync(x => (decimal?)x.CostUsd, cancellationToken) ?? 0m;
-            if (used >= key.Tenant.MonthlyQuotaUsd)
+                .Where(x => x.TenantId == key.TenantId && x.CostCurrency == key.Tenant.MonthlyQuotaCurrency && x.OccurredAt >= monthStart && x.OccurredAt < monthStart.AddMonths(1))
+                .SumAsync(x => (decimal?)x.CostAmount, cancellationToken) ?? 0m;
+            if (used >= key.Tenant.MonthlyQuotaAmount)
                 return AuthenticationResult.Failed("quota_exceeded");
         }
 

@@ -246,7 +246,7 @@ public sealed class ClientBookingTests(CoreBridgeFactory factory) : IClassFixtur
         await SeedBookingTenantAsync();
         await factory.UseDbAsync(async db =>
         {
-            db.Tenants.Add(new Tenant { Id = OtherId, Name = "Otro Cliente", Status = TenantStatus.Active, MonthlyQuotaUsd = 100m });
+            db.Tenants.Add(new Tenant { Id = OtherId, Name = "Otro Cliente", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });
             db.ApiKeys.Add(new ApiKey
             {
                 Id = Guid.NewGuid(),
@@ -299,7 +299,7 @@ public sealed class ClientBookingTests(CoreBridgeFactory factory) : IClassFixtur
         await factory.ResetDatabaseAsync();
         await factory.UseDbAsync(async db =>
         {
-            db.Tenants.Add(new Tenant { Id = RockersId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaUsd = 100m });
+            db.Tenants.Add(new Tenant { Id = RockersId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });
             db.ApiKeys.AddRange(
                 new ApiKey
                 {

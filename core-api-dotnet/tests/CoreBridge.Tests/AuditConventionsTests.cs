@@ -87,7 +87,7 @@ public sealed class AuditConventionsTests(CoreBridgeFactory factory) : IClassFix
         var tenantId = Guid.NewGuid();
         await factory.UseDbAsync(async db =>
         {
-            db.Tenants.Add(new Tenant { Id = tenantId, Name = "TestSoftDelete", Status = Domain.Enums.TenantStatus.Active, MonthlyQuotaUsd = 10m });
+            db.Tenants.Add(new Tenant { Id = tenantId, Name = "TestSoftDelete", Status = Domain.Enums.TenantStatus.Active, MonthlyQuotaAmount = 10m });
             db.EventTypes.Add(new EventType
             {
                 Id = Guid.NewGuid(),

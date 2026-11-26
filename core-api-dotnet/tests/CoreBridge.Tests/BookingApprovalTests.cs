@@ -283,7 +283,7 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         await factory.ResetDatabaseAsync();
         await factory.UseDbAsync(async db =>
         {
-            db.Tenants.Add(new Tenant { Id = RockersId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaUsd = 100m });
+            db.Tenants.Add(new Tenant { Id = RockersId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });
             db.ApiKeys.AddRange(
                 new ApiKey { Id = Guid.NewGuid(), KeyHash = ApiKeyHasher.Hash(TenantKey), Prefix = TenantKey[..8], Role = ApiKeyRole.TenantAgent, TenantId = RockersId, CreatedAt = DateTimeOffset.UtcNow },
                 new ApiKey { Id = Guid.NewGuid(), KeyHash = ApiKeyHasher.Hash(AdminKey), Prefix = AdminKey[..8], Role = ApiKeyRole.TenantAdmin, TenantId = RockersId, CreatedAt = DateTimeOffset.UtcNow });

@@ -9,7 +9,8 @@ public sealed class UsageLog : AuditableEntity
     public required string Model { get; set; }
     public long InputTokens { get; set; }
     public long OutputTokens { get; set; }
-    public decimal CostUsd { get; set; }
+    public decimal CostAmount { get; set; }
+    public string CostCurrency { get; set; } = "USD";
     public DateTimeOffset OccurredAt { get; set; }
     public bool IsSynthetic { get; set; }
 }

@@ -94,7 +94,7 @@ if (args.Contains("--import-intake", StringComparer.OrdinalIgnoreCase))
             Id = tenantId,
             Name = tenantNameArg.Trim(),
             Status = TenantStatus.Active,
-            MonthlyQuotaUsd = 0m,
+            MonthlyQuotaAmount = 0m,
             CreatedAt = TimeProvider.System.GetUtcNow(),
             CreatedBy = "intake-migrator"
         });

@@ -7,7 +7,8 @@ public sealed class Tenant : AuditableEntity
     public Guid Id { get; set; }
     public required string Name { get; set; }
     public TenantStatus Status { get; set; }
-    public decimal MonthlyQuotaUsd { get; set; }
+    public decimal MonthlyQuotaAmount { get; set; }
+    public string MonthlyQuotaCurrency { get; set; } = "USD";
     public string? BrandAccentColor { get; set; }
     public byte[]? BrandLogo { get; set; }
 }

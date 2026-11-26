@@ -24,9 +24,9 @@ public sealed class DevelopmentDataSeeder(
 
         var now = timeProvider.GetUtcNow().ToUniversalTime();
         if (!await dbContext.Tenants.AnyAsync(x => x.Id == ClientZeroId, cancellationToken))
-            dbContext.Tenants.Add(new Tenant { Id = ClientZeroId, Name = "Cliente 0", Status = TenantStatus.Active, MonthlyQuotaUsd = 100m });
+            dbContext.Tenants.Add(new Tenant { Id = ClientZeroId, Name = "Cliente 0", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });
         if (!await dbContext.Tenants.AnyAsync(x => x.Id == ClientOneId, cancellationToken))
-            dbContext.Tenants.Add(new Tenant { Id = ClientOneId, Name = "Cliente 1", Status = TenantStatus.Active, MonthlyQuotaUsd = 200m });
+            dbContext.Tenants.Add(new Tenant { Id = ClientOneId, Name = "Cliente 1", Status = TenantStatus.Active, MonthlyQuotaAmount = 200m });
 
         var hash = ApiKeyHasher.Hash(apiKey);
         if (!await dbContext.ApiKeys.AnyAsync(x => x.KeyHash == hash, cancellationToken))
@@ -78,7 +78,7 @@ public sealed class DevelopmentDataSeeder(
     private async Task SeedRockersKumbiaAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
         if (!await dbContext.Tenants.AnyAsync(x => x.Id == RockersKumbiaId, cancellationToken))
-            dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaUsd = 50m });
+            dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaAmount = 50m });
 
         var tenantKey = options.TenantApiKey.Trim();
         if (tenantKey.Length >= 32)
@@ -179,7 +179,7 @@ public sealed class DevelopmentDataSeeder(
     private async Task SeedRockersKumbiaDemoAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
         if (!await dbContext.Tenants.AnyAsync(x => x.Id == RockersKumbiaDemoId, cancellationToken))
-            dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaDemoId, Name = "Rockers Kumbia DEMO", Status = TenantStatus.Active, MonthlyQuotaUsd = 10m });
+            dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaDemoId, Name = "Rockers Kumbia DEMO", Status = TenantStatus.Active, MonthlyQuotaAmount = 10m });
 
         var demoTenant = await dbContext.Tenants.FirstOrDefaultAsync(x => x.Id == RockersKumbiaDemoId, cancellationToken);
         if (demoTenant is not null)
@@ -310,7 +310,7 @@ public sealed class DevelopmentDataSeeder(
         Model = "synthetic-model",
         InputTokens = input,
         OutputTokens = output,
-        CostUsd = cost,
+        CostAmount = cost,
         OccurredAt = occurredAt,
         IsSynthetic = true
     };

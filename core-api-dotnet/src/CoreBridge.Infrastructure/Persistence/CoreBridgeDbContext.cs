@@ -46,7 +46,8 @@ public sealed class CoreBridgeDbContext(
             AuditConfig(entity);
             entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
-            entity.Property(x => x.MonthlyQuotaUsd).HasPrecision(18, 2);
+            entity.Property(x => x.MonthlyQuotaAmount).HasPrecision(18, 2);
+            entity.Property(x => x.MonthlyQuotaCurrency).HasMaxLength(3);
             entity.Property(x => x.BrandAccentColor).HasMaxLength(9);
         });
 
@@ -83,7 +84,8 @@ public sealed class CoreBridgeDbContext(
             entity.HasIndex(x => new { x.TenantId, x.OccurredAt });
             entity.Property(x => x.Source).HasMaxLength(64).IsRequired();
             entity.Property(x => x.Model).HasMaxLength(200).IsRequired();
-            entity.Property(x => x.CostUsd).HasPrecision(18, 6);
+            entity.Property(x => x.CostAmount).HasPrecision(18, 6);
+            entity.Property(x => x.CostCurrency).HasMaxLength(3);
             entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
         });
 

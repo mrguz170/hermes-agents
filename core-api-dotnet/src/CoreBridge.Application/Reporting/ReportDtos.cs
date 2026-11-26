@@ -22,8 +22,9 @@ public sealed record TenantUsageReportItem(
     string TenantName,
     long InputTokens,
     long OutputTokens,
-    decimal CostUsd,
-    decimal QuotaUsd,
+    decimal CostAmount,
+    decimal QuotaAmount,
+    string Currency,
     decimal UsagePercent);
 
 public sealed record UsageReport(

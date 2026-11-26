@@ -90,7 +90,7 @@ public sealed class IntakeImportTests(CoreBridgeFactory factory) : IClassFixture
         await factory.ResetDatabaseAsync();
         await factory.UseDbAsync(async db =>
         {
-            db.Tenants.Add(new Tenant { Id = TenantId, Name = "Tenant Intake Test", Status = TenantStatus.Active, MonthlyQuotaUsd = 0m });
+            db.Tenants.Add(new Tenant { Id = TenantId, Name = "Tenant Intake Test", Status = TenantStatus.Active, MonthlyQuotaAmount = 0m });
             await db.SaveChangesAsync();
         });
     }

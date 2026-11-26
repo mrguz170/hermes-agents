@@ -10,6 +10,7 @@ public sealed class RequestAuditActor(IRequestIdentityAccessor accessor) : IAudi
     {
         ApiKeyRole.OwnerAdmin => "owner",
         ApiKeyRole.TenantAgent => "tenant_agent",
+        ApiKeyRole.TenantAdmin => "tenant_admin",
         _ => "sistema"
     };
 }

@@ -6,7 +6,10 @@ using CoreBridge.Application.Authentication;
 using CoreBridge.Application.Booking;
 using CoreBridge.Application.Reporting;
 using CoreBridge.Infrastructure.Authentication;
+using CoreBridge.Domain.Entities;
+using CoreBridge.Domain.Enums;
 using CoreBridge.Infrastructure.Booking;
+using CoreBridge.Infrastructure.Intake;
 using CoreBridge.Infrastructure.Persistence;
 using CoreBridge.Infrastructure.Reporting;
 using CoreBridge.Infrastructure.Seeding;
@@ -39,6 +42,7 @@ builder.Services.AddScoped<ICalendarEventWriter, GoogleCalendarEventWriter>();
 builder.Services.AddScoped<IQuotePdfService, QuotePdfService>();
 builder.Services.AddSingleton<IQuotePdfRenderer, QuestPdfQuoteRenderer>();
 builder.Services.AddScoped<DevelopmentDataSeeder>();
+builder.Services.AddScoped<IntakeImportService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHealthChecks()
@@ -52,6 +56,59 @@ builder.Services.AddMcpServer()
 
 var app = builder.Build();
 
+if (args.Contains("--import-intake", StringComparer.OrdinalIgnoreCase))
+{
+    string? ArgValue(string name)
+    {
+        var index = Array.IndexOf(args, name);
+        return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+    }
+
+    var tenantIdArg = ArgValue("--tenant-id");
+    var inputDirArg = ArgValue("--input-dir");
+    var tenantNameArg = ArgValue("--tenant-name");
+    if (!Guid.TryParse(tenantIdArg, out var tenantId))
+    {
+        Console.Error.WriteLine("Uso: --import-intake --tenant-id <guid> --input-dir <ruta-csvs> [--tenant-name <nombre-si-es-nuevo>]");
+        return 2;
+    }
+    if (string.IsNullOrWhiteSpace(inputDirArg) || !Directory.Exists(inputDirArg))
+    {
+        Console.Error.WriteLine($"El directorio de entrada no existe: '{inputDirArg}'.");
+        return 2;
+    }
+
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<CoreBridgeDbContext>();
+    await db.Database.MigrateAsync();
+
+    if (!await db.Tenants.AnyAsync(x => x.Id == tenantId))
+    {
+        if (string.IsNullOrWhiteSpace(tenantNameArg))
+        {
+            Console.Error.WriteLine($"El tenant '{tenantId}' no existe; proporciona --tenant-name para crearlo.");
+            return 2;
+        }
+        db.Tenants.Add(new Tenant
+        {
+            Id = tenantId,
+            Name = tenantNameArg.Trim(),
+            Status = TenantStatus.Active,
+            MonthlyQuotaUsd = 0m,
+            CreatedAt = TimeProvider.System.GetUtcNow(),
+            CreatedBy = "intake-migrator"
+        });
+        await db.SaveChangesAsync();
+        Console.WriteLine($"Tenant creado: {tenantNameArg.Trim()} ({tenantId}).");
+    }
+
+    var importer = scope.ServiceProvider.GetRequiredService<IntakeImportService>();
+    var report = await importer.ImportAsync(tenantId, inputDirArg);
+    foreach (var line in report.ToLines())
+        Console.WriteLine(line);
+    return report.Success ? 0 : 1;
+}
+
 if (args.Contains("--seed-only", StringComparer.OrdinalIgnoreCase))
 {
     if (!app.Environment.IsDevelopment())
@@ -61,7 +118,7 @@ if (args.Contains("--seed-only", StringComparer.OrdinalIgnoreCase))
     await scope.ServiceProvider.GetRequiredService<CoreBridgeDbContext>().Database.MigrateAsync();
     await scope.ServiceProvider.GetRequiredService<DevelopmentDataSeeder>().SeedAsync();
     await RecordDeploymentAsync(app);
-    return;
+    return 0;
 }
 
 await RecordDeploymentAsync(app);
@@ -114,7 +171,8 @@ app.MapGet("/quotes/{folio}/pdf", async (string folio, IQuotePdfService pdfServi
     }
 });
 
-app.Run();
+await app.RunAsync();
+return 0;
 
 public partial class Program
 {

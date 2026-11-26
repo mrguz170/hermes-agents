@@ -48,6 +48,31 @@ services:
     networks:
       - backend-net
 
+  # Importador del intake: colocar los CSVs exportados del Google Sheet maestro en ./intake/
+  # y ejecutar: docker compose -f docker-compose.phase1.yml --env-file .env.local run --rm core-intake-import
+  # El tenant se parametriza con INTAKE_TENANT_ID / INTAKE_TENANT_NAME en .env.local
+  core-intake-import:
+    <<: *core-build
+    command:
+      - "--import-intake"
+      - "--tenant-id"
+      - "${INTAKE_TENANT_ID:-00000000-0000-0000-0000-000000000011}"
+      - "--input-dir"
+      - "/run/intake"
+      - "--tenant-name"
+      - "${INTAKE_TENANT_NAME:-}"
+    restart: "no"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__CoreBridge: "Host=postgres-db;Port=5432;Database=corebridge;Username=corebridge;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+    volumes:
+      - ./intake:/run/intake
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    networks:
+      - backend-net
+
   core-api:
     <<: *core-build
     restart: unless-stopped

@@ -24,20 +24,6 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                 type: "integer",
                 nullable: true);
 
-            migrationBuilder.AddColumn<string>(
-                name: "brand_accent_color",
-                schema: "platform",
-                table: "cat_tenants",
-                type: "character varying(9)",
-                maxLength: 9,
-                nullable: true);
-
-            migrationBuilder.AddColumn<byte[]>(
-                name: "brand_logo",
-                schema: "platform",
-                table: "cat_tenants",
-                type: "bytea",
-                nullable: true);
         }
 
         /// <inheritdoc />
@@ -53,15 +39,6 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                 schema: "tenant",
                 table: "info_booking_drafts");
 
-            migrationBuilder.DropColumn(
-                name: "brand_accent_color",
-                schema: "platform",
-                table: "cat_tenants");
-
-            migrationBuilder.DropColumn(
-                name: "brand_logo",
-                schema: "platform",
-                table: "cat_tenants");
         }
     }
 }

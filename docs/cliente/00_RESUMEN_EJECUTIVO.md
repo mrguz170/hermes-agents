@@ -26,7 +26,7 @@ agenda sin confirmación humana.
 | 7 | Registrar la aceptación del cliente | Folio + código; pasa el apartado a confirmación final de la comitiva |
 | 8 | Agendar en Google Calendar | Al confirmarse la comitiva, crea el evento con fecha, horario, ubicación y pin exacto en el mapa |
 | 9 | Informar estado de una solicitud | El cliente puede consultar su folio en cualquier momento |
-| 10 | Facilitar la llamada de cierre | Cuando el cliente lo prefiere, la comitiva lo llama habiendo ya recibido él la cotización — el trato se cierra por voz con contexto completo |
+| 10 | Facilitar la llamada de cierre | Cuando el cliente lo prefiere, la comitiva lo llama cuando el cliente ya tiene la cotización en mano — el trato se cierra por voz con contexto completo |
 | 11 | Derivar a una persona autorizada | Negociaciones, cancelaciones, cambios de fecha, contratos y todo lo fuera de alcance |
 
 ### Lo que el asistente NO hace (límites estrictos)

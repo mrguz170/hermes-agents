@@ -31,6 +31,9 @@ public sealed class BookingStore(CoreBridgeDbContext dbContext) : IBookingStore
         await dbContext.BookingDrafts
             .SingleOrDefaultAsync(x => x.TenantId == tenantId && x.Folio == folio, cancellationToken);
 
+    public async Task<string?> GetTenantNameAsync(Guid tenantId, CancellationToken cancellationToken) =>
+        await dbContext.Tenants.Where(x => x.Id == tenantId).Select(x => x.Name).FirstOrDefaultAsync(cancellationToken);
+
     public async Task<EventRequest?> FindEventRequestByFolioAsync(Guid tenantId, string folio, CancellationToken cancellationToken) =>
         await dbContext.EventRequests.AsNoTracking()
             .SingleOrDefaultAsync(x => x.TenantId == tenantId && x.Folio == folio, cancellationToken);

@@ -113,6 +113,15 @@ st = call(TENANT_KEY, "get_booking_status", {"folio": folio}, tenant_s)
 print(f"   estado: {st['status']}  visible: {st['quoteVisible']}  total: {st.get('approvedTotalMxn')}")
 assert st["quoteVisible"] is True
 
+print("5b. Descargando PDF de la cotizacion aprobada...")
+pdf_url = CORE_URL.replace("/mcp", f"/quotes/{folio}/pdf")
+req = urllib.request.Request(pdf_url, headers={"X-Api-Key": TENANT_KEY})
+pdf_bytes = urllib.request.urlopen(req).read()
+assert pdf_bytes[:4] == b"%PDF", "la respuesta debe ser un PDF"
+with open("/scripts/cotizacion-demo.pdf", "wb") as f:
+    f.write(pdf_bytes)
+print(f"   OK: PDF de {len(pdf_bytes)} bytes guardado en scripts/cotizacion-demo.pdf")
+
 print("6. Cliente acepta la cotizacion...")
 acc = call(TENANT_KEY, "accept_approved_quote", {"folio": folio, "confirmationCode": code}, tenant_s)
 print(f"   aceptada, requiere confirmacion calendar: {acc.get('requiresCalendarConfirmation', 'n/a')}")

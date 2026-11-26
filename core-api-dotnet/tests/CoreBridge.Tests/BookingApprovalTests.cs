@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using CoreBridge.Application.Booking;
 using CoreBridge.Domain.Entities;
@@ -200,6 +201,43 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         });
         await factory.UseDbAsync(async db =>
             Assert.Equal(30000m, (await db.EventRequests.SingleAsync(x => x.Folio == folio)).EstimatedTotalMxn));
+    }
+
+    [Fact]
+    public async Task QuotePdfIsOnlyAvailableAfterApproval()
+    {
+        await SeedTenantAsync();
+        await using var publicClient = await factory.CreateMcpClientAsync(TenantKey);
+        await using var adminClient = await factory.CreateMcpClientAsync(AdminKey);
+        var folio = (await SubmitAsync(publicClient)).StructuredContent!.Value.Deserialize<SubmittedBookingRequest>(JsonOptions)!.Folio;
+
+        var before = await GetPdfAsync(folio, TenantKey);
+        Assert.Equal(HttpStatusCode.BadRequest, before.StatusCode);
+
+        await adminClient.CallToolAsync("approve_quote_request", new Dictionary<string, object?> { ["folio"] = folio });
+        var after = await GetPdfAsync(folio, TenantKey);
+        Assert.Equal(HttpStatusCode.OK, after.StatusCode);
+        Assert.Equal("application/pdf", after.Content.Headers.ContentType?.MediaType);
+        var bytes = await after.Content.ReadAsByteArrayAsync();
+        Assert.True(bytes.Length > 2000, "el PDF debe tener contenido real");
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(bytes[..4]));
+    }
+
+    [Fact]
+    public async Task QuotePdfRequiresApiKey()
+    {
+        await SeedTenantAsync();
+        var response = await GetPdfAsync("BK-20260101-AAAAAA", null);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    private async Task<HttpResponseMessage> GetPdfAsync(string folio, string? apiKey)
+    {
+        var client = factory.CreateClient();
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/quotes/{folio}/pdf");
+        if (apiKey is not null)
+            request.Headers.Add("X-Api-Key", apiKey);
+        return await client.SendAsync(request);
     }
 
     private async Task<(string Folio, string Code)> PrepareAcceptedAsync()

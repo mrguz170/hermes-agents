@@ -36,6 +36,8 @@ builder.Services.AddScoped<IBookingStore, BookingStore>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IBookingApprovalService, BookingApprovalService>();
 builder.Services.AddScoped<ICalendarEventWriter, GoogleCalendarEventWriter>();
+builder.Services.AddScoped<IQuotePdfService, QuotePdfService>();
+builder.Services.AddSingleton<IQuotePdfRenderer, QuestPdfQuoteRenderer>();
 builder.Services.AddScoped<DevelopmentDataSeeder>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -92,12 +94,26 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseWhen(
-    context => context.Request.Path.StartsWithSegments("/mcp"),
+    context => context.Request.Path.StartsWithSegments("/mcp") || context.Request.Path.StartsWithSegments("/quotes"),
     branch => branch.UseMiddleware<ApiKeyAuthMiddleware>());
 
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = check => check.Tags.Contains("live") });
 app.MapHealthChecks("/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 app.MapMcp("/mcp");
+
+app.MapGet("/quotes/{folio}/pdf", async (string folio, IQuotePdfService pdfService, CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var bytes = await pdfService.GenerateQuotePdfAsync(folio, cancellationToken);
+        return Results.File(bytes, "application/pdf", $"cotizacion-{folio}.pdf");
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
+
 app.Run();
 
 public partial class Program

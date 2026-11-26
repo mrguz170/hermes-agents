@@ -86,6 +86,8 @@ sub = call(TENANT_KEY, "submit_booking_request", {
     "venueAddress": "Av. Demo 123, Col. Centro, Puebla",
     "requesterName": "Cliente Demo E2E",
     "requesterContact": "0000000000",
+    "latitude": 19.0433,
+    "longitude": -98.1987,
 }, tenant_s)
 folio = sub["folio"]
 print(f"   folio: {folio}  estado: {sub['status']}")

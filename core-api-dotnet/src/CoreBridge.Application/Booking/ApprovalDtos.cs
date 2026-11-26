@@ -10,7 +10,9 @@ public sealed record SubmitBookingRequestInput(
     string VenueName,
     string VenueAddress,
     string RequesterName,
-    string RequesterContact);
+    string RequesterContact,
+    decimal? Latitude = null,
+    decimal? Longitude = null);
 
 public sealed record SubmittedBookingRequest(
     string Folio,

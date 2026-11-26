@@ -38,6 +38,8 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
             Assert.NotNull(draft.EventStartAt);
             Assert.NotNull(draft.EventEndAt);
             Assert.Equal("Salón Demo", draft.VenueName);
+            Assert.Equal(19.0433m, draft.Latitude);
+            Assert.Equal(-98.1987m, draft.Longitude);
         });
     }
 
@@ -99,6 +101,8 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         var confirmed = confirm.StructuredContent!.Value.Deserialize<CalendarConfirmedResult>(JsonOptions)!;
         Assert.False(confirmed.AlreadyConfirmed);
         Assert.Equal("https://calendar.example.test/fake-event-1", confirmed.CalendarEventLink);
+        Assert.Equal(19.0433m, factory.CalendarWriter.LastInput!.Latitude);
+        Assert.Equal(-98.1987m, factory.CalendarWriter.LastInput!.Longitude);
 
         var repeat = await adminClient.CallToolAsync("confirm_calendar_event", new Dictionary<string, object?> { ["folio"] = folio });
         Assert.True(repeat.StructuredContent!.Value.Deserialize<CalendarConfirmedResult>(JsonOptions)!.AlreadyConfirmed);
@@ -227,7 +231,9 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         ["venueName"] = "Salón Demo",
         ["venueAddress"] = "Av. Demo 123, Col. Centro",
         ["requesterName"] = "Promotor Prueba",
-        ["requesterContact"] = "5551234567"
+        ["requesterContact"] = "5551234567",
+        ["latitude"] = 19.0433m,
+        ["longitude"] = -98.1987m
     };
 
     private async Task SeedTenantAsync()

@@ -27,6 +27,8 @@ public sealed class BookingDraft : AuditableEntity
     public DateTimeOffset? EventEndAt { get; set; }
     public string? VenueName { get; set; }
     public string? VenueAddress { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
     public decimal? ApprovedTotalMxn { get; set; }
     public string? ApprovalNotes { get; set; }
     public DateTimeOffset? ReviewedAt { get; set; }

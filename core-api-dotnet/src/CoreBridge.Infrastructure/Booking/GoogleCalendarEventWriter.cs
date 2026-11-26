@@ -38,11 +38,21 @@ public sealed class GoogleCalendarEventWriter(GoogleCalendarOptions options) : I
             ApplicationName = "Hermes CoreBridge"
         });
 
+        var description = input.Description;
+        var location = input.Location;
+        if (input.Latitude is not null && input.Longitude is not null)
+        {
+            var lat = input.Latitude.Value.ToString("0.#######", System.Globalization.CultureInfo.InvariantCulture);
+            var lng = input.Longitude.Value.ToString("0.#######", System.Globalization.CultureInfo.InvariantCulture);
+            location = $"{lat},{lng} — {input.Location}";
+            description += $"\nUbicación exacta: https://maps.google.com/?q={lat},{lng}";
+        }
+
         var newEvent = new Event
         {
             Summary = input.Summary,
-            Location = input.Location,
-            Description = input.Description,
+            Location = location,
+            Description = description,
             Start = new EventDateTime { DateTimeDateTimeOffset = input.StartAt, TimeZone = input.TimeZoneId },
             End = new EventDateTime { DateTimeDateTimeOffset = input.EndAt, TimeZone = input.TimeZoneId }
         };

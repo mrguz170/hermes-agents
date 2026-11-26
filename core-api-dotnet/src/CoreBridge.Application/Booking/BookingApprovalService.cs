@@ -41,6 +41,13 @@ public sealed class BookingApprovalService(
         if (await store.GetBlockedDateAsync(tenantId, eventDate, cancellationToken) is { } blocked)
             throw new ArgumentException($"La fecha {eventDate:yyyy-MM-dd} no está disponible ({blocked.Reason ?? "fecha apartada"}).");
 
+        if ((input.Latitude is null) != (input.Longitude is null))
+            throw new ArgumentException("Latitud y longitud deben proporcionarse juntas o no proporcionarse.");
+        if (input.Latitude is < -90m or > 90m)
+            throw new ArgumentException("La latitud debe estar entre -90 y 90.");
+        if (input.Longitude is < -180m or > 180m)
+            throw new ArgumentException("La longitud debe estar entre -180 y 180.");
+
         RequireText(input.City, "La ciudad del evento es obligatoria.");
         RequireText(input.VenueName, "El nombre del salón o ubicación es obligatorio.");
         RequireText(input.VenueAddress, "La dirección del evento es obligatoria.");
@@ -66,6 +73,8 @@ public sealed class BookingApprovalService(
             City = input.City.Trim(),
             VenueName = input.VenueName.Trim(),
             VenueAddress = input.VenueAddress.Trim(),
+            Latitude = input.Latitude,
+            Longitude = input.Longitude,
             RequesterName = input.RequesterName.Trim(),
             RequesterContact = input.RequesterContact.Trim(),
             BasePriceMxn = eventType.BasePriceMxn,
@@ -176,6 +185,8 @@ public sealed class BookingApprovalService(
             City = draft.City,
             VenueName = draft.VenueName,
             VenueAddress = draft.VenueAddress,
+            Latitude = draft.Latitude,
+            Longitude = draft.Longitude,
             RequesterName = draft.RequesterName,
             RequesterContact = draft.RequesterContact,
             EstimatedTotalMxn = draft.ApprovedTotalMxn ?? draft.EstimatedTotalMxn,
@@ -254,7 +265,9 @@ public sealed class BookingApprovalService(
             description,
             request.EventStartAt.Value,
             request.EventEndAt.Value,
-            reportingOptions.TimeZone), cancellationToken);
+            reportingOptions.TimeZone,
+            request.Latitude,
+            request.Longitude), cancellationToken);
 
         var now = timeProvider.GetUtcNow();
         request.Status = EventRequestStatus.CalendarConfirmed;

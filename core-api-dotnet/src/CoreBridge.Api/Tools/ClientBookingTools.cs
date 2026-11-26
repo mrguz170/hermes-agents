@@ -86,9 +86,11 @@ public sealed class ClientBookingTools(IBookingService bookingService, IBookingA
         [Description("Dirección del evento.")] string venueAddress,
         [Description("Nombre completo del solicitante.")] string requesterName,
         [Description("Teléfono o correo del solicitante.")] string requesterContact,
+        [Description("Latitud del pin de ubicación si el cliente la compartió (opcional, -90 a 90).")] decimal? latitude = null,
+        [Description("Longitud del pin de ubicación si el cliente la compartió (opcional, -180 a 180).")] decimal? longitude = null,
         CancellationToken cancellationToken = default) =>
         approvalService.SubmitBookingRequestAsync(
-            new SubmitBookingRequestInput(eventType, eventDate, startTime, endTime, zone, city, venueName, venueAddress, requesterName, requesterContact),
+            new SubmitBookingRequestInput(eventType, eventDate, startTime, endTime, zone, city, venueName, venueAddress, requesterName, requesterContact, latitude, longitude),
             cancellationToken);
 
     [McpServerTool(

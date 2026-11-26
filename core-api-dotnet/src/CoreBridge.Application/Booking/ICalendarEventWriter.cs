@@ -6,7 +6,9 @@ public sealed record CalendarEventInput(
     string Description,
     DateTimeOffset StartAt,
     DateTimeOffset EndAt,
-    string TimeZoneId);
+    string TimeZoneId,
+    decimal? Latitude = null,
+    decimal? Longitude = null);
 
 public sealed record CalendarEventResult(string EventId, string? HtmlLink);
 

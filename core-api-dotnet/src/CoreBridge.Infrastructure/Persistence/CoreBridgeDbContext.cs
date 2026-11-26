@@ -166,6 +166,8 @@ public sealed class CoreBridgeDbContext(
             entity.Property(x => x.ApprovedTotalMxn).HasPrecision(18, 2);
             entity.Property(x => x.VenueName).HasMaxLength(200);
             entity.Property(x => x.VenueAddress).HasMaxLength(300);
+            entity.Property(x => x.Latitude).HasPrecision(10, 7);
+            entity.Property(x => x.Longitude).HasPrecision(10, 7);
             entity.Property(x => x.ApprovalNotes).HasMaxLength(500);
             entity.Property(x => x.ReviewedBy).HasMaxLength(100);
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
@@ -187,6 +189,8 @@ public sealed class CoreBridgeDbContext(
             entity.Property(x => x.EstimatedTotalMxn).HasPrecision(18, 2);
             entity.Property(x => x.VenueName).HasMaxLength(200);
             entity.Property(x => x.VenueAddress).HasMaxLength(300);
+            entity.Property(x => x.Latitude).HasPrecision(10, 7);
+            entity.Property(x => x.Longitude).HasPrecision(10, 7);
             entity.Property(x => x.CalendarEventId).HasMaxLength(200);
             entity.Property(x => x.CalendarEventLink).HasMaxLength(500);
             entity.Property(x => x.DecisionNotes).HasMaxLength(500);

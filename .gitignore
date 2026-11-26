@@ -487,3 +487,4 @@ gcal.json
 **/gcal.json
 # Artefacto generado por tools/build_intake_xlsx.py
 docs/cliente/RK-Intake-maestro-BOOTSTRAP.xlsx
+**/RK-Intake-maestro-BOOTSTRAP.xlsx

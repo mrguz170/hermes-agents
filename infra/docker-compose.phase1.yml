@@ -51,6 +51,10 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__CoreBridge: "Host=postgres-db;Port=5432;Database=corebridge;Username=corebridge;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
       Reporting__TimeZone: ${REPORTING_TIMEZONE:-UTC}
+      GoogleCalendar__ServiceAccountJsonPath: /run/secrets/gcal.json
+      GoogleCalendar__CalendarId: ${GCAL_CALENDAR_ID:-}
+    volumes:
+      - ./gcal.json:/run/secrets/gcal.json:ro
     ports:
       - "127.0.0.1:5080:8080"
     depends_on:

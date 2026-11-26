@@ -481,3 +481,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Credenciales locales de Google Calendar / service account
+gcal.json
+**/gcal.json

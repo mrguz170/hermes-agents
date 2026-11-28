@@ -1,0 +1,66 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Arquitectura del sistema Hermes-Core (estado actual — piloto)
+
+Person(clienteFinal, "Cliente final", "Cliente del negocio (tenant). Escribe por WhatsApp: pregunta servicios, pide cotización, acepta.")
+Person(comitiva, "Comitiva del negocio (TenantAdmin)", "Miembros autorizados del negocio. Aprueban/ajustan cotizaciones y confirman calendario desde su WhatsApp.")
+Person(owner, "Dueño de la plataforma (OwnerAdmin)", "Operador de la plataforma. Supervisa consumo, costos y cuotas por Telegram.")
+
+System_Ext(meta, "WhatsApp Cloud API (Meta)", "Canal oficial de mensajería. Webhook entrante y API de envío, incl. documentos PDF.")
+System_Ext(telegram, "Telegram", "Canal del agente owner (bot + allowlist).")
+System_Ext(openrouter, "OpenRouter", "LLM remoto (chat completions). Toda la inteligencia conversacional.")
+System_Ext(gcal, "Google Calendar", "Calendario propiedad del negocio, escrito vía service account compartido.")
+System_Ext(cloudflare, "Cloudflare Tunnel", "Única exposición pública: webhook de WhatsApp. Nada más sale a internet.")
+
+System_Boundary(hermes, "Plataforma Hermes-Core (Docker Compose, 1 host en piloto)") {
+
+  Container(ownerAgent, "hermes-owner «Eve»", "Contenedor Hermes Agent", "Agente del dueño. Sin toolsets de ejecución. Solo conversación + herramientas MCP.", "Telegram")
+  Container(clientAgent, "hermes-client-<tenant>", "Contenedor Hermes Agent (1 por tenant)", "Agente público del negocio + canal comitiva. terminal/file/web/code DESHABILITADOS. unattended_mode: deny. 768MB/0.5CPU.", "WhatsApp Cloud API")
+
+  Container(coreApi, "core-api — Core Bridge", ".NET 10, ASP.NET", "Narrow waist del sistema. Servidor MCP (/mcp, streamable HTTP) + REST auxiliar. Auth por X-Api-Key → rol + tenant_id.") {
+
+    Component(mcp, "Servidor MCP", "MapMcp('/mcp')", "Expone herramientas según rol: ClientBookingTools, TenantAdminTools, owner reporting tools.")
+    Component(auth, "Autenticación + Auditoría", "Middleware", "Resuelve API key contra platform_api_keys. tenant_id derivado de la key, NUNCA del LLM.")
+    Component(booking, "BookingApprovalService", "Application", "Máquina de estados: draft → pending_owner_review → quote_approved/rejected → client_accepted → pending_calendar_confirmation → calendar_confirmed/rejected.")
+    Component(pdf, "QuotePdfService (QuestPDF)", "Infrastructure", "Genera cotización PDF con branding del tenant (color+logo desde BD). Solo cotizaciones aprobadas.")
+    Component(cal, "ICalendarEventWriter", "Infrastructure", "Escribe eventos reales en Google Calendar: pin lat/lng, link Maps, aforo, folio.")
+    Component(quota, "Cuotas y reportes", "Infrastructure", "Consumo por tenant con moneda explícita (cost_amount + cost_currency). Enforcement solo misma moneda de cuota.")
+    Component(intake, "IntakeImportService", "Infrastructure", "Importa CSVs del Google Sheet maestro: upsert idempotente de catálogos y FAQ, errores en español.")
+  }
+
+  ContainerDb(pg, "PostgreSQL 18", "corebridge", "Schema platform: cat_tenants, platform_api_keys, info_usage_logs. Schema tenant: cat_event_types, cat_zone_surcharges, cat_musicians, info_event_requests (lat/lng, aforo), info_booking_drafts (estados de aprobación), FAQ. Soft delete, auditabilidad, NUMERIC, TIMESTAMPTZ. NUNCA expuesta a internet.")
+
+  Container(importJob, "core-intake-import", "Job CLI (compose run)", "Importación bajo demanda del intake por tenant.")
+}
+
+Rel(clienteFinal, meta, "Escribe / recibe mensajes y PDF", "WhatsApp")
+Rel(comitiva, meta, "Recibe notificaciones, aprueba/ajusta", "WhatsApp")
+Rel(meta, cloudflare, "Webhook HTTPS", "POST /whatsapp/webhook")
+Rel(cloudflare, clientAgent, "Túnel al webhook interno :8090")
+Rel(clientAgent, meta, "Envía mensajes y documentos", "Cloud API")
+Rel(owner, telegram, "Consulta reportes", "Telegram")
+Rel(telegram, ownerAgent, "Mensajes del bot")
+
+Rel(clientAgent, openrouter, "Chat completions", "HTTPS")
+Rel(ownerAgent, openrouter, "Chat completions", "HTTPS")
+
+Rel(clientAgent, coreApi, "Herramientas de negocio", "MCP sobre HTTP, X-Api-Key (tenant/admin)")
+Rel(ownerAgent, coreApi, "Herramientas de reportes", "MCP sobre HTTP, X-Api-Key (owner)")
+
+Rel(mcp, auth, "Resuelve rol + tenant_id")
+Rel(mcp, booking, "Invoca flujo de reservas")
+Rel(booking, pdf, "Genera cotización aprobada")
+Rel(booking, cal, "Escribe evento tras confirmación humana")
+Rel(cal, gcal, "Crea/actualiza eventos", "Google API (service account)")
+Rel(booking, pg, "Persiste estados y datos", "EF Core")
+Rel(quota, pg, "Lee/escribe consumo")
+Rel(intake, pg, "Upsert catálogos + FAQ")
+Rel(importJob, coreApi, "Mismo binario, modo --import-intake")
+
+Rel(clientAgent, coreApi, "Descarga PDF aprobado", "GET /quotes/{folio}/pdf")
+
+Lay_R(ownerAgent, clientAgent)
+
+@enduml

@@ -23,9 +23,9 @@ public sealed class DevelopmentDataSeeder(
             throw new InvalidOperationException("OwnerSeed:ApiKey must contain at least 32 characters.");
 
         var now = timeProvider.GetUtcNow().ToUniversalTime();
-        if (!await dbContext.Tenants.AnyAsync(x => x.Id == ClientZeroId, cancellationToken))
+        if (options.IncludeSampleData && !await dbContext.Tenants.AnyAsync(x => x.Id == ClientZeroId, cancellationToken))
             dbContext.Tenants.Add(new Tenant { Id = ClientZeroId, Name = "Cliente 0", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });
-        if (!await dbContext.Tenants.AnyAsync(x => x.Id == ClientOneId, cancellationToken))
+        if (options.IncludeSampleData && !await dbContext.Tenants.AnyAsync(x => x.Id == ClientOneId, cancellationToken))
             dbContext.Tenants.Add(new Tenant { Id = ClientOneId, Name = "Cliente 1", Status = TenantStatus.Active, MonthlyQuotaAmount = 200m });
 
         var hash = ApiKeyHasher.Hash(apiKey);
@@ -41,7 +41,7 @@ public sealed class DevelopmentDataSeeder(
             });
         }
 
-        if (!await dbContext.Operations.AnyAsync(x => x.TenantId == ClientZeroId, cancellationToken))
+        if (options.IncludeSampleData && !await dbContext.Operations.AnyAsync(x => x.TenantId == ClientZeroId, cancellationToken))
         {
             dbContext.Operations.AddRange(
                 NewOperation(ClientZeroId, 125.50m, now.AddHours(-3)),
@@ -49,21 +49,21 @@ public sealed class DevelopmentDataSeeder(
                 NewOperation(ClientZeroId, 89.99m, now.AddDays(-1)));
         }
 
-        if (!await dbContext.Operations.AnyAsync(x => x.TenantId == ClientOneId, cancellationToken))
+        if (options.IncludeSampleData && !await dbContext.Operations.AnyAsync(x => x.TenantId == ClientOneId, cancellationToken))
         {
             dbContext.Operations.AddRange(
                 NewOperation(ClientOneId, 240m, now.AddHours(-4)),
                 NewOperation(ClientOneId, 60m, now.AddDays(-1)));
         }
 
-        if (!await dbContext.UsageLogs.AnyAsync(x => x.TenantId == ClientZeroId, cancellationToken))
+        if (options.IncludeSampleData && !await dbContext.UsageLogs.AnyAsync(x => x.TenantId == ClientZeroId, cancellationToken))
         {
             dbContext.UsageLogs.AddRange(
                 NewUsage(ClientZeroId, 1200, 300, 0.012500m, now.AddHours(-2)),
                 NewUsage(ClientZeroId, 800, 200, 0.007500m, now.AddDays(-1)));
         }
 
-        if (!await dbContext.UsageLogs.AnyAsync(x => x.TenantId == ClientOneId, cancellationToken))
+        if (options.IncludeSampleData && !await dbContext.UsageLogs.AnyAsync(x => x.TenantId == ClientOneId, cancellationToken))
         {
             dbContext.UsageLogs.AddRange(
                 NewUsage(ClientOneId, 2500, 600, 0.040000m, now.AddHours(-1)),

@@ -9,4 +9,5 @@ public sealed class DevelopmentSeedOptions
     public string DemoAdminApiKey { get; set; } = string.Empty;
     public string DemoBrandLogoPath { get; set; } = string.Empty;
     public string DemoBrandAccentColor { get; set; } = string.Empty;
+    public bool IncludeSampleData { get; set; } = true;
 }

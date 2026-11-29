@@ -46,27 +46,6 @@ public sealed class ClientBookingTools(IBookingService bookingService, IBookingA
         bookingService.CheckAvailabilityAsync(date, cancellationToken);
 
     [McpServerTool(
-        Name = "prepare_booking",
-        Title = "Preparar cotización de presentación",
-        ReadOnly = false,
-        Destructive = false,
-        Idempotent = false,
-        OpenWorld = false,
-        UseStructuredContent = true)]
-    [Description("Genera una cotización con folio, código de confirmación y vigencia. No aparta nada; el apartado se crea sólo con confirm_booking.")]
-    public Task<PreparedBooking> PrepareBookingAsync(
-        [Description("Código del tipo de evento devuelto por get_services (p. ej. evento_privado).")] string eventType,
-        [Description("Fecha del evento en formato yyyy-MM-dd.")] string eventDate,
-        [Description("Código de zona: puebla_local, puebla_estado o foraneo_nacional.")] string zone,
-        [Description("Ciudad donde será el evento.")] string city,
-        [Description("Nombre completo del solicitante.")] string requesterName,
-        [Description("Teléfono o correo del solicitante.")] string requesterContact,
-        CancellationToken cancellationToken = default) =>
-        bookingService.PrepareBookingAsync(
-            new PrepareBookingRequest(eventType, eventDate, zone, city, requesterName, requesterContact),
-            cancellationToken);
-
-    [McpServerTool(
         Name = "submit_booking_request",
         Title = "Enviar solicitud de cotización para revisión",
         ReadOnly = false,
@@ -122,19 +101,4 @@ public sealed class ClientBookingTools(IBookingService bookingService, IBookingA
         [Description("Folio de la solicitud (p. ej. BK-20261220-A1B2C3).")] string folio,
         CancellationToken cancellationToken = default) =>
         approvalService.GetBookingStatusAsync(folio, cancellationToken);
-
-    [McpServerTool(
-        Name = "confirm_booking",
-        Title = "Confirmar apartado de presentación",
-        ReadOnly = false,
-        Destructive = false,
-        Idempotent = true,
-        OpenWorld = false,
-        UseStructuredContent = true)]
-    [Description("Confirma el apartado de una cotización usando folio + código. Es idempotente: repetir con el mismo folio devuelve el mismo apartado.")]
-    public Task<ConfirmedBooking> ConfirmBookingAsync(
-        [Description("Folio devuelto por prepare_booking (p. ej. BK-20261220-A1B2).")] string folio,
-        [Description("Código de confirmación de 4 dígitos devuelto por prepare_booking.")] string confirmationCode,
-        CancellationToken cancellationToken = default) =>
-        bookingService.ConfirmBookingAsync(folio, confirmationCode, cancellationToken);
 }

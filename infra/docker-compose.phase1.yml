@@ -36,6 +36,7 @@ services:
       ConnectionStrings__CoreBridge: "Host=postgres-db;Port=5432;Database=corebridge;Username=corebridge;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
       OwnerSeed__ApiKey: ${CORE_API_KEY:?CORE_API_KEY is required}
       OwnerSeed__TenantApiKey: ${CLIENT_CORE_API_KEY:-}
+      OwnerSeed__TenantAdminApiKey: ${CLIENT_ADMIN_CORE_API_KEY:-}
       OwnerSeed__DemoTenantApiKey: ${CLIENT_DEMO_CORE_API_KEY:-}
       OwnerSeed__DemoAdminApiKey: ${CLIENT_DEMO_ADMIN_CORE_API_KEY:-}
       OwnerSeed__DemoBrandLogoPath: /run/branding/rk-logo.jpg
@@ -94,6 +95,7 @@ services:
       - owner-net
       - client-rockers-net
       - client-rockers-demo-net
+      - client-rockers-comitiva-net
 
   hermes-owner:
     build:
@@ -206,6 +208,34 @@ services:
     cpus: 0.50
     pids_limit: 150
 
+  hermes-client-rockers-comitiva:
+    profiles: ["client-comitiva"]
+    build:
+      context: ..
+      dockerfile: hermes-client-template/Dockerfile
+    restart: unless-stopped
+    command: ["gateway", "run"]
+    environment:
+      API_SERVER_ENABLED: "false"
+      HERMES_DASHBOARD: "0"
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_COMITIVA_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_USERS: ${TELEGRAM_COMITIVA_ALLOWED_USERS:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is required}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:?OPENROUTER_MODEL is required}
+      OPENROUTER_FALLBACK_MODEL: ${OPENROUTER_FALLBACK_MODEL:-}
+      CLIENT_CORE_API_KEY: ${CLIENT_ADMIN_CORE_API_KEY:-}
+      CLIENT_SOUL_VARIANT: "comitiva"
+    volumes:
+      - hermes-client-rockers-comitiva-data:/opt/data
+    depends_on:
+      core-api:
+        condition: service_started
+    networks:
+      - client-rockers-comitiva-net
+    mem_limit: 768m
+    cpus: 0.50
+    pids_limit: 150
+
   cloudflared-whatsapp:
     profiles: ["client-whatsapp-tunnel"]
     image: cloudflare/cloudflared:2025.11.1@sha256:89ee50efb1e9cb2ae30281a8a404fed95eb8f02f0a972617526f8c5b417acae2
@@ -244,6 +274,7 @@ networks:
   owner-net:
   client-rockers-net:
   client-rockers-demo-net:
+  client-rockers-comitiva-net:
   db-access-net:
   whatsapp-tunnel-net:
   whatsapp-demo-tunnel-net:
@@ -253,3 +284,4 @@ volumes:
   hermes-owner-data:
   hermes-client-rockers-data:
   hermes-client-rockers-demo-data:
+  hermes-client-rockers-comitiva-data:

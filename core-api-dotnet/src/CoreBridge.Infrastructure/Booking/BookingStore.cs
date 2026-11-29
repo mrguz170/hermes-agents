@@ -36,6 +36,11 @@ public sealed class BookingStore(CoreBridgeDbContext dbContext) : IBookingStore
             .Select(x => new TenantBranding(x.Name, x.BrandAccentColor, x.BrandLogo))
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<TenantOperationalSettings?> GetTenantOperationalSettingsAsync(Guid tenantId, CancellationToken cancellationToken) =>
+        await dbContext.Tenants.AsNoTracking().Where(x => x.Id == tenantId)
+            .Select(x => new TenantOperationalSettings(x.CalendarId, x.TimeZone))
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<EventRequest?> FindEventRequestByFolioAsync(Guid tenantId, string folio, CancellationToken cancellationToken) =>
         await dbContext.EventRequests.AsNoTracking()
             .SingleOrDefaultAsync(x => x.TenantId == tenantId && x.Folio == folio, cancellationToken);
@@ -45,16 +50,6 @@ public sealed class BookingStore(CoreBridgeDbContext dbContext) : IBookingStore
         if (dbContext.Entry(draft).State == EntityState.Detached)
             dbContext.BookingDrafts.Add(draft);
         await dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task ConfirmAsync(BookingDraft draft, EventRequest request, Operation operation, CancellationToken cancellationToken)
-    {
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        draft.Status = Domain.Enums.BookingDraftStatus.Confirmed;
-        dbContext.EventRequests.Add(request);
-        dbContext.Operations.Add(operation);
-        await dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<BookingDraft>> GetDraftsByStatusAsync(Guid tenantId, Domain.Enums.BookingDraftStatus status, CancellationToken cancellationToken) =>

@@ -11,4 +11,6 @@ public sealed class Tenant : AuditableEntity
     public string MonthlyQuotaCurrency { get; set; } = "USD";
     public string? BrandAccentColor { get; set; }
     public byte[]? BrandLogo { get; set; }
+    public string? CalendarId { get; set; }
+    public string? TimeZone { get; set; }
 }

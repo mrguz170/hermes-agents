@@ -59,8 +59,9 @@ billing, provisionamiento, API keys o telemetría de plataforma van en `platform
 
 - `TenantId` siempre proviene de la API key autenticada; nunca es argumento del
   LLM ni de una herramienta.
-- Confirmaciones: patrón `prepare → confirm` con folio + código, expiración e
-  idempotencia (repetir devuelve lo mismo, sin duplicar).
+- Confirmaciones: folio + código, expiración e idempotencia (repetir devuelve lo
+  mismo, sin duplicar). Ningún monto ni apartado llega al cliente sin aprobación
+  humana de la comitiva (submit → approve → accept → confirm_calendar).
 - Validación de montos, permisos y cuotas siempre en C# — el agente sólo
   presenta lo que el Core calcula.
 

@@ -8,7 +8,8 @@ public sealed record CalendarEventInput(
     DateTimeOffset EndAt,
     string TimeZoneId,
     decimal? Latitude = null,
-    decimal? Longitude = null);
+    decimal? Longitude = null,
+    string? CalendarId = null);
 
 public sealed record CalendarEventResult(string EventId, string? HtmlLink);
 

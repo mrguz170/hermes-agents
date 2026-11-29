@@ -26,8 +26,9 @@ public sealed class GoogleCalendarEventWriter(GoogleCalendarOptions options) : I
         }
         if (string.IsNullOrWhiteSpace(json))
             throw new InvalidOperationException("GoogleCalendar:ServiceAccountJson/ServiceAccountJsonPath no está configurado; no se puede crear el evento en Calendar.");
-        if (string.IsNullOrWhiteSpace(options.CalendarId))
-            throw new InvalidOperationException("GoogleCalendar:CalendarId no está configurado; no se puede crear el evento en Calendar.");
+        var calendarId = !string.IsNullOrWhiteSpace(input.CalendarId) ? input.CalendarId : options.CalendarId;
+        if (string.IsNullOrWhiteSpace(calendarId))
+            throw new InvalidOperationException("El tenant no tiene CalendarId propio y GoogleCalendar:CalendarId no está configurado como fallback; no se puede crear el evento en Calendar.");
 
         var credential = CredentialFactory.FromJson<ServiceAccountCredential>(json)
             .ToGoogleCredential()
@@ -57,7 +58,7 @@ public sealed class GoogleCalendarEventWriter(GoogleCalendarOptions options) : I
             End = new EventDateTime { DateTimeDateTimeOffset = input.EndAt, TimeZone = input.TimeZoneId }
         };
 
-        var created = await service.Events.Insert(newEvent, options.CalendarId).ExecuteAsync(cancellationToken);
+        var created = await service.Events.Insert(newEvent, calendarId).ExecuteAsync(cancellationToken);
         return new CalendarEventResult(created.Id, created.HtmlLink);
     }
 }

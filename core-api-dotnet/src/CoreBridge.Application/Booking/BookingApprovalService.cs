@@ -23,8 +23,10 @@ public sealed class BookingApprovalService(
     public async Task<SubmittedBookingRequest> SubmitBookingRequestAsync(SubmitBookingRequestInput input, CancellationToken cancellationToken)
     {
         var tenantId = RequireRole(ApiKeyRole.TenantAgent);
+        var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
+        var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var eventDate = ParseDate(input.EventDate);
-        var (startAt, endAt) = ParseWindow(input.EventDate, input.StartTime, input.EndTime);
+        var (startAt, endAt) = ParseWindow(input.EventDate, input.StartTime, input.EndTime, timeZone);
 
         var now = timeProvider.GetUtcNow();
         if (startAt <= now)
@@ -93,8 +95,8 @@ public sealed class BookingApprovalService(
             draft.Folio,
             draft.EventTypeName,
             FormatDate(eventDate),
-            FormatTime(startAt),
-            FormatTime(endAt),
+            FormatTime(startAt, timeZone),
+            FormatTime(endAt, timeZone),
             draft.City,
             draft.VenueName,
             draft.Status.ToString(),
@@ -104,17 +106,21 @@ public sealed class BookingApprovalService(
     public async Task<PendingQuoteListResult> GetPendingQuoteRequestsAsync(CancellationToken cancellationToken)
     {
         var tenantId = RequireRole(ApiKeyRole.TenantAdmin);
+        var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
+        var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var drafts = await store.GetDraftsByStatusAsync(tenantId, BookingDraftStatus.PendingOwnerReview, cancellationToken);
-        return new PendingQuoteListResult(drafts.Select(ToPendingQuoteItem).ToList());
+        return new PendingQuoteListResult(drafts.Select(x => ToPendingQuoteItem(x, timeZone)).ToList());
     }
 
     public async Task<ApprovedQuoteResult> ApproveQuoteRequestAsync(string folio, decimal? adjustedTotalMxn, string? notes, CancellationToken cancellationToken)
     {
         var tenantId = RequireRole(ApiKeyRole.TenantAdmin);
+        var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
+        var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var draft = await FindDraftAsync(tenantId, folio, cancellationToken);
 
         if (draft.Status == BookingDraftStatus.QuoteApproved)
-            return ToApproved(draft, alreadyReviewed: true);
+            return ToApproved(draft, alreadyReviewed: true, timeZone);
         if (draft.Status != BookingDraftStatus.PendingOwnerReview)
             throw new ArgumentException($"La solicitud '{draft.Folio}' no está pendiente de revisión (estado actual: {draft.Status}).");
         if (adjustedTotalMxn is <= 0m)
@@ -128,7 +134,7 @@ public sealed class BookingApprovalService(
         draft.ReviewedBy = auditActor.Name;
         draft.ExpiresAt = now.AddMinutes(bookingOptions.DraftTtlMinutes);
         await store.SaveDraftAsync(draft, cancellationToken);
-        return ToApproved(draft, alreadyReviewed: false);
+        return ToApproved(draft, alreadyReviewed: false, timeZone);
     }
 
     public async Task<RejectedQuoteResult> RejectQuoteRequestAsync(string folio, string? notes, CancellationToken cancellationToken)
@@ -205,6 +211,8 @@ public sealed class BookingApprovalService(
     public async Task<BookingStatusResult> GetBookingStatusAsync(string folio, CancellationToken cancellationToken)
     {
         var tenantId = RequireRole(ApiKeyRole.TenantAgent, ApiKeyRole.TenantAdmin);
+        var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
+        var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var normalizedFolio = NormalizeFolio(folio);
         var draft = await FindDraftAsync(tenantId, normalizedFolio, cancellationToken);
         var request = await store.FindEventRequestByFolioAsync(tenantId, normalizedFolio, cancellationToken);
@@ -215,8 +223,8 @@ public sealed class BookingApprovalService(
             draft.Folio,
             draft.EventTypeName,
             FormatDate(draft.EventDate),
-            FormatTime(draft.EventStartAt),
-            FormatTime(draft.EventEndAt),
+            FormatTime(draft.EventStartAt, timeZone),
+            FormatTime(draft.EventEndAt, timeZone),
             draft.City,
             status,
             text,
@@ -229,13 +237,15 @@ public sealed class BookingApprovalService(
     public async Task<PendingCalendarListResult> GetPendingCalendarConfirmationsAsync(CancellationToken cancellationToken)
     {
         var tenantId = RequireRole(ApiKeyRole.TenantAdmin);
+        var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
+        var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var requests = await store.GetEventRequestsByStatusAsync(tenantId, EventRequestStatus.PendingCalendarConfirmation, cancellationToken);
         return new PendingCalendarListResult(requests.Select(x => new PendingCalendarItem(
             x.Folio,
             x.EventTypeName,
             FormatDate(x.EventDate),
-            FormatTime(x.EventStartAt),
-            FormatTime(x.EventEndAt),
+            FormatTime(x.EventStartAt, timeZone),
+            FormatTime(x.EventEndAt, timeZone),
             x.City,
             x.VenueName ?? string.Empty,
             x.VenueAddress ?? string.Empty,
@@ -261,6 +271,8 @@ public sealed class BookingApprovalService(
         if (request.EventStartAt is null || request.EventEndAt is null)
             throw new ArgumentException("El apartado no tiene horario de inicio/fin; no se puede crear el evento en Calendar.");
 
+        var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
+        var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var location = string.Join(", ", new[] { request.VenueName, request.VenueAddress, request.City }
             .Where(x => !string.IsNullOrWhiteSpace(x)));
         var description = $"Folio: {request.Folio}\nSolicitante: {request.RequesterName}\nContacto: {request.RequesterContact}\nTotal estimado: {request.EstimatedTotalMxn:0.00} {Currency}";
@@ -272,9 +284,10 @@ public sealed class BookingApprovalService(
             description,
             request.EventStartAt.Value,
             request.EventEndAt.Value,
-            reportingOptions.TimeZone,
+            timeZone.Id,
             request.Latitude,
-            request.Longitude), cancellationToken);
+            request.Longitude,
+            tenantSettings?.CalendarId), cancellationToken);
 
         var now = timeProvider.GetUtcNow();
         request.Status = EventRequestStatus.CalendarConfirmed;
@@ -328,17 +341,22 @@ public sealed class BookingApprovalService(
         await store.FindDraftByFolioAsync(tenantId, NormalizeFolio(folio), cancellationToken)
         ?? throw new ArgumentException($"No existe una solicitud con folio '{NormalizeFolio(folio)}'.");
 
-    private (DateTimeOffset StartAt, DateTimeOffset EndAt) ParseWindow(string date, string startTime, string endTime)
+    private (DateTimeOffset StartAt, DateTimeOffset EndAt) ParseWindow(string date, string startTime, string endTime, TimeZoneInfo timeZone)
     {
         var eventDate = ParseDate(date);
         var start = ParseTime(startTime, nameof(startTime));
         var end = ParseTime(endTime, nameof(endTime));
-        var startAt = new DateTimeOffset(eventDate.ToDateTime(start), _timeZone.GetUtcOffset(eventDate.ToDateTime(start)));
-        var endAt = new DateTimeOffset(eventDate.ToDateTime(end), _timeZone.GetUtcOffset(eventDate.ToDateTime(end)));
+        var startAt = new DateTimeOffset(eventDate.ToDateTime(start), timeZone.GetUtcOffset(eventDate.ToDateTime(start)));
+        var endAt = new DateTimeOffset(eventDate.ToDateTime(end), timeZone.GetUtcOffset(eventDate.ToDateTime(end)));
         if (endAt <= startAt)
             throw new ArgumentException("La hora de fin debe ser posterior a la hora de inicio.");
-        return (startAt, endAt);
+        return (startAt.ToUniversalTime(), endAt.ToUniversalTime());
     }
+
+    private TimeZoneInfo ResolveTimeZone(string? tenantTimeZone) =>
+        string.IsNullOrWhiteSpace(tenantTimeZone)
+            ? _timeZone
+            : TimeZoneInfo.FindSystemTimeZoneById(tenantTimeZone);
 
     private static DateOnly ParseDate(string value)
     {
@@ -377,15 +395,15 @@ public sealed class BookingApprovalService(
 
     private static string FormatDate(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    private static string FormatTime(DateTimeOffset? value) =>
-        value?.ToString("HH:mm", CultureInfo.InvariantCulture) ?? string.Empty;
+    private static string FormatTime(DateTimeOffset? value, TimeZoneInfo timeZone) =>
+        value is null ? string.Empty : TimeZoneInfo.ConvertTime(value.Value, timeZone).ToString("HH:mm", CultureInfo.InvariantCulture);
 
-    private PendingQuoteItem ToPendingQuoteItem(BookingDraft x) => new(
+    private PendingQuoteItem ToPendingQuoteItem(BookingDraft x, TimeZoneInfo timeZone) => new(
         x.Folio,
         x.EventTypeName,
         FormatDate(x.EventDate),
-        FormatTime(x.EventStartAt),
-        FormatTime(x.EventEndAt),
+        FormatTime(x.EventStartAt, timeZone),
+        FormatTime(x.EventEndAt, timeZone),
         x.City,
         x.ZoneName,
         x.VenueName ?? string.Empty,
@@ -400,13 +418,13 @@ public sealed class BookingApprovalService(
         x.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture),
         x.AttendanceEstimate);
 
-    private ApprovedQuoteResult ToApproved(BookingDraft draft, bool alreadyReviewed) => new(
+    private ApprovedQuoteResult ToApproved(BookingDraft draft, bool alreadyReviewed, TimeZoneInfo timeZone) => new(
         draft.Folio,
         draft.ConfirmationCode,
         draft.EventTypeName,
         FormatDate(draft.EventDate),
-        FormatTime(draft.EventStartAt),
-        FormatTime(draft.EventEndAt),
+        FormatTime(draft.EventStartAt, timeZone),
+        FormatTime(draft.EventEndAt, timeZone),
         draft.City,
         draft.VenueName ?? string.Empty,
         draft.ApprovedTotalMxn ?? draft.EstimatedTotalMxn,

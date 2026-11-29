@@ -107,6 +107,8 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         Assert.Equal(19.0433m, factory.CalendarWriter.LastInput!.Latitude);
         Assert.Equal(-98.1987m, factory.CalendarWriter.LastInput!.Longitude);
         Assert.Contains("Aforo estimado: 150", factory.CalendarWriter.LastInput!.Description);
+        Assert.Null(factory.CalendarWriter.LastInput!.CalendarId);
+        Assert.Equal("UTC", factory.CalendarWriter.LastInput!.TimeZoneId);
 
         var repeat = await adminClient.CallToolAsync("confirm_calendar_event", new Dictionary<string, object?> { ["folio"] = folio });
         Assert.True(repeat.StructuredContent!.Value.Deserialize<CalendarConfirmedResult>(JsonOptions)!.AlreadyConfirmed);
@@ -118,6 +120,34 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
             Assert.Equal(EventRequestStatus.CalendarConfirmed, request.Status);
             Assert.NotNull(request.CalendarConfirmedAt);
             Assert.Equal(1, await db.Operations.CountAsync(x => x.TenantId == RockersId));
+        });
+    }
+
+    [Fact]
+    public async Task ConfirmCalendarUsesTenantCalendarAndTimeZoneWhenConfigured()
+    {
+        await SeedTenantAsync();
+        await factory.UseDbAsync(async db =>
+        {
+            var tenant = await db.Tenants.SingleAsync(x => x.Id == RockersId);
+            tenant.CalendarId = "rockers-calendar@example.com";
+            tenant.TimeZone = "America/Tijuana";
+            await db.SaveChangesAsync();
+        });
+        var (folio, _) = await PrepareAcceptedAsync();
+        await using var adminClient = await factory.CreateMcpClientAsync(AdminKey);
+
+        var confirm = await adminClient.CallToolAsync("confirm_calendar_event", new Dictionary<string, object?> { ["folio"] = folio });
+        Assert.False(confirm.IsError ?? false);
+        Assert.Equal("rockers-calendar@example.com", factory.CalendarWriter.LastInput!.CalendarId);
+        Assert.Equal("America/Tijuana", factory.CalendarWriter.LastInput!.TimeZoneId);
+
+        await factory.UseDbAsync(async db =>
+        {
+            var request = await db.EventRequests.SingleAsync(x => x.Folio == folio);
+            var tijuana = TimeZoneInfo.FindSystemTimeZoneById("America/Tijuana");
+            Assert.Equal(20, TimeZoneInfo.ConvertTime(request.EventStartAt!.Value, tijuana).Hour);
+            Assert.Equal(23, TimeZoneInfo.ConvertTime(request.EventEndAt!.Value, tijuana).Hour);
         });
     }
 
@@ -281,6 +311,7 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
     private async Task SeedTenantAsync()
     {
         await factory.ResetDatabaseAsync();
+        factory.CalendarWriter.Reset();
         await factory.UseDbAsync(async db =>
         {
             db.Tenants.Add(new Tenant { Id = RockersId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });

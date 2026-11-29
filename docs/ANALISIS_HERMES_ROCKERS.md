@@ -65,6 +65,9 @@ porque cualquier número de WhatsApp podría escribirle.
 
 ## 4. Próximas mejoras (roadmap)
 
+> Nota 28-nov-2026: este roadmap es histórico (varios ítems ya se implementaron:
+> 2, 3, 4 en parte y 6). El backlog vivo de mejoras se mantiene en `MEJORAS.md`.
+
 | # | Mejora | Quién la hace | Notas |
 |---|---|---|---|
 | 1 | **Importador MVP de intake** — CSV exportados del Sheet maestro → seed transaccional/idempotente en Core | Devin/Core | Prioridad alta y acotada; vive en Core/control plane, no en containers cliente; ver `PLAN_RK_DEMO.md` |

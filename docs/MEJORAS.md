@@ -1,0 +1,71 @@
+# Mejoras de Hermes — backlog priorizado
+
+> Backlog vivo de mejoras post-piloto. Creado 28-nov-2026. Cuando una mejora se
+> implementa, se tacha aquí con fecha y commit. El roadmap anterior vive en
+> `ANALISIS_HERMES_ROCKERS.md` §4; lo nuevo se registra en este documento.
+
+## M1. Canal de aprobación nativo en WhatsApp (prioridad: inmediata post-piloto)
+
+**Visión (definida por el dueño del producto, 28-nov-2026).** La aprobación de
+cotizaciones debe ocurrir dentro de WhatsApp, sin apps ni canales extra:
+
+1. El cliente crea una solicitud con el agente público.
+2. El sistema genera la **cotización preliminar en PDF** (antes de aprobar —
+   hoy el PDF sólo existe después de aprobada).
+3. El dueño/comitiva recibe el PDF **en su propio WhatsApp** para revisarla.
+4. Ahí mismo se le presentan acciones: **aceptar, cancelar, mandar mensaje al
+   cliente, o ajustar con lenguaje natural** (p. ej. "en 30 mil porque es
+   compa").
+5. La acción se ejecuta sobre la máquina de estados existente — nada cambia en
+   el dominio.
+
+**Lo que ya existe y se reusa:** máquina de estados completa
+(submit → approve → accept → confirm_calendar), PDF de cotización, ajuste de
+monto con notas (`adjustedTotalMxn`), tools de administración, validación de
+roles en servidor.
+
+**Lo que hay que construir:**
+
+| # | Pieza | Notas técnicas |
+|---|---|---|
+| 1 | Notificación proactiva al aprobador | Hoy el sistema nunca inicia contacto; es capacidad nueva. Fuera de la ventana de 24 h exige **templates pre-aprobados por Meta** (trámite + costo por mensaje) |
+| 2 | Envío del PDF como documento WhatsApp | Upload a la media API de Meta + mensaje documento |
+| 3 | Botones interactivos | Máximo 3 por mensaje (hay 4 acciones: resolver con lista o flujo en dos pasos). El tap regresa como webhook con payload — mapear a acciones determinísticas |
+| 4 | Enrutamiento por remitente | Todo entra por el mismo número: si el remitente es el aprobador registrado del tenant → flujo de aprobación; cualquier otro → agente público. **La validación es por número en servidor, nunca por prompt** (mismo principio que A2) |
+| 5 | Acciones de botón determinísticas fuera del LLM | Los taps se procesan en la capa gateway/Core sin pasar por el agente; el LLM sólo interviene para entender los ajustes en lenguaje natural del aprobador |
+| 6 | Relé de mensajes dueño ↔ cliente | Reenviar texto del aprobador al chat del cliente dentro de la ventana de 24 h |
+
+**Decisión de negocio que bloquea el diseño (tomar antes del trámite de Meta):**
+el número principal de la banda ¿se convierte en bot o sigue humano? Un número
+registrado en Cloud API deja de funcionar como WhatsApp personal. Si se
+convierte, el aprobador necesita recibir notificaciones en **otro** número
+personal. Si se conserva humano, el bot estrena número nuevo y los clientes ya
+no escriben al número que conocen.
+
+**Interim ya construido (piloto):** el mismo circuito opera en Telegram con el
+agente `hermes-client-rockers-comitiva` (perfil `client-comitiva` del compose):
+revisión de pendientes, aprobar/rechazar, ajuste en lenguaje natural, PDF como
+documento nativo. En Telegram no hay ventanas de 24 h ni costo por template.
+
+**Estimación de tamaño:** la feature más grande del sistema hasta ahora
+(supera todo lo pre-piloto). No iniciar antes del lanzamiento; sí es el
+candidato principal para la primera iteración post-piloto, porque cada banda
+futura pedirá exactamente esto.
+
+## M2. Notificación proactiva en Telegram (interim barato de M1)
+
+Mientras M1 no exista: worker pequeño que vigile `get_pending_quote_requests` /
+`get_pending_calendar_confirmations` y avise al aprobador por Telegram Bot API
+(POST directo, sin LLM, gratis, sin ventanas ni templates). Acotado; evaluar
+tras la primera semana de piloto según volumen real de solicitudes.
+
+## Referencias a otros tracks de mejora
+
+- Seguridad de costos (rate limit, dedupe, medición real de uso, circuit
+  breaker): `PLAN_SEGURIDAD_COSTOS.md` — va con el alta de Meta.
+- Monolito modular y hoja de ruta por fases (entitlements, giro vertical,
+  onboarding sin C#): decisión documentada en el análisis de arquitectura
+  modular (nov-2026) — post-piloto.
+- FAQ en base de datos + tool de conocimiento: hoy el FAQ se incrusta
+  manualmente en el SOUL al aprovisionar (ver marcador en
+  `hermes-client-template/SOUL.md.template`).

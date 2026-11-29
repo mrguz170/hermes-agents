@@ -39,6 +39,8 @@ services:
       OwnerSeed__TenantAdminApiKey: ${CLIENT_ADMIN_CORE_API_KEY:-}
       OwnerSeed__DemoTenantApiKey: ${CLIENT_DEMO_CORE_API_KEY:-}
       OwnerSeed__DemoAdminApiKey: ${CLIENT_DEMO_ADMIN_CORE_API_KEY:-}
+      OwnerSeed__IncludeSampleData: ${SEED_SAMPLE_DATA:-false}
+      OwnerSeed__IncludeClientCatalog: ${SEED_CLIENT_CATALOG:-false}
       OwnerSeed__DemoBrandLogoPath: /run/branding/rk-logo.jpg
       OwnerSeed__DemoBrandAccentColor: "#CF1F07"
     volumes:

@@ -70,8 +70,11 @@ public sealed class DevelopmentDataSeeder(
                 NewUsage(ClientOneId, 1500, 400, 0.010000m, now.AddDays(-1)));
         }
 
-        await SeedRockersKumbiaAsync(now, cancellationToken);
-        await SeedRockersKumbiaDemoAsync(now, cancellationToken);
+        if (options.IncludeClientCatalog)
+        {
+            await SeedRockersKumbiaAsync(now, cancellationToken);
+            await SeedRockersKumbiaDemoAsync(now, cancellationToken);
+        }
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 

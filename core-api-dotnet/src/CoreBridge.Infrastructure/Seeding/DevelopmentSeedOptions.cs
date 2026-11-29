@@ -10,4 +10,5 @@ public sealed class DevelopmentSeedOptions
     public string DemoBrandLogoPath { get; set; } = string.Empty;
     public string DemoBrandAccentColor { get; set; } = string.Empty;
     public bool IncludeSampleData { get; set; } = true;
+    public bool IncludeClientCatalog { get; set; } = true;
 }

@@ -11,6 +11,7 @@ public sealed class DevelopmentDataSeeder(
     DevelopmentSeedOptions options,
     TimeProvider timeProvider)
 {
+    public static readonly Guid PlatformTenantId = Guid.Parse("00000000-0000-0000-0000-0000000000FF");
     public static readonly Guid ClientZeroId = Guid.Parse("00000000-0000-0000-0000-000000000001");
     public static readonly Guid ClientOneId = Guid.Parse("00000000-0000-0000-0000-000000000002");
     public static readonly Guid RockersKumbiaId = Guid.Parse("00000000-0000-0000-0000-000000000010");
@@ -23,6 +24,18 @@ public sealed class DevelopmentDataSeeder(
             throw new InvalidOperationException("OwnerSeed:ApiKey must contain at least 32 characters.");
 
         var now = timeProvider.GetUtcNow().ToUniversalTime();
+        static string? Clean(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        if (!await dbContext.Tenants.AnyAsync(x => x.Id == PlatformTenantId, cancellationToken))
+            dbContext.Tenants.Add(new Tenant
+            {
+                Id = PlatformTenantId,
+                Name = "Hermes Plataforma",
+                Status = TenantStatus.Active,
+                MonthlyQuotaAmount = options.OwnerQuotaAmount,
+                ContactName = Clean(options.OwnerContactName),
+                ContactPhone = Clean(options.OwnerContactPhone),
+                ContactEmail = Clean(options.OwnerContactEmail)
+            });
         if (options.IncludeSampleData && !await dbContext.Tenants.AnyAsync(x => x.Id == ClientZeroId, cancellationToken))
             dbContext.Tenants.Add(new Tenant { Id = ClientZeroId, Name = "Cliente 0", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });
         if (options.IncludeSampleData && !await dbContext.Tenants.AnyAsync(x => x.Id == ClientOneId, cancellationToken))
@@ -37,6 +50,7 @@ public sealed class DevelopmentDataSeeder(
                 KeyHash = hash,
                 Prefix = apiKey[..8],
                 Role = ApiKeyRole.OwnerAdmin,
+                TenantId = PlatformTenantId,
                 CreatedAt = now
             });
         }
@@ -201,15 +215,6 @@ public sealed class DevelopmentDataSeeder(
     {
         if (!await dbContext.Tenants.AnyAsync(x => x.Id == RockersKumbiaDemoId, cancellationToken))
             dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaDemoId, Name = "Rockers Kumbia DEMO", Status = TenantStatus.Active, MonthlyQuotaAmount = 10m });
-
-        var demoTenant = await dbContext.Tenants.FirstOrDefaultAsync(x => x.Id == RockersKumbiaDemoId, cancellationToken);
-        if (demoTenant is not null)
-        {
-            if (!string.IsNullOrWhiteSpace(options.DemoBrandAccentColor))
-                demoTenant.BrandAccentColor = options.DemoBrandAccentColor.Trim();
-            if (!string.IsNullOrWhiteSpace(options.DemoBrandLogoPath) && File.Exists(options.DemoBrandLogoPath))
-                demoTenant.BrandLogo = await File.ReadAllBytesAsync(options.DemoBrandLogoPath, cancellationToken);
-        }
 
         var demoKey = options.DemoTenantApiKey.Trim();
         if (demoKey.Length >= 32)

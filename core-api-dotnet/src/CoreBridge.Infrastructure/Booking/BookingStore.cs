@@ -33,7 +33,7 @@ public sealed class BookingStore(CoreBridgeDbContext dbContext) : IBookingStore
 
     public async Task<TenantBranding?> GetTenantBrandingAsync(Guid tenantId, CancellationToken cancellationToken) =>
         await dbContext.Tenants.AsNoTracking().Where(x => x.Id == tenantId)
-            .Select(x => new TenantBranding(x.Name, x.BrandAccentColor, x.BrandLogo))
+            .Select(x => new TenantBranding(x.Name))
             .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<TenantOperationalSettings?> GetTenantOperationalSettingsAsync(Guid tenantId, CancellationToken cancellationToken) =>

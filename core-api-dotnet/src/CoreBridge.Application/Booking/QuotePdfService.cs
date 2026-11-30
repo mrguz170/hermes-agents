@@ -63,8 +63,8 @@ public sealed class QuotePdfService(
             Currency,
             validUntilLocal.ToString("yyyy-MM-dd HH:mm"),
             TimeZoneInfo.ConvertTime(now, timeZone).ToString("yyyy-MM-dd HH:mm"),
-            branding?.AccentColor,
-            branding?.Logo,
+            null,
+            null,
             draft.AttendanceEstimate);
 
         return renderer.Render(model);

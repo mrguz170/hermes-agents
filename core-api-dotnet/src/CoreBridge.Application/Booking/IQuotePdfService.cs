@@ -1,6 +1,6 @@
 namespace CoreBridge.Application.Booking;
 
-public sealed record TenantBranding(string Name, string? AccentColor, byte[]? Logo);
+public sealed record TenantBranding(string Name);
 
 public sealed record QuotePdfModel(
     string TenantName,

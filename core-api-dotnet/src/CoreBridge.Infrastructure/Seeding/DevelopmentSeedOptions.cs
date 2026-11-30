@@ -7,8 +7,10 @@ public sealed class DevelopmentSeedOptions
     public string TenantAdminApiKey { get; set; } = string.Empty;
     public string DemoTenantApiKey { get; set; } = string.Empty;
     public string DemoAdminApiKey { get; set; } = string.Empty;
-    public string DemoBrandLogoPath { get; set; } = string.Empty;
-    public string DemoBrandAccentColor { get; set; } = string.Empty;
+    public decimal OwnerQuotaAmount { get; set; } = 20m;
+    public string OwnerContactName { get; set; } = string.Empty;
+    public string OwnerContactPhone { get; set; } = string.Empty;
+    public string OwnerContactEmail { get; set; } = string.Empty;
     public bool IncludeSampleData { get; set; } = true;
     public bool IncludeClientCatalog { get; set; } = true;
 }

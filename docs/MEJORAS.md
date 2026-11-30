@@ -69,3 +69,14 @@ tras la primera semana de piloto según volumen real de solicitudes.
 - FAQ en base de datos + tool de conocimiento: hoy el FAQ se incrusta
   manualmente en el SOUL al aprovisionar (ver marcador en
   `hermes-client-template/SOUL.md.template`).
+
+## M3 — Reintroducir white-label branding como concern separado
+
+**Estado:** pendiente — evaluar cuando nazca el segundo cliente.
+Las columnas `brand_logo`/`brand_accent_color` se retiraron de `cat_tenants`
+(29-nov-2026) por decisión del dueño: son información complementaria, no básica
+del cliente. El PDF de cotización usa branding neutro constante en código
+(`QuestPdfQuoteRenderer`). Cuando haya un segundo cliente real, reintroducir
+como tabla separada `tenant.tenant_branding` (1:1 con tenant) — nunca de vuelta
+en el catálogo básico. El logo de RK se conserva en `infra/branding/rk-logo.jpg`
+para ese momento.

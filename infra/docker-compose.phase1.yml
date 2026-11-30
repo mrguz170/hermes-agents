@@ -41,7 +41,6 @@ services:
       OwnerSeed__DemoAdminApiKey: ${CLIENT_DEMO_ADMIN_CORE_API_KEY:-}
       OwnerSeed__IncludeSampleData: ${SEED_SAMPLE_DATA:-false}
       OwnerSeed__IncludeClientCatalog: ${SEED_CLIENT_CATALOG:-false}
-    volumes:
     depends_on:
       postgres-db:
         condition: service_healthy

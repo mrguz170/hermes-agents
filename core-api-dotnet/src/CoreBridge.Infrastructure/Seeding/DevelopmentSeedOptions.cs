@@ -11,6 +11,7 @@ public sealed class DevelopmentSeedOptions
     public string OwnerContactName { get; set; } = string.Empty;
     public string OwnerContactPhone { get; set; } = string.Empty;
     public string OwnerContactEmail { get; set; } = string.Empty;
+    public string OwnerCalendarId { get; set; } = string.Empty;
     public bool IncludeSampleData { get; set; } = true;
     public bool IncludeClientCatalog { get; set; } = true;
 }

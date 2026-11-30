@@ -60,4 +60,4 @@ mcp_servers:
     timeout: 30
     connect_timeout: 10
     tools:
-      include: [get_daily_orders, get_usage]
+      include: [get_daily_orders, get_usage, list_calendar_events, create_calendar_event, update_calendar_event, delete_calendar_event]

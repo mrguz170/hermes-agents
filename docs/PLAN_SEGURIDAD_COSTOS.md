@@ -79,3 +79,27 @@ En el contenedor del agente Hermes / su capa de webhook de WhatsApp, no en el Co
 4. Refinamiento de SOUL público/comitiva con los alcances de tema acordados.
 
 Ninguna de estas piezas expone nuevos endpoints públicos ni cambia el modelo de roles; son defensas internas. No dependen de los datos reales de la banda — pueden construirse en paralelo a la espera del intake.
+
+---
+
+## Apéndice — Spike A1: fuente de verdad de consumo en OpenRouter (30-nov-2026)
+
+**Contexto:** los agentes llaman a OpenRouter directo, sin pasar por el Core — el Core no ve tokens hoy. Resultado del spike sobre la API de OpenRouter:
+
+| Endpoint | Auth | Qué da |
+|---|---|---|
+| `GET /api/v1/key` | la propia key del agente | `usage_monthly` en USD de ESA key + `limit`/`limit_remaining` — autoreporte |
+| `GET /api/v1/activity` | **management key** (tipo especial, se crea en el dashboard) | tokens prompt/completion/reasoning, costo, requests, por día+modelo+endpoint; filtrable por `api_key_hash` |
+| `GET /api/v1/credits` | management key | créditos totales comprados/usados de la cuenta |
+
+**Decisiones confirmadas por el spike:**
+1. **Una key de OpenRouter por agente/tenant** — el límite de crédito por key (`limit`/`limit_reset=monthly`) es un freno de costo duro en la fuente, independiente del Core. Revocación quirúrgica por cliente.
+2. **La fuente de verdad es `/api/v1/activity` con management key** — única vía con tokens reales (no solo USD) y filtrable por key. El reporting por LLM queda descartado (inaceptable para billing).
+
+**Diseño A2 pendiente de implementar:**
+- `platform` guarda el mapeo tenant ↔ hash de key OpenRouter (columna nueva en tabla de integraciones o en `cat_api_keys` del agente — decidir al implementar).
+- Worker en el Core (hosted service) que cada N minutos consulta `/activity?api_key_hash=<hash>` por tenant e importa ventanas idempotentes a `platform.info_usage_logs` (dedupe por tenant+día+modelo+endpoint).
+- MVP piloto (un solo agente = Eve): todo el consumo de la cuenta es atribuible a tenant-zero; el filtro por hash se vuelve necesario cuando exista el primer agente cliente.
+- `get_usage` cobra vida real alimentándose de esos imports; el enforcement de cuota (Mejora 2) consume los mismos datos.
+
+**Acción manual requerida del dueño:** crear la management key en el dashboard de OpenRouter (Settings → Keys → create management key) y guardarla como env del Core (`OPENROUTER_MANAGEMENT_KEY`) — nunca en el contenedor de los agentes.

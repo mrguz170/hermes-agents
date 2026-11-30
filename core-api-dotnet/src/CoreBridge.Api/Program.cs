@@ -39,6 +39,7 @@ builder.Services.AddScoped<IBookingStore, BookingStore>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IBookingApprovalService, BookingApprovalService>();
 builder.Services.AddScoped<ICalendarEventWriter, GoogleCalendarEventWriter>();
+builder.Services.AddScoped<CoreBridge.Application.Calendar.ICalendarAgendaService, CoreBridge.Application.Calendar.CalendarAgendaService>();
 builder.Services.AddScoped<IQuotePdfService, QuotePdfService>();
 builder.Services.AddSingleton<IQuotePdfRenderer, QuestPdfQuoteRenderer>();
 builder.Services.AddScoped<DevelopmentDataSeeder>();
@@ -52,7 +53,8 @@ builder.Services.AddMcpServer()
     .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
     .WithTools<OwnerReportingTools>()
     .WithTools<ClientBookingTools>()
-    .WithTools<TenantAdminTools>();
+    .WithTools<TenantAdminTools>()
+    .WithTools<CalendarAgendaTools>();
 
 var app = builder.Build();
 

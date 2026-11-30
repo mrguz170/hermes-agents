@@ -1,3 +1,4 @@
+using CoreBridge.Domain;
 using CoreBridge.Domain.Entities;
 using CoreBridge.Domain.Enums;
 using CoreBridge.Infrastructure.Authentication;
@@ -11,7 +12,7 @@ public sealed class DevelopmentDataSeeder(
     DevelopmentSeedOptions options,
     TimeProvider timeProvider)
 {
-    public static readonly Guid PlatformTenantId = Guid.Parse("00000000-0000-0000-0000-0000000000FF");
+    public static readonly Guid PlatformTenantId = PlatformIds.PlatformTenantId;
     public static readonly Guid ClientZeroId = Guid.Parse("00000000-0000-0000-0000-000000000001");
     public static readonly Guid ClientOneId = Guid.Parse("00000000-0000-0000-0000-000000000002");
     public static readonly Guid RockersKumbiaId = Guid.Parse("00000000-0000-0000-0000-000000000010");
@@ -34,7 +35,8 @@ public sealed class DevelopmentDataSeeder(
                 MonthlyQuotaAmount = options.OwnerQuotaAmount,
                 ContactName = Clean(options.OwnerContactName),
                 ContactPhone = Clean(options.OwnerContactPhone),
-                ContactEmail = Clean(options.OwnerContactEmail)
+                ContactEmail = Clean(options.OwnerContactEmail),
+                CalendarId = Clean(options.OwnerCalendarId)
             });
         if (options.IncludeSampleData && !await dbContext.Tenants.AnyAsync(x => x.Id == ClientZeroId, cancellationToken))
             dbContext.Tenants.Add(new Tenant { Id = ClientZeroId, Name = "Cliente 0", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });

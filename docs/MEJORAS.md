@@ -80,3 +80,33 @@ del cliente. El PDF de cotización usa branding neutro constante en código
 como tabla separada `tenant.tenant_branding` (1:1 con tenant) — nunca de vuelta
 en el catálogo básico. El logo de RK se conserva en `infra/branding/rk-logo.jpg`
 para ese momento.
+
+## M4 — RBAC configurable: catálogo de roles + permisos + panel de control
+
+**Estado:** pendiente — hito enterprise, NO construir en piloto.
+**Decisión documentada 30-nov-2026** tras análisis con el dueño.
+
+**Visión:** hoy la matriz rol↔función está hardcodeada en C# (`RequireRole` por
+método) — inmutable en producción, versionada en git y cubierta por tests. La
+mejora enterprise es hacerla configurable:
+
+1. `platform.cat_roles` — catálogo de roles (sustituye el enum como fuente;
+   `cat_api_keys` ganaría FK `role_id`).
+2. `platform.cat_role_permissions` — permisos por rol tipo
+   recurso→acción→habilitado (p. ej. calendario → leer/crear/editar/borrar).
+3. Panel de control en el dashboard para activar/desactivar funciones por rol.
+4. Roles custom configurables por cliente (planes diferenciados por feature).
+
+**Riesgo a mitigar cuando se construya:** los permisos se vuelven datos
+editables en runtime — un UPDATE mal escrito puede abrir puertas silenciosamente.
+Requerirá: auditoría de cambios de permisos, cache con invalidación, defaults
+sembrados y tests de seguridad que validen la matriz efectiva.
+
+**Triggers de activación (cuando cualquiera se cumpla):**
+- 3+ clientes con necesidades de capacidades distintas entre sí.
+- Personal no técnico debe operar permisos sin tocar código.
+- Se venden planes diferenciados por feature.
+
+**Interim que ya existe:** el toggle de capacidades por agente vive en las
+include-lists del `config.yaml` de cada contenedor hermes — el dueño enciende o
+apaga tools por agente sin tocar el Core.

@@ -279,6 +279,7 @@ public sealed class BookingApprovalService(
         if (request.AttendanceEstimate is not null)
             description += $"\nAforo estimado: {request.AttendanceEstimate} personas";
         var created = await calendarWriter.CreateEventAsync(new CalendarEventInput(
+            tenantId,
             $"{request.EventTypeName} — {request.RequesterName} ({request.Folio})",
             location,
             description,

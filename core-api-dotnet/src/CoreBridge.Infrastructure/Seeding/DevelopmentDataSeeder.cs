@@ -29,7 +29,7 @@ public sealed class DevelopmentDataSeeder(
             dbContext.Tenants.Add(new Tenant
             {
                 Id = PlatformTenantId,
-                Name = "Hermes Plataforma",
+                Name = "Hermes Core",
                 Status = TenantStatus.Active,
                 MonthlyQuotaAmount = options.OwnerQuotaAmount,
                 ContactName = Clean(options.OwnerContactName),

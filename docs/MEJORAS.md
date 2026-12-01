@@ -111,15 +111,31 @@ sembrados y tests de seguridad que validen la matriz efectiva.
 include-lists del `config.yaml` de cada contenedor hermes — el dueño enciende o
 apaga tools por agente sin tocar el Core.
 
-## M5 — Pipeline de usage logging real (A2/A3)
+## M5 — Pipeline de usage logging real (A2/A3) (IMPLEMENTADO, pendiente key)
 
-**Estado:** pendiente — spike A1 ya documentado en `PLAN_SEGURIDAD_COSTOS.md` (30-nov-2026).
-Worker del Core que importa consumo real de OpenRouter a `platform.info_usage_logs`:
-management key consultando `/api/v1/activity` por `api_key_hash`, ventanas idempotentes
-por tenant+día+modelo, activación real de `get_usage` y del enforcement de cuota.
-Prerequisito manual: crear la management key en el dashboard de OpenRouter y una key
-dedicada por agente con límite de crédito mensual. MVP: todo el consumo de la cuenta
-se atribuye a tenant-zero mientras Eve sea el único agente.
+**Estado:** IMPLEMENTADO 1-dic-2026 — commit `ae3ba19`; pendiente únicamente la
+activación operativa con una **management key** real de OpenRouter y la primera
+verificación de importación en VPS. No se marca TERMINADO hasta ver consumo real en
+`get_usage`/BD.
+
+Implementado en Core:
+1. Hosted service que consulta `GET /api/v1/activity` cada
+   `OPENROUTER_USAGE_POLL_INTERVAL_MINUTES` (default 30) usando
+   `OPENROUTER_MANAGEMENT_KEY`; `OPENROUTER_USAGE_API_KEY_HASH` es opcional.
+2. Ventanas idempotentes en `platform.info_usage_logs` con `external_key` SHA-256
+   por fecha UTC+modelo+permaslug+endpoint+provider; reimportar actualiza la misma
+   fila y no duplica consumo.
+3. MVP de atribución: todo el consumo importado se asigna a tenant-zero
+   (`PlatformIds.PlatformTenantId`) mientras no exista mapeo tenant ↔ hash de key.
+4. `get_usage` ya distingue datos reales (`IsSynthetic=false`) y el enforcement
+   existente de cuota consume los mismos `UsageLogs` para llaves `TenantAgent`.
+5. Configuración y runbook actualizados. Validación local: build sin advertencias,
+   `dotnet format --verify-no-changes`, 46/46 tests.
+
+Bloqueo operativo correcto: la `OPENROUTER_API_KEY` usada por los agentes es una key
+de inferencia y no habilita `/activity`; hay que crear una management key separada en
+OpenRouter y guardarla como `OPENROUTER_MANAGEMENT_KEY` en `infra/.env.local` antes de
+recrear `core-api`.
 
 ## M6 — Fix de schema en tools de calendario (TERMINADO)
 

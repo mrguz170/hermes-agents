@@ -96,10 +96,12 @@ Ninguna de estas piezas expone nuevos endpoints públicos ni cambia el modelo de
 1. **Una key de OpenRouter por agente/tenant** — el límite de crédito por key (`limit`/`limit_reset=monthly`) es un freno de costo duro en la fuente, independiente del Core. Revocación quirúrgica por cliente.
 2. **La fuente de verdad es `/api/v1/activity` con management key** — única vía con tokens reales (no solo USD) y filtrable por key. El reporting por LLM queda descartado (inaceptable para billing).
 
-**Diseño A2 pendiente de implementar:**
-- `platform` guarda el mapeo tenant ↔ hash de key OpenRouter (columna nueva en tabla de integraciones o en `cat_api_keys` del agente — decidir al implementar).
-- Worker en el Core (hosted service) que cada N minutos consulta `/activity?api_key_hash=<hash>` por tenant e importa ventanas idempotentes a `platform.info_usage_logs` (dedupe por tenant+día+modelo+endpoint).
-- MVP piloto (un solo agente = Eve): todo el consumo de la cuenta es atribuible a tenant-zero; el filtro por hash se vuelve necesario cuando exista el primer agente cliente.
-- `get_usage` cobra vida real alimentándose de esos imports; el enforcement de cuota (Mejora 2) consume los mismos datos.
+**Diseño A2 implementado en MVP (1-dic-2026, commit `ae3ba19`):**
+- Worker hosted service del Core que cada `OPENROUTER_USAGE_POLL_INTERVAL_MINUTES` (default 30) consulta `/api/v1/activity` con `OPENROUTER_MANAGEMENT_KEY`; `OPENROUTER_USAGE_API_KEY_HASH` queda disponible como filtro opcional.
+- Ventanas idempotentes en `platform.info_usage_logs`: `external_key` SHA-256 por fecha UTC+modelo+permaslug+endpoint+provider, con índice único y actualización de la fila existente al reimportar.
+- MVP piloto: todo el consumo importado se atribuye a tenant-zero (`PlatformIds.PlatformTenantId`) mientras no exista mapeo tenant ↔ hash de key.
+- `get_usage` ya distingue consumo real (`IsSynthetic=false`); el enforcement existente de cuota consume los mismos `UsageLogs` para llaves `TenantAgent`.
 
-**Acción manual requerida del dueño:** crear la management key en el dashboard de OpenRouter (Settings → Keys → create management key) y guardarla como env del Core (`OPENROUTER_MANAGEMENT_KEY`) — nunca en el contenedor de los agentes.
+**Pendiente para multi-tenant real:** persistir el mapeo tenant ↔ hash de key OpenRouter y crear una key dedicada por agente con límite mensual. Mientras todos compartan la misma key de inferencia, no hay forma confiable de separar costo por tenant.
+
+**Acción manual requerida del dueño:** crear la management key en el dashboard de OpenRouter (Settings → Keys → create management key) y guardarla como env del Core (`OPENROUTER_MANAGEMENT_KEY`) — nunca en el contenedor de los agentes. La `OPENROUTER_API_KEY` normal de inferencia no habilita `/activity` (responde 403).

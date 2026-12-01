@@ -178,8 +178,11 @@ test -f infra/gcal.json || {
 
 cd infra
 
-# Recrear core-api con el build nuevo; 'Running' no significa recreado
-docker compose -f docker-compose.phase1.yml --env-file .env.local up -d --build --force-recreate core-api
+# Recrear también core-seed: aplica migraciones nuevas y es idempotente.
+# Sin esto, una migración puede quedar sin aplicar si el contenedor one-shot ya
+# había terminado exitosamente en un arranque anterior.
+docker compose -f docker-compose.phase1.yml --env-file .env.local up -d --build --force-recreate core-seed core-api
+docker compose -f docker-compose.phase1.yml --env-file .env.local logs core-seed --tail 20
 
 # Esperar salud real antes de tocar agentes; depends_on sólo espera arranque
 for i in $(seq 1 20); do

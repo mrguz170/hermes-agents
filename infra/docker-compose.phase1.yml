@@ -80,6 +80,10 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__CoreBridge: "Host=postgres-db;Port=5432;Database=corebridge;Username=corebridge;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
       Reporting__TimeZone: ${REPORTING_TIMEZONE:-UTC}
+      OpenRouterUsage__Enabled: ${OPENROUTER_USAGE_ENABLED:-true}
+      OpenRouterUsage__ManagementKey: ${OPENROUTER_MANAGEMENT_KEY:-}
+      OpenRouterUsage__ApiKeyHash: ${OPENROUTER_USAGE_API_KEY_HASH:-}
+      OpenRouterUsage__PollIntervalMinutes: ${OPENROUTER_USAGE_POLL_INTERVAL_MINUTES:-30}
       GoogleCalendar__ServiceAccountJsonPath: /run/secrets/gcal.json
       GoogleCalendar__CalendarId: ${GCAL_CALENDAR_ID:-}
     volumes:

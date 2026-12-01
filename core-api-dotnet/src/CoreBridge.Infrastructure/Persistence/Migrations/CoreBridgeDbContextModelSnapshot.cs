@@ -936,6 +936,11 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasDefaultValue("sistema")
                         .HasColumnName("created_by");
 
+                    b.Property<string>("ExternalKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("external_key");
+
                     b.Property<long>("InputTokens")
                         .HasColumnType("bigint")
                         .HasColumnName("input_tokens");
@@ -988,6 +993,10 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "OccurredAt")
                         .HasDatabaseName("ix_info_usage_logs_tenant_id_occurred_at");
+
+                    b.HasIndex("TenantId", "Source", "ExternalKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_info_usage_logs_tenant_id_source_external_key");
 
                     b.ToTable("info_usage_logs", "platform");
                 });

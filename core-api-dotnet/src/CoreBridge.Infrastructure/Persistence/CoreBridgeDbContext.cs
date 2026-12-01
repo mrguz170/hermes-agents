@@ -86,7 +86,9 @@ public sealed class CoreBridgeDbContext(
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.HasIndex(x => new { x.TenantId, x.OccurredAt });
+            entity.HasIndex(x => new { x.TenantId, x.Source, x.ExternalKey }).IsUnique();
             entity.Property(x => x.Source).HasMaxLength(64).IsRequired();
+            entity.Property(x => x.ExternalKey).HasMaxLength(64);
             entity.Property(x => x.Model).HasMaxLength(200).IsRequired();
             entity.Property(x => x.CostAmount).HasPrecision(18, 6);
             entity.Property(x => x.CostCurrency).HasMaxLength(3);

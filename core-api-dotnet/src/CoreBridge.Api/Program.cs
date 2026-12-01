@@ -1,6 +1,7 @@
 using CoreBridge.Api.Health;
 using CoreBridge.Api.Middleware;
 using CoreBridge.Api.Tools;
+using CoreBridge.Api.Usage;
 using CoreBridge.Application.Auditing;
 using CoreBridge.Application.Authentication;
 using CoreBridge.Application.Booking;
@@ -30,6 +31,10 @@ builder.Services.AddSingleton(builder.Configuration.GetSection("Reporting").Get<
 builder.Services.AddSingleton(builder.Configuration.GetSection("OwnerSeed").Get<DevelopmentSeedOptions>() ?? new DevelopmentSeedOptions());
 builder.Services.AddSingleton(builder.Configuration.GetSection("Booking").Get<BookingOptions>() ?? new BookingOptions());
 builder.Services.AddSingleton(builder.Configuration.GetSection("GoogleCalendar").Get<GoogleCalendarOptions>() ?? new GoogleCalendarOptions());
+builder.Services.AddSingleton(builder.Configuration.GetSection("OpenRouterUsage").Get<OpenRouterUsageOptions>() ?? new OpenRouterUsageOptions());
+builder.Services.AddHttpClient<IOpenRouterActivitySource, OpenRouterActivitySource>();
+builder.Services.AddScoped<IOpenRouterUsageImporter, OpenRouterUsageImporter>();
+builder.Services.AddHostedService<OpenRouterUsageImportWorker>();
 builder.Services.AddScoped<IRequestIdentityAccessor, RequestIdentityAccessor>();
 builder.Services.AddScoped<IAuditActor, RequestAuditActor>();
 builder.Services.AddScoped<IApiKeyAuthenticator, ApiKeyAuthenticator>();

@@ -25,7 +25,8 @@ public sealed record TenantUsageReportItem(
     decimal CostAmount,
     decimal QuotaAmount,
     string Currency,
-    decimal UsagePercent);
+    decimal UsagePercent,
+    bool IsSynthetic);
 
 public sealed record UsageReport(
     string Month,

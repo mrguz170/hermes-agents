@@ -39,33 +39,34 @@ public sealed class OwnerReportingQueries(CoreBridgeDbContext dbContext) : IOwne
         var tenants = await dbContext.Tenants.AsNoTracking().OrderBy(x => x.Name).ToListAsync(cancellationToken);
         var usage = await dbContext.UsageLogs.AsNoTracking()
             .Where(x => x.OccurredAt >= startUtc && x.OccurredAt < endUtc)
-            .GroupBy(x => new { x.TenantId, x.CostCurrency })
             .Select(x => new
             {
-                TenantId = x.Key.TenantId,
-                Currency = x.Key.CostCurrency,
-                Input = x.Sum(y => y.InputTokens),
-                Output = x.Sum(y => y.OutputTokens),
-                Cost = x.Sum(y => y.CostAmount)
+                x.TenantId,
+                Currency = x.CostCurrency,
+                Input = x.InputTokens,
+                Output = x.OutputTokens,
+                Cost = x.CostAmount,
+                x.IsSynthetic
             })
             .ToListAsync(cancellationToken);
 
         return tenants.Select(tenant =>
         {
-            var item = usage.SingleOrDefault(x => x.TenantId == tenant.Id && x.Currency == tenant.MonthlyQuotaCurrency);
-            var cost = item?.Cost ?? 0m;
+            var rows = usage.Where(x => x.TenantId == tenant.Id && x.Currency == tenant.MonthlyQuotaCurrency).ToList();
+            var cost = rows.Sum(x => x.Cost);
             var percent = tenant.MonthlyQuotaAmount > 0m
                 ? Math.Round(cost / tenant.MonthlyQuotaAmount * 100m, 2, MidpointRounding.AwayFromZero)
                 : 0m;
             return new TenantUsageReportItem(
                 tenant.Id,
                 tenant.Name,
-                item?.Input ?? 0,
-                item?.Output ?? 0,
+                rows.Sum(x => x.Input),
+                rows.Sum(x => x.Output),
                 cost,
                 tenant.MonthlyQuotaAmount,
                 tenant.MonthlyQuotaCurrency,
-                percent);
+                percent,
+                rows.All(x => x.IsSynthetic));
         }).ToList();
     }
 }

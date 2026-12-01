@@ -29,7 +29,7 @@ public sealed class OwnerReportingService(
         var selected = ParseMonth(month) ?? new DateOnly(localNow.Year, localNow.Month, 1);
         var (startUtc, endUtc) = GetUtcRange(selected, selected.AddMonths(1));
         var tenants = await queries.GetUsageAsync(startUtc, endUtc, cancellationToken);
-        return new UsageReport(selected.ToString("yyyy-MM", CultureInfo.InvariantCulture), _timeZone.Id, true, tenants);
+        return new UsageReport(selected.ToString("yyyy-MM", CultureInfo.InvariantCulture), _timeZone.Id, tenants.All(x => x.IsSynthetic), tenants);
     }
 
     private void EnsureOwner()

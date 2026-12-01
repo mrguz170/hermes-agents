@@ -112,6 +112,16 @@ wc -l ~/hermes-agents/infra/.env.local
   crear un directorio vacío fantasma con ese nombre y el mount romperá `core-api`.
 - `.env.local` debe tener contenido (`wc -l` > 10 líneas). No imprimas ni pegues el
   contenido de estos archivos en chats/logs.
+- Para el importador real de consumo M5 debe existir `OPENROUTER_MANAGEMENT_KEY`
+  con valor. Es una management key separada: la `OPENROUTER_API_KEY` usada por los
+  agentes para llamar modelos no habilita `/api/v1/activity`. Verifica presencia sin
+  exponer el secreto:
+
+  ```bash
+  grep -q '^OPENROUTER_MANAGEMENT_KEY=.\+' ~/hermes-agents/infra/.env.local \
+    && echo "OPENROUTER_MANAGEMENT_KEY presente" \
+    || echo "FALTA OPENROUTER_MANAGEMENT_KEY"
+  ```
 
 ## 5. Levantar el plano dueño
 
@@ -208,6 +218,10 @@ Verificación final:
 
 ```bash
 docker compose -f docker-compose.phase1.yml --env-file .env.local ps
+
+# Si OPENROUTER_MANAGEMENT_KEY está configurada, el importador M5 debe importar
+# o dejar evidencia de reintento; si falta, debe decir explícitamente que está idle.
+docker compose -f docker-compose.phase1.yml --env-file .env.local logs core-api --tail 80 | grep -i "OpenRouter usage import"
 ```
 
 ### Si Eve no ve una tool MCP después del deploy
@@ -286,6 +300,7 @@ sudo chmod +x /usr/local/bin/hermes-backup.sh
 | `curl localhost:5080/health` no responde | core-api aún migra la BD | esperar 30 s y ver `logs core-api` |
 | Calendar falla o el mount de `gcal.json` luce raro | `infra/gcal.json` faltaba y Docker creó un directorio fantasma | borrar ese directorio vacío, copiar el archivo por `scp`, recrear `core-api` |
 | Eve no ve una tool nueva tras deploy | whitelist `tools.include` o Tool Search/progressive disclosure | revisar la subsección “Si Eve no ve una tool MCP después del deploy” en la sección 6 |
+| Log `OpenRouter activity endpoint returned 403` | se usó la key normal de inferencia o falta crear la management key | crear la management key en OpenRouter y guardarla como `OPENROUTER_MANAGEMENT_KEY`, luego recrear `core-api` |
 | Puerto "inaccesible" desde internet | **es lo correcto** — nada se expone; se accede por túnel SSH | — |
 
 ## 11. Qué NO está en esta etapa (a propósito)

@@ -35,6 +35,48 @@ public sealed class OpenRouterUsageImportTests(CoreBridgeFactory factory) : ICla
                   "requests": 5,
                   "usage": 0.015,
                   "byok_usage_inference": 0.012
+                },
+                {
+                  "date": "2026-01-11T00:00:00+00:00",
+                  "model": "openai/gpt-4.1",
+                  "model_permaslug": "openai/gpt-4.1-2025-04-14",
+                  "endpoint_id": "550e8400-e29b-41d4-a716-446655440000",
+                  "provider_name": "OpenAI",
+                  "prompt_tokens": 1,
+                  "completion_tokens": 1,
+                  "reasoning_tokens": 0,
+                  "cached_tokens": 0,
+                  "requests": 1,
+                  "usage": 0.001,
+                  "byok_usage_inference": 0
+                },
+                {
+                  "date": "2026-01-12 00:00:00+00:00",
+                  "model": "openai/gpt-4.1",
+                  "model_permaslug": "openai/gpt-4.1-2025-04-14",
+                  "endpoint_id": "550e8400-e29b-41d4-a716-446655440000",
+                  "provider_name": "OpenAI",
+                  "prompt_tokens": 1,
+                  "completion_tokens": 1,
+                  "reasoning_tokens": 0,
+                  "cached_tokens": 0,
+                  "requests": 1,
+                  "usage": 0.001,
+                  "byok_usage_inference": 0
+                },
+                {
+                  "date": 1768262400,
+                  "model": "openai/gpt-4.1",
+                  "model_permaslug": "openai/gpt-4.1-2025-04-14",
+                  "endpoint_id": "550e8400-e29b-41d4-a716-446655440000",
+                  "provider_name": "OpenAI",
+                  "prompt_tokens": 1,
+                  "completion_tokens": 1,
+                  "reasoning_tokens": 0,
+                  "cached_tokens": 0,
+                  "requests": 1,
+                  "usage": 0.001,
+                  "byok_usage_inference": 0
                 }
               ]
             }
@@ -48,8 +90,12 @@ public sealed class OpenRouterUsageImportTests(CoreBridgeFactory factory) : ICla
 
         var rows = await source.GetActivityAsync(CancellationToken.None);
 
-        var row = Assert.Single(rows);
+        Assert.Equal(4, rows.Count);
+        var row = rows[0];
         Assert.Equal(new DateOnly(2026, 1, 10), row.Date);
+        Assert.Equal(new DateOnly(2026, 1, 11), rows[1].Date);
+        Assert.Equal(new DateOnly(2026, 1, 12), rows[2].Date);
+        Assert.Equal(new DateOnly(2026, 1, 13), rows[3].Date);
         Assert.Equal("openai/gpt-4.1", row.Model);
         Assert.Equal("550e8400-e29b-41d4-a716-446655440000", row.EndpointId);
         Assert.Equal(50, row.PromptTokens);

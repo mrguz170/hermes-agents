@@ -35,9 +35,7 @@ public sealed class OpenRouterActivitySource(HttpClient httpClient, OpenRouterUs
     }
 
     internal static OpenRouterActivityItem ParseActivityItem(JsonElement item) => new(
-        DateOnly.TryParseExact(GetString(item, "date"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
-            ? date
-            : throw new InvalidOperationException("OpenRouter activity item has an invalid date."),
+        ParseActivityDate(item),
         GetString(item, "model"),
         GetString(item, "model_permaslug"),
         GetString(item, "endpoint_id"),
@@ -49,6 +47,40 @@ public sealed class OpenRouterActivitySource(HttpClient httpClient, OpenRouterUs
         GetInt64(item, "requests"),
         GetDecimal(item, "usage"),
         GetDecimal(item, "byok_usage_inference"));
+
+    private static DateOnly ParseActivityDate(JsonElement item)
+    {
+        if (!item.TryGetProperty("date", out var value))
+            throw new InvalidOperationException("OpenRouter activity item does not contain a date.");
+
+        if (value.ValueKind == JsonValueKind.String)
+        {
+            var text = (value.GetString() ?? string.Empty).Trim();
+            if (DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                return date;
+            if (text.Length >= 10 && text[4] == '-' && text[7] == '-' &&
+                DateOnly.TryParseExact(text[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var datePrefix))
+                return datePrefix;
+            if (DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var timestamp))
+                return DateOnly.FromDateTime(timestamp.UtcDateTime);
+        }
+        else if (value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var unixTime))
+        {
+            if (unixTime is >= 19_000_101 and <= 99_991_231 &&
+                DateOnly.TryParseExact(unixTime.ToString("D8", CultureInfo.InvariantCulture), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var compactDate))
+                return compactDate;
+
+            var timestamp = unixTime > 999_999_999_999
+                ? DateTimeOffset.FromUnixTimeMilliseconds(unixTime)
+                : DateTimeOffset.FromUnixTimeSeconds(unixTime);
+            return DateOnly.FromDateTime(timestamp.UtcDateTime);
+        }
+
+        var rawValue = value.GetRawText();
+        if (rawValue.Length > 80) rawValue = rawValue[..80];
+        throw new InvalidOperationException($"OpenRouter activity item has an invalid date: {rawValue}.");
+    }
 
     private static string GetString(JsonElement item, string property) =>
         item.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String

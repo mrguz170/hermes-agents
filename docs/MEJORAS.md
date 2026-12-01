@@ -121,9 +121,11 @@ Prerequisito manual: crear la management key en el dashboard de OpenRouter y una
 dedicada por agente con límite de crédito mensual. MVP: todo el consumo de la cuenta
 se atribuye a tenant-zero mientras Eve sea el único agente.
 
-## M6 — Fix de schema en tools de calendario (bloqueante, aplicar primero)
+## M6 — Fix de schema en tools de calendario (TERMINADO)
 
-**Estado:** aplicado en Core 30-nov-2026 — detectado en producción por Eve.
+**Estado:** TERMINADO 30-nov-2026 — commit `7d6817e`; detectado en producción por
+Eve, corregido en Core y validado después con tests de calendario y una lectura real
+de agenda desde Telegram.
 Las respuestas de `list_calendar_events` rompían la validación de esquema del cliente
 MCP: campos nullable (`location`, fechas en eventos de día completo) se omitían del
 JSON pero el esquema los marcaba requeridos. Fix aplicado: campos no-nullable en
@@ -141,7 +143,45 @@ homologada sin nullable, y en `FakeCalendarEventWriter` sin el chequeo
    un directorio vacío fantasma y el mount rompe el contenedor.
 2. Tras `up -d --build` verificar que los contenedores realmente se recrearon
    (`Running` ≠ recreado; usar `--force-recreate` o `restart`).
-3. Eve/hermes cachea las tools del MCP al arrancar: si core-api se actualiza,
-   reiniciar los agentes DESPUÉS de que core-api esté arriba.
-4. El buscador de tools de hermes no indexa tools nuevas, pero sí las ejecuta si se
-   invocan por nombre exacto — considerar mencionar los nombres en el SOUL.
+3. Eve/hermes cachea schemas MCP en sesiones vivas: si core-api se actualiza,
+   reiniciar los agentes DESPUÉS de que core-api esté arriba. `/reload-mcp` existe
+   en Telegram, pero invalida prompt cache; para despliegues el restart es la vía
+   reproducible.
+4. Visibilidad de tools ≠ carga: `mcp_servers.core.tools.include` filtra antes del
+   registro — una tool nueva no aparece si no se amplía/quita la whitelist. Si ya
+   está registrada pero el agente no la ve directamente, Tool Search/progressive
+   disclosure la difiere tras `tool_search`; para catálogos pequeños evaluar
+   `tools.tool_search.enabled: off`. El bootstrap sobrescribe `/opt/data/config.yaml`
+   desde el template en cada arranque, así que el cambio durable va en los templates,
+   no editando el dashboard.
+
+## M8 — Separar agenda personal y agenda operativa de plataforma
+
+**Estado:** pendiente — decisión conceptual registrada 30-nov-2026; no urgente para
+el piloto, pero importante antes de usar Eve como agenda de negocio.
+
+Hoy tenant-zero resuelve un solo calendario, así que Eve no puede distinguir una
+cita personal (“cita al médico”) de una operación de plataforma (“deploy de cliente
+X”) como destinos separados. Diseño recomendado:
+
+1. Scopes server-side `personal` y `ops`/`plataforma`, cada uno resuelto a un
+   calendario configurado; nunca pasar `calendarId` ni `tenantId` crudo al LLM.
+2. Mantener `tenant_booking` separado: el Calendar del cliente es fuente de
+   disponibilidad/eventos del negocio cliente y no debe recibir operaciones internas
+   de plataforma.
+3. Preferir tools separadas (`create_personal_calendar_event`,
+   `create_ops_calendar_event`, etc.) sobre un parámetro `calendar_scope`, porque
+   las include-lists son el control interim de capacidades.
+4. Empezar con leer/crear; editar sólo con confirmación explícita; borrar queda
+   fuera del MVP por destructivo.
+5. Toda escritura debe confirmar destino, título, fecha/hora inicio/fin y
+   ubicación/modalidad. Para operaciones de clientes, evaluar auditoría e
+   idempotencia server-side antes de depender de esto operativamente.
+6. Cuando M4/RBAC se construya, el recurso debe incluir scope
+   (`calendar.personal.create`, `calendar.ops.create`); un permiso único
+   `calendar → crear` no bastará.
+
+Riesgo inmediato de configuración: si `OWNER_CALENDAR_ID` queda vacío, Eve usa
+`GCAL_CALENDAR_ID` global como respaldo, lo que puede mezclar agenda personal con un
+calendario de demo/operación. Además el seed sólo escribe `OwnerCalendarId` al crear
+tenant-zero; no corrige una BD ya existente al cambiar la env posteriormente.

@@ -1,3 +1,4 @@
+using System.Globalization;
 using CoreBridge.Application.Booking;
 using CoreBridge.Application.Calendar;
 using Google.Apis.Auth.OAuth2;
@@ -60,13 +61,13 @@ public sealed class GoogleCalendarEventWriter(GoogleCalendarOptions options, ILo
         var events = await request.ExecuteAsync(cancellationToken);
         return (events.Items ?? [])
             .Select(x => new CalendarEventInfo(
-                x.Id,
+                x.Id ?? string.Empty,
                 x.Summary ?? "(sin título)",
-                x.Location,
-                x.Description,
-                x.Start?.DateTimeDateTimeOffset,
-                x.End?.DateTimeDateTimeOffset,
-                x.HtmlLink,
+                x.Location ?? string.Empty,
+                x.Description ?? string.Empty,
+                ResolveEventTime(x.Start, input.TimeZoneId),
+                ResolveEventTime(x.End, input.TimeZoneId),
+                x.HtmlLink ?? string.Empty,
                 x.Status ?? "confirmed"))
             .ToList();
     }
@@ -94,6 +95,36 @@ public sealed class GoogleCalendarEventWriter(GoogleCalendarOptions options, ILo
         var service = await BuildServiceAsync(cancellationToken);
         var calendarId = ResolveCalendarId(input.TenantId, input.CalendarId);
         await service.Events.Delete(calendarId, input.EventId).ExecuteAsync(cancellationToken);
+    }
+
+    internal static DateTimeOffset ResolveEventTime(EventDateTime? eventTime, string? fallbackTimeZoneId)
+    {
+        if (eventTime?.DateTimeDateTimeOffset is { } dateTime)
+            return dateTime;
+        if (!DateOnly.TryParseExact(eventTime?.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var allDayDate))
+            return DateTimeOffset.UnixEpoch;
+
+        var localMidnight = allDayDate.ToDateTime(TimeOnly.MinValue);
+        var offset = (ResolveTimeZone(eventTime?.TimeZone) ?? ResolveTimeZone(fallbackTimeZoneId))?.GetUtcOffset(localMidnight) ?? TimeSpan.Zero;
+        return new DateTimeOffset(localMidnight, offset);
+    }
+
+    private static TimeZoneInfo? ResolveTimeZone(string? timeZoneId)
+    {
+        if (string.IsNullOrWhiteSpace(timeZoneId))
+            return null;
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            return null;
+        }
+        catch (InvalidTimeZoneException)
+        {
+            return null;
+        }
     }
 
     private string ResolveCalendarId(Guid tenantId, string? tenantCalendarId)

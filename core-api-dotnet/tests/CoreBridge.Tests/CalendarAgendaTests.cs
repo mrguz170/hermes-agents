@@ -1,8 +1,11 @@
+using System.Text.Json;
 using CoreBridge.Application.Calendar;
 using CoreBridge.Domain;
 using CoreBridge.Domain.Entities;
 using CoreBridge.Domain.Enums;
 using CoreBridge.Infrastructure.Authentication;
+using CoreBridge.Infrastructure.Booking;
+using Google.Apis.Calendar.v3.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoreBridge.Tests;
@@ -102,6 +105,60 @@ public sealed class CalendarAgendaTests(CoreBridgeFactory factory) : IClassFixtu
         var resolution = CalendarIdResolver.Resolve(tenantId, tenantCalendar, globalFallback, out var calendarId);
         Assert.Equal(expected, resolution);
         Assert.Equal(expectedCalendar, calendarId);
+    }
+
+    [Fact]
+    public async Task CalendarToolOutputSchemasDoNotUseNullableFields()
+    {
+        await factory.ResetDatabaseAsync();
+        await SeedKeysAsync();
+
+        await using var client = await factory.CreateMcpClientAsync(OwnerKey);
+        var tools = await client.ListToolsAsync();
+        var listSchema = GetOutputSchema(tools.Single(x => x.Name == "list_calendar_events"));
+        var eventSchema = listSchema.GetProperty("properties").GetProperty("events").GetProperty("items");
+        AssertSchemaStringProperties(eventSchema, "eventId", "summary", "location", "startAt", "endAt", "htmlLink", "status");
+
+        foreach (var toolName in new[] { "create_calendar_event", "update_calendar_event", "delete_calendar_event" })
+        {
+            var schema = GetOutputSchema(tools.Single(x => x.Name == toolName));
+            AssertSchemaStringProperties(schema, "eventId", "htmlLink", "message");
+        }
+    }
+
+    [Fact]
+    public void ResolveEventTimeUsesTenantTimeZoneForAllDayEvents()
+    {
+        var resolved = GoogleCalendarEventWriter.ResolveEventTime(
+            new EventDateTime { Date = "2026-12-05" },
+            "America/Mexico_City");
+
+        Assert.Equal(new DateTimeOffset(2026, 12, 5, 0, 0, 0, TimeSpan.FromHours(-6)), resolved);
+    }
+
+    [Fact]
+    public void ResolveEventTimePreservesTimedEventOffsets()
+    {
+        var expected = new DateTimeOffset(2026, 12, 5, 18, 30, 0, TimeSpan.FromHours(-6));
+        var resolved = GoogleCalendarEventWriter.ResolveEventTime(
+            new EventDateTime { DateTimeDateTimeOffset = expected },
+            "America/Mexico_City");
+
+        Assert.Equal(expected, resolved);
+    }
+
+    private static JsonElement GetOutputSchema(ModelContextProtocol.Client.McpClientTool tool) =>
+        tool.ProtocolTool.OutputSchema!.Value;
+
+    private static void AssertSchemaStringProperties(JsonElement schema, params string[] propertyNames)
+    {
+        var properties = schema.GetProperty("properties");
+        var required = schema.GetProperty("required").EnumerateArray().Select(x => x.GetString()).ToArray();
+        foreach (var propertyName in propertyNames)
+        {
+            Assert.Contains(propertyName, required);
+            Assert.Equal(JsonValueKind.String, properties.GetProperty(propertyName).GetProperty("type").ValueKind);
+        }
     }
 
     private static IEnumerable<(string, Dictionary<string, object?>)> CalendarToolCalls()

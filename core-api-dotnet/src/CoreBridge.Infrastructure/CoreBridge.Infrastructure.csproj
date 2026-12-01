@@ -5,6 +5,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="CoreBridge.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="Google.Apis.Calendar.v3" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />

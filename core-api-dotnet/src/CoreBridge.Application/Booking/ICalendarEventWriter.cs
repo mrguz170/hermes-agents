@@ -17,11 +17,11 @@ public sealed record CalendarEventResult(string EventId, string? HtmlLink);
 public sealed record CalendarEventInfo(
     string EventId,
     string Summary,
-    string? Location,
-    string? Description,
-    DateTimeOffset? StartAt,
-    DateTimeOffset? EndAt,
-    string? HtmlLink,
+    string Location,
+    string Description,
+    DateTimeOffset StartAt,
+    DateTimeOffset EndAt,
+    string HtmlLink,
     string Status);
 
 public sealed record CalendarListInput(
@@ -29,7 +29,8 @@ public sealed record CalendarListInput(
     string? CalendarId,
     DateTimeOffset TimeMin,
     DateTimeOffset TimeMax,
-    int MaxResults);
+    int MaxResults,
+    string? TimeZoneId = null);
 
 public sealed record CalendarUpdateInput(
     Guid TenantId,

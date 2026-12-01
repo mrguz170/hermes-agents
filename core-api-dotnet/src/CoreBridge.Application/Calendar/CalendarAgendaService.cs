@@ -9,15 +9,15 @@ namespace CoreBridge.Application.Calendar;
 public sealed record AgendaEventItem(
     string EventId,
     string Summary,
-    string? Location,
-    DateTimeOffset? StartAt,
-    DateTimeOffset? EndAt,
-    string? HtmlLink,
+    string Location,
+    DateTimeOffset StartAt,
+    DateTimeOffset EndAt,
+    string HtmlLink,
     string Status);
 
 public sealed record AgendaEventListResult(IReadOnlyList<AgendaEventItem> Events, int Count, string TimeZone);
 
-public sealed record AgendaEventResult(string EventId, string? HtmlLink, string Message);
+public sealed record AgendaEventResult(string EventId, string HtmlLink, string Message);
 
 public interface ICalendarAgendaService
 {
@@ -46,7 +46,7 @@ public sealed class CalendarAgendaService(
             throw new ArgumentException("El fin del rango debe ser posterior al inicio.");
 
         var events = await calendarWriter.ListEventsAsync(
-            new CalendarListInput(tenantId, settings?.CalendarId, min, max, maxResults ?? 25), cancellationToken);
+            new CalendarListInput(tenantId, settings?.CalendarId, min, max, maxResults ?? 25, timeZone.Id), cancellationToken);
         var items = events.Select(x => new AgendaEventItem(x.EventId, x.Summary, x.Location, x.StartAt, x.EndAt, x.HtmlLink, x.Status)).ToList();
         return new AgendaEventListResult(items, items.Count, timeZone.Id);
     }
@@ -70,7 +70,7 @@ public sealed class CalendarAgendaService(
             end,
             timeZone.Id,
             CalendarId: settings?.CalendarId), cancellationToken);
-        return new AgendaEventResult(created.EventId, created.HtmlLink, "Evento creado.");
+        return new AgendaEventResult(created.EventId, created.HtmlLink ?? string.Empty, "Evento creado.");
     }
 
     public async Task<AgendaEventResult> UpdateEventAsync(string eventId, string? summary, string? startAt, string? endAt, string? location, string? description, CancellationToken cancellationToken)
@@ -91,7 +91,7 @@ public sealed class CalendarAgendaService(
             startAt is null ? null : ParseDateTime(startAt, nameof(startAt)),
             endAt is null ? null : ParseDateTime(endAt, nameof(endAt)),
             timeZone.Id), cancellationToken);
-        return new AgendaEventResult(updated.EventId, updated.HtmlLink, "Evento actualizado.");
+        return new AgendaEventResult(updated.EventId, updated.HtmlLink ?? string.Empty, "Evento actualizado.");
     }
 
     public async Task<AgendaEventResult> DeleteEventAsync(string eventId, CancellationToken cancellationToken)
@@ -101,7 +101,7 @@ public sealed class CalendarAgendaService(
             throw new ArgumentException("El id del evento es obligatorio.");
 
         await calendarWriter.DeleteEventAsync(new CalendarDeleteInput(tenantId, settings?.CalendarId, eventId.Trim()), cancellationToken);
-        return new AgendaEventResult(eventId.Trim(), null, "Evento eliminado.");
+        return new AgendaEventResult(eventId.Trim(), string.Empty, "Evento eliminado.");
     }
 
     private async Task<(Guid TenantId, TenantOperationalSettings? Settings, TimeZoneInfo TimeZone)> ResolveTenantContextAsync(CancellationToken cancellationToken)

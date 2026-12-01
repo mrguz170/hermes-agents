@@ -36,7 +36,7 @@ public sealed class FakeCalendarEventWriter : ICalendarEventWriter
 
     public Task<IReadOnlyList<CalendarEventInfo>> ListEventsAsync(CalendarListInput input, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CalendarEventInfo>>(_events.Values
-            .Where(x => x.StartAt is null || (x.StartAt >= input.TimeMin && x.StartAt <= input.TimeMax))
+            .Where(x => x.StartAt >= input.TimeMin && x.StartAt <= input.TimeMax)
             .OrderBy(x => x.StartAt)
             .Take(Math.Clamp(input.MaxResults, 1, 100))
             .ToList());

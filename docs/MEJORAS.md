@@ -123,14 +123,15 @@ se atribuye a tenant-zero mientras Eve sea el único agente.
 
 ## M6 — Fix de schema en tools de calendario (bloqueante, aplicar primero)
 
-**Estado:** pendiente — detectado en producción por Eve (30-nov-2026).
-Las respuestas de `list_calendar_events` rompen la validación de esquema del cliente
-MCP: campos nullable (`location`, fechas en eventos de día completo) se omiten del
-JSON pero el esquema los marca requeridos. Fix: hacer no-nullable los campos de
+**Estado:** aplicado en Core 30-nov-2026 — detectado en producción por Eve.
+Las respuestas de `list_calendar_events` rompían la validación de esquema del cliente
+MCP: campos nullable (`location`, fechas en eventos de día completo) se omitían del
+JSON pero el esquema los marcaba requeridos. Fix aplicado: campos no-nullable en
 `CalendarEventInfo` y `AgendaEventItem` (Location, Description, StartAt, EndAt,
-HtmlLink — NO tocar `CalendarUpdateInput`), defaults `string.Empty` en el writer,
+HtmlLink — sin tocar `CalendarUpdateInput`), defaults `string.Empty` en el writer,
 helper `ResolveEventTime` para eventos de día completo (usan `Date` en vez de
-`DateTimeDateTimeOffset`), y en `FakeCalendarEventWriter` quitar el chequeo
+`DateTimeDateTimeOffset`) con zona horaria del tenant, salida `AgendaEventResult`
+homologada sin nullable, y en `FakeCalendarEventWriter` sin el chequeo
 `x.StartAt is null` del Where.
 
 ## M7 — Endurecer despliegue: pasos manuales al runbook

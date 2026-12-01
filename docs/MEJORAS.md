@@ -110,3 +110,37 @@ sembrados y tests de seguridad que validen la matriz efectiva.
 **Interim que ya existe:** el toggle de capacidades por agente vive en las
 include-lists del `config.yaml` de cada contenedor hermes — el dueño enciende o
 apaga tools por agente sin tocar el Core.
+
+## M5 — Pipeline de usage logging real (A2/A3)
+
+**Estado:** pendiente — spike A1 ya documentado en `PLAN_SEGURIDAD_COSTOS.md` (30-nov-2026).
+Worker del Core que importa consumo real de OpenRouter a `platform.info_usage_logs`:
+management key consultando `/api/v1/activity` por `api_key_hash`, ventanas idempotentes
+por tenant+día+modelo, activación real de `get_usage` y del enforcement de cuota.
+Prerequisito manual: crear la management key en el dashboard de OpenRouter y una key
+dedicada por agente con límite de crédito mensual. MVP: todo el consumo de la cuenta
+se atribuye a tenant-zero mientras Eve sea el único agente.
+
+## M6 — Fix de schema en tools de calendario (bloqueante, aplicar primero)
+
+**Estado:** pendiente — detectado en producción por Eve (30-nov-2026).
+Las respuestas de `list_calendar_events` rompen la validación de esquema del cliente
+MCP: campos nullable (`location`, fechas en eventos de día completo) se omiten del
+JSON pero el esquema los marca requeridos. Fix: hacer no-nullable los campos de
+`CalendarEventInfo` y `AgendaEventItem` (Location, Description, StartAt, EndAt,
+HtmlLink — NO tocar `CalendarUpdateInput`), defaults `string.Empty` en el writer,
+helper `ResolveEventTime` para eventos de día completo (usan `Date` en vez de
+`DateTimeDateTimeOffset`), y en `FakeCalendarEventWriter` quitar el chequeo
+`x.StartAt is null` del Where.
+
+## M7 — Endurecer despliegue: pasos manuales al runbook
+
+**Estado:** pendiente. Lecciones del despliegue 30-nov-2026:
+1. `gcal.json` debe copiarse por scp al VPS (no está en git) — si falta, Docker crea
+   un directorio vacío fantasma y el mount rompe el contenedor.
+2. Tras `up -d --build` verificar que los contenedores realmente se recrearon
+   (`Running` ≠ recreado; usar `--force-recreate` o `restart`).
+3. Eve/hermes cachea las tools del MCP al arrancar: si core-api se actualiza,
+   reiniciar los agentes DESPUÉS de que core-api esté arriba.
+4. El buscador de tools de hermes no indexa tools nuevas, pero sí las ejecuta si se
+   invocan por nombre exacto — considerar mencionar los nombres en el SOUL.

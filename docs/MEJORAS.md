@@ -136,9 +136,12 @@ helper `ResolveEventTime` para eventos de día completo (usan `Date` en vez de
 homologada sin nullable, y en `FakeCalendarEventWriter` sin el chequeo
 `x.StartAt is null` del Where.
 
-## M7 — Endurecer despliegue: pasos manuales al runbook
+## M7 — Endurecer despliegue: pasos manuales al runbook (TERMINADO)
 
-**Estado:** pendiente. Lecciones del despliegue 30-nov-2026:
+**Estado:** TERMINADO 30-nov-2026 — lecciones integradas en
+`RUNBOOK_DESPLIEGUE_VPS.md` (copia de `gcal.json`, actualización con
+`--force-recreate`, orden core-api → agentes y visibilidad de tools MCP).
+Lecciones del despliegue 30-nov-2026:
 1. `gcal.json` debe copiarse por scp al VPS (no está en git) — si falta, Docker crea
    un directorio vacío fantasma y el mount rompe el contenedor.
 2. Tras `up -d --build` verificar que los contenedores realmente se recrearon

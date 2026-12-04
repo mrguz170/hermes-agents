@@ -83,33 +83,35 @@ para ese momento.
 
 ## M4 — RBAC configurable: catálogo de roles + permisos + panel de control
 
-**Estado:** pendiente — hito enterprise, NO construir en piloto.
-**Decisión documentada 30-nov-2026** tras análisis con el dueño.
+**Estado:** EN CURSO — decisión actualizada por el dueño en la planificación de
+calendario/Eve. La versión aprobada sí entra al piloto, pero se construye por
+capas: backend y enforcement primero; panel visual mínimo después. Ya no se
+trata como hito enterprise indefinido.
 
-**Visión:** hoy la matriz rol↔función está hardcodeada en C# (`RequireRole` por
-método) — inmutable en producción, versionada en git y cubierta por tests. La
-mejora enterprise es hacerla configurable:
+**Visión actualizada:** sustituir la matriz rol↔función hardcodeada en C# por un
+catálogo configurable, sin mezclar autorización con política operativa de keys:
 
-1. `platform.cat_roles` — catálogo de roles (sustituye el enum como fuente;
-   `cat_api_keys` ganaría FK `role_id`).
-2. `platform.cat_role_permissions` — permisos por rol tipo
-   recurso→acción→habilitado (p. ej. calendario → leer/crear/editar/borrar).
-3. Panel de control en el dashboard para activar/desactivar funciones por rol.
-4. Roles custom configurables por cliente (planes diferenciados por feature).
+1. `platform.cat_roles` — catálogo de roles system/custom; `cat_api_keys` tendrá
+   FK `role_id`.
+2. `platform.cat_permissions` y `platform.cat_role_permissions` — permisos por
+   recurso/acción/scope; fila activa como grant y default-deny.
+3. `ApiKey` conserva una **audiencia operativa** independiente del rol
+   (`platform`, `tenant_public`, `tenant_internal`). Esa audiencia controla
+   cuota/pausa/aislamiento; el rol configurable sólo controla permisos. Esto
+   evita que un rol custom eluda enforcement operativo.
+4. Panel mínimo dentro del Core para ver la matriz, crear roles custom y
+   asignar roles a keys — no depende de un dashboard externo inexistente.
+5. `platform.info_rbac_changes` auditando grants/revokes/asignaciones con motivo.
 
-**Riesgo a mitigar cuando se construya:** los permisos se vuelven datos
-editables en runtime — un UPDATE mal escrito puede abrir puertas silenciosamente.
-Requerirá: auditoría de cambios de permisos, cache con invalidación, defaults
-sembrados y tests de seguridad que validen la matriz efectiva.
+**Riesgos obligatorios a mitigar:** permisos editables en runtime pueden abrir
+puertas silenciosamente. Se requiere default-deny, scopes `tenant`/`platform`,
+auditoría, cache con invalidación, protección anti-lockout owner, defaults
+sembrados por migración y tests de la matriz efectiva.
 
-**Triggers de activación (cuando cualquiera se cumpla):**
-- 3+ clientes con necesidades de capacidades distintas entre sí.
-- Personal no técnico debe operar permisos sin tocar código.
-- Se venden planes diferenciados por feature.
-
-**Interim que ya existe:** el toggle de capacidades por agente vive en las
-include-lists del `config.yaml` de cada contenedor hermes — el dueño enciende o
-apaga tools por agente sin tocar el Core.
+**Fuera de la primera implementación:** SSO/usuarios de panel enterprise,
+creación/rotación de API keys, precios/planes comerciales y un motor de
+entitlements por cliente. Las include-lists de Hermes siguen siendo capa de
+exposición UX, nunca autorización.
 
 ## M5 — Pipeline de usage logging real (A2/A3) (IMPLEMENTADO, pendiente key)
 
@@ -204,3 +206,52 @@ Riesgo inmediato de configuración: si `OWNER_CALENDAR_ID` queda vacío, Eve usa
 `GCAL_CALENDAR_ID` global como respaldo, lo que puede mezclar agenda personal con un
 calendario de demo/operación. Además el seed sólo escribe `OwnerCalendarId` al crear
 tenant-zero; no corrige una BD ya existente al cambiar la env posteriormente.
+
+## M9 — Atribución multi-tenant real de costos OpenRouter
+
+**Estado:** pendiente — documentado como follow-up de M5; no forma parte del
+plan activo de calendario/RBAC/Eve salvo decisión posterior.
+
+Hoy todos los agentes comparten la misma key de inferencia OpenRouter y el
+importador asigna el consumo al tenant de atribución configurado. Por tanto
+`get_usage` no puede separar costo real por tenant. Diseño pendiente:
+
+1. Crear una key OpenRouter por tenant/agente o workspace, con límite y periodo
+   de reset propio.
+2. Persistir únicamente metadatos seguros del mapeo tenant ↔ hash/workspace de
+   key; nunca plaintext de secretos en BD ni respuestas MCP.
+3. Importar `/activity` filtrando/agrupando por hash/workspace y registrar el
+   tenant correcto en `platform.info_usage_logs`.
+4. Actualizar enforcement y reportes owner para distinguir consumo real por
+   tenant de consumo plataforma/demo.
+
+La API de OpenRouter sí ofrece management keys y creación de keys con límites,
+así que el bloqueo principal es diseño operativo y manejo seguro de secretos, no
+viabilidad técnica.
+
+## M10 — Disponibilidad booking desde Google Calendar
+
+**Estado:** EN CURSO — especificación aprobada en el plan activo de
+calendario/RBAC/Eve. La implementación previa descrita en una sesión anterior no
+existe en esta copia del workspace y se reimplementará.
+
+Regla de negocio aprobada:
+
+1. `check_availability` exige `date`, `startTime` y `endTime`; el agente cliente
+   debe preguntar fecha y horario antes de consultar.
+2. Google Calendar del tenant es la única fuente operativa de disponibilidad.
+   `info_blocked_dates` queda deprecada y el runtime deja de leerla.
+3. Eventos de todo el día bloquean cualquier horario de la fecha.
+4. Eventos con hora bloquean únicamente si traslapen con la ventana solicitada;
+   eventos adyacentes no cuentan como conflicto y eventos cancelados se ignoran.
+5. `submit_booking_request` repite la validación antes de crear la solicitud.
+   Por decisión explícita, `confirm_calendar_event` no revalida conflictos en
+   esta iteración: la confirmación final sigue siendo criterio humano de la
+   comitiva.
+6. Tenant sin `calendar_id` configurado debe producir error explícito de
+   configuración, nunca una respuesta “disponible”.
+7. La respuesta pública no expone títulos ni detalles privados de eventos.
+
+Nota operativa: si una BD existente tiene filas reales en `info_blocked_dates`,
+deben revisarse y convertirse manualmente a eventos de Google Calendar antes de
+depender exclusivamente de la nueva disponibilidad.

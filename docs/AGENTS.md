@@ -58,13 +58,32 @@ billing, provisionamiento, API keys o telemetría de plataforma van en `platform
 ## 4. Reglas transaccionales
 
 - `TenantId` siempre proviene de la API key autenticada; nunca es argumento del
-  LLM ni de una herramienta.
+  LLM ni de una herramienta. Las tools owner de control plane pueden recibir un
+  `tenant_code` público/no secreto, pero el servidor debe resolverlo al `TenantId`
+  interno y aplicar autorización; el código nunca sustituye la autenticación.
 - Confirmaciones: patrón `prepare → confirm` con folio + código, expiración e
   idempotencia (repetir devuelve lo mismo, sin duplicar).
 - Validación de montos, permisos y cuotas siempre en C# — el agente sólo
   presenta lo que el Core calcula.
 
-## 5. Verificación
+## 5. Contratos MCP de salida
+
+Estas reglas aplican a los DTOs devueltos directamente por tools MCP; no aplican
+a inputs ni a DTOs estrictamente internos:
+
+- Los outputs deben ser contratos totales y estables. No devolver campos string
+  nullable: la ausencia se representa con `string.Empty`.
+- Las colecciones de salida nunca son null; usar listas vacías.
+- Evitar escalares nullable en outputs. Si un valor puede estar ausente, exponer
+  un booleano explícito (`HasX`) junto al valor, o un booleano semántico que
+  indique cuándo debe ignorarse.
+- Los inputs sí pueden ser opcionales/nullable cuando la conversación lo
+  requiera, pero deben validarse estrictamente en servidor.
+- Toda tool nueva requiere prueba de output schema, prueba de autorización y al
+  menos una prueba del caso vacío/ausente. Cambios en outputs existentes deben
+  actualizar schemas y agentes/templates afectados.
+
+## 6. Verificación
 
 ```bash
 cd core-api-dotnet

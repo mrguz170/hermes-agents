@@ -46,6 +46,43 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
     }
 
     [Fact]
+    public async Task SubmitRejectsCalendarConflictWithoutLeakingEventDetails()
+    {
+        await SeedTenantAsync();
+        var args = SubmitArgs();
+        var eventDate = DateOnly.ParseExact((string)args["eventDate"]!, "yyyy-MM-dd");
+        var start = eventDate.ToDateTime(new TimeOnly(19, 0));
+        factory.CalendarWriter.SeedEvent(new CalendarEventInfo("private-event", "Título privado del cliente", string.Empty, string.Empty,
+            new DateTimeOffset(start, TimeSpan.Zero), new DateTimeOffset(start.AddHours(2), TimeSpan.Zero), string.Empty, "confirmed"));
+        await using var client = await factory.CreateMcpClientAsync(TenantKey);
+
+        var result = await client.CallToolAsync("submit_booking_request", args);
+
+        Assert.True(result.IsError ?? false);
+        Assert.Contains("no está disponible en Calendar", result.Content[0].ToString());
+        Assert.DoesNotContain("Título privado", result.Content[0].ToString());
+        await factory.UseDbAsync(async db => Assert.Empty(db.BookingDrafts));
+    }
+
+    [Fact]
+    public async Task SubmitWithoutTenantCalendarReturnsExplicitConfigurationError()
+    {
+        await SeedTenantAsync();
+        await factory.UseDbAsync(async db =>
+        {
+            var tenant = await db.Tenants.SingleAsync(x => x.Id == RockersId);
+            tenant.CalendarId = null;
+            await db.SaveChangesAsync();
+        });
+        await using var client = await factory.CreateMcpClientAsync(TenantKey);
+
+        var result = await client.CallToolAsync("submit_booking_request", SubmitArgs());
+
+        Assert.True(result.IsError ?? false);
+        Assert.Contains("calendar_id configurado", result.Content[0].ToString());
+    }
+
+    [Fact]
     public async Task ApproveExposesCodeAndStartsExpiryThenAcceptCreatesPendingCalendarRequest()
     {
         await SeedTenantAsync();
@@ -107,7 +144,7 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         Assert.Equal(19.0433m, factory.CalendarWriter.LastInput!.Latitude);
         Assert.Equal(-98.1987m, factory.CalendarWriter.LastInput!.Longitude);
         Assert.Contains("Aforo estimado: 150", factory.CalendarWriter.LastInput!.Description);
-        Assert.Null(factory.CalendarWriter.LastInput!.CalendarId);
+        Assert.Equal("rockers-calendar-test", factory.CalendarWriter.LastInput!.CalendarId);
         Assert.Equal("UTC", factory.CalendarWriter.LastInput!.TimeZoneId);
 
         var repeat = await adminClient.CallToolAsync("confirm_calendar_event", new Dictionary<string, object?> { ["folio"] = folio });
@@ -317,7 +354,7 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         factory.CalendarWriter.Reset();
         await factory.UseDbAsync(async db =>
         {
-            db.Tenants.Add(new Tenant { Id = RockersId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });
+            db.Tenants.Add(new Tenant { Id = RockersId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m, CalendarId = "rockers-calendar-test" });
             db.ApiKeys.AddRange(
                 new ApiKey { Id = Guid.NewGuid(), KeyHash = ApiKeyHasher.Hash(TenantKey), Prefix = TenantKey[..8], Role = ApiKeyRole.TenantAgent, TenantId = RockersId, CreatedAt = DateTimeOffset.UtcNow },
                 new ApiKey { Id = Guid.NewGuid(), KeyHash = ApiKeyHasher.Hash(AdminKey), Prefix = AdminKey[..8], Role = ApiKeyRole.TenantAdmin, TenantId = RockersId, CreatedAt = DateTimeOffset.UtcNow });

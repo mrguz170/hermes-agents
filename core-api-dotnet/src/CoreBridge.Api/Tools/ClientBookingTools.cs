@@ -39,11 +39,13 @@ public sealed class ClientBookingTools(IBookingService bookingService, IBookingA
         Idempotent = true,
         OpenWorld = false,
         UseStructuredContent = true)]
-    [Description("Indica si una fecha está libre u ocupada en la agenda del cliente.")]
+    [Description("Indica si una fecha y horario están libres u ocupados en Google Calendar del cliente. Requiere hora de inicio y fin en hora local del negocio.")]
     public Task<AvailabilityResult> CheckAvailabilityAsync(
         [Description("Fecha del evento en formato yyyy-MM-dd.")] string date,
+        [Description("Hora de inicio en formato HH:mm (24 h, hora local del negocio).")] string startTime,
+        [Description("Hora de fin en formato HH:mm (24 h, hora local del negocio).")] string endTime,
         CancellationToken cancellationToken = default) =>
-        bookingService.CheckAvailabilityAsync(date, cancellationToken);
+        bookingService.CheckAvailabilityAsync(date, startTime, endTime, cancellationToken);
 
     [McpServerTool(
         Name = "submit_booking_request",

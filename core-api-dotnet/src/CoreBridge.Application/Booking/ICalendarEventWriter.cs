@@ -22,7 +22,8 @@ public sealed record CalendarEventInfo(
     DateTimeOffset StartAt,
     DateTimeOffset EndAt,
     string HtmlLink,
-    string Status);
+    string Status,
+    bool IsAllDay = false);
 
 public sealed record CalendarListInput(
     Guid TenantId,

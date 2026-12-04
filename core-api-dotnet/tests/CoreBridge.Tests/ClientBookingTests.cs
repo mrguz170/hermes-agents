@@ -56,24 +56,41 @@ public sealed class ClientBookingTests(CoreBridgeFactory factory) : IClassFixtur
     }
 
     [Fact]
-    public async Task CheckAvailabilityRespectsBlockedDates()
+    public async Task CheckAvailabilityUsesCalendarOverlapRules()
     {
         await SeedBookingTenantAsync();
-        await factory.UseDbAsync(async db =>
-        {
-            db.BlockedDates.Add(new BlockedDate { Id = Guid.NewGuid(), TenantId = RockersId, Date = new DateOnly(2027, 3, 15), Reason = "Evento ya confirmado" });
-            await db.SaveChangesAsync();
-        });
+        factory.CalendarWriter.SeedEvent(new CalendarEventInfo("timed", "Evento privado", string.Empty, string.Empty,
+            new DateTimeOffset(2027, 3, 15, 18, 0, 0, TimeSpan.Zero), new DateTimeOffset(2027, 3, 15, 20, 0, 0, TimeSpan.Zero), string.Empty, "confirmed"));
+        factory.CalendarWriter.SeedEvent(new CalendarEventInfo("all-day", "Fecha bloqueada", string.Empty, string.Empty,
+            new DateTimeOffset(2027, 3, 16, 0, 0, 0, TimeSpan.Zero), new DateTimeOffset(2027, 3, 17, 0, 0, 0, TimeSpan.Zero), string.Empty, "confirmed", true));
+        factory.CalendarWriter.SeedEvent(new CalendarEventInfo("cancelled", "Cancelado", string.Empty, string.Empty,
+            new DateTimeOffset(2027, 3, 17, 18, 0, 0, TimeSpan.Zero), new DateTimeOffset(2027, 3, 17, 23, 0, 0, TimeSpan.Zero), string.Empty, "cancelled"));
+        factory.CalendarWriter.SeedEvent(new CalendarEventInfo("adjacent", "Termina justo antes", string.Empty, string.Empty,
+            new DateTimeOffset(2027, 3, 18, 17, 0, 0, TimeSpan.Zero), new DateTimeOffset(2027, 3, 18, 19, 0, 0, TimeSpan.Zero), string.Empty, "confirmed"));
         await using var client = await factory.CreateMcpClientAsync(TenantKey);
 
-        var blocked = await client.CallToolAsync("check_availability", new Dictionary<string, object?> { ["date"] = "2027-03-15" });
+        var blocked = await client.CallToolAsync("check_availability", AvailabilityArgs("2027-03-15", "19:00", "21:00"));
         var blockedResult = blocked.StructuredContent!.Value.Deserialize<AvailabilityResult>(JsonOptions)!;
         Assert.False(blockedResult.Available);
-        Assert.Equal("Evento ya confirmado", blockedResult.Reason);
+        Assert.Equal("El horario solicitado está ocupado en Calendar.", blockedResult.Reason);
+        Assert.DoesNotContain("Evento privado", blockedResult.Reason);
 
-        var free = await client.CallToolAsync("check_availability", new Dictionary<string, object?> { ["date"] = "2027-03-16" });
-        Assert.True(free.StructuredContent!.Value.Deserialize<AvailabilityResult>(JsonOptions)!.Available);
+        var allDay = await client.CallToolAsync("check_availability", AvailabilityArgs("2027-03-16", "10:00", "12:00"));
+        Assert.False(allDay.StructuredContent!.Value.Deserialize<AvailabilityResult>(JsonOptions)!.Available);
+
+        var cancelled = await client.CallToolAsync("check_availability", AvailabilityArgs("2027-03-17", "19:00", "21:00"));
+        Assert.True(cancelled.StructuredContent!.Value.Deserialize<AvailabilityResult>(JsonOptions)!.Available);
+
+        var adjacent = await client.CallToolAsync("check_availability", AvailabilityArgs("2027-03-18", "19:00", "21:00"));
+        Assert.True(adjacent.StructuredContent!.Value.Deserialize<AvailabilityResult>(JsonOptions)!.Available);
     }
+
+    private static Dictionary<string, object?> AvailabilityArgs(string date, string startTime, string endTime) => new()
+    {
+        ["date"] = date,
+        ["startTime"] = startTime,
+        ["endTime"] = endTime
+    };
 
     [Fact]
     public async Task TenantIsolationAndRoleEnforcement()
@@ -108,7 +125,7 @@ public sealed class ClientBookingTests(CoreBridgeFactory factory) : IClassFixtur
         await factory.ResetDatabaseAsync();
         await factory.UseDbAsync(async db =>
         {
-            db.Tenants.Add(new Tenant { Id = RockersId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m });
+            db.Tenants.Add(new Tenant { Id = RockersId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m, CalendarId = "rockers-calendar-test" });
             db.ApiKeys.AddRange(
                 new ApiKey
                 {

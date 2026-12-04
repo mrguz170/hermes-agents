@@ -6,7 +6,7 @@ namespace CoreBridge.Application.Booking;
 public interface IBookingService
 {
     Task<ServiceCatalogResult> GetServicesAsync(CancellationToken cancellationToken);
-    Task<AvailabilityResult> CheckAvailabilityAsync(string date, CancellationToken cancellationToken);
+    Task<AvailabilityResult> CheckAvailabilityAsync(string date, string startTime, string endTime, CancellationToken cancellationToken);
     Task<MusicianListResult> GetMusiciansAsync(CancellationToken cancellationToken);
 }
 
@@ -15,7 +15,6 @@ public interface IBookingStore
     Task<IReadOnlyList<EventType>> GetEventTypesAsync(Guid tenantId, CancellationToken cancellationToken);
     Task<IReadOnlyList<Musician>> GetMusiciansAsync(Guid tenantId, CancellationToken cancellationToken);
     Task<ZoneSurcharge?> GetZoneSurchargeAsync(Guid tenantId, string code, CancellationToken cancellationToken);
-    Task<BlockedDate?> GetBlockedDateAsync(Guid tenantId, DateOnly date, CancellationToken cancellationToken);
     Task<BookingDraft?> FindDraftByFolioAsync(Guid tenantId, string folio, CancellationToken cancellationToken);
     Task<TenantBranding?> GetTenantBrandingAsync(Guid tenantId, CancellationToken cancellationToken);
     Task<TenantOperationalSettings?> GetTenantOperationalSettingsAsync(Guid tenantId, CancellationToken cancellationToken);

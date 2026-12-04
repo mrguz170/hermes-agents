@@ -23,10 +23,6 @@ public sealed class BookingStore(CoreBridgeDbContext dbContext) : IBookingStore
         await dbContext.ZoneSurcharges.AsNoTracking()
             .SingleOrDefaultAsync(x => x.TenantId == tenantId && x.Code == code, cancellationToken);
 
-    public async Task<BlockedDate?> GetBlockedDateAsync(Guid tenantId, DateOnly date, CancellationToken cancellationToken) =>
-        await dbContext.BlockedDates.AsNoTracking()
-            .SingleOrDefaultAsync(x => x.TenantId == tenantId && x.Date == date, cancellationToken);
-
     public async Task<BookingDraft?> FindDraftByFolioAsync(Guid tenantId, string folio, CancellationToken cancellationToken) =>
         await dbContext.BookingDrafts
             .SingleOrDefaultAsync(x => x.TenantId == tenantId && x.Folio == folio, cancellationToken);

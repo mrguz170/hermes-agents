@@ -68,7 +68,8 @@ public sealed class GoogleCalendarEventWriter(GoogleCalendarOptions options, ILo
                 ResolveEventTime(x.Start, input.TimeZoneId),
                 ResolveEventTime(x.End, input.TimeZoneId),
                 x.HtmlLink ?? string.Empty,
-                x.Status ?? "confirmed"))
+                x.Status ?? "confirmed",
+                !string.IsNullOrWhiteSpace(x.Start?.Date)))
             .ToList();
     }
 

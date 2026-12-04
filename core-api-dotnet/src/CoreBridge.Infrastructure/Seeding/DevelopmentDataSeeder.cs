@@ -204,13 +204,6 @@ public sealed class DevelopmentDataSeeder(
                 new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaId, Name = "Lomi Rodríguez", Role = "Comitiva autorizada", Phone = "+52 222 355 8462", IsAuthorizedContact = true, DisplayOrder = 3, CreatedAt = now },
                 new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaId, Name = "Oscar Ávalo", Role = "Comitiva autorizada", Phone = "+52 221 382 2581", IsAuthorizedContact = true, DisplayOrder = 4, CreatedAt = now });
         }
-
-        if (!await dbContext.BlockedDates.AnyAsync(x => x.TenantId == RockersKumbiaId, cancellationToken))
-        {
-            dbContext.BlockedDates.AddRange(
-                new BlockedDate { Id = Guid.NewGuid(), TenantId = RockersKumbiaId, Date = DateOnly.FromDateTime(now.UtcDateTime.AddDays(10)), Reason = "Evento ya confirmado", CreatedAt = now },
-                new BlockedDate { Id = Guid.NewGuid(), TenantId = RockersKumbiaId, Date = DateOnly.FromDateTime(now.UtcDateTime.AddDays(20)), Reason = "Grabación en medios", CreatedAt = now });
-        }
     }
 
     private async Task SeedRockersKumbiaDemoAsync(DateTimeOffset now, CancellationToken cancellationToken)
@@ -308,13 +301,6 @@ public sealed class DevelopmentDataSeeder(
             dbContext.Musicians.AddRange(
                 new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Name = "[DEMO] Comitiva de prueba", Role = "Comitiva autorizada demo", Phone = null, IsAuthorizedContact = true, DisplayOrder = 1, CreatedAt = now },
                 new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Name = "[DEMO] Vocalista de prueba", Role = "Voz principal demo", Phone = null, IsAuthorizedContact = false, DisplayOrder = 2, CreatedAt = now });
-        }
-
-        if (!await dbContext.BlockedDates.AnyAsync(x => x.TenantId == RockersKumbiaDemoId, cancellationToken))
-        {
-            dbContext.BlockedDates.AddRange(
-                new BlockedDate { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Date = DateOnly.FromDateTime(now.UtcDateTime.AddDays(7)), Reason = "[DEMO] Fecha ocupada de prueba", CreatedAt = now },
-                new BlockedDate { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Date = DateOnly.FromDateTime(now.UtcDateTime.AddDays(14)), Reason = "[DEMO] Evento confirmado de prueba", CreatedAt = now });
         }
     }
 

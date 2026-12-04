@@ -4,6 +4,7 @@ using CoreBridge.Application.Authentication;
 using CoreBridge.Application.Reporting;
 using CoreBridge.Domain.Entities;
 using CoreBridge.Domain.Enums;
+using ModelContextProtocol;
 
 namespace CoreBridge.Application.Booking;
 
@@ -26,7 +27,7 @@ public sealed class BookingApprovalService(
         var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
         var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var eventDate = ParseDate(input.EventDate);
-        var (startAt, endAt) = ParseWindow(input.EventDate, input.StartTime, input.EndTime, timeZone);
+        var (startAt, endAt, dayStartAt, dayEndAt) = CalendarAvailability.ParseWindow(input.EventDate, input.StartTime, input.EndTime, timeZone);
 
         var now = timeProvider.GetUtcNow();
         if (startAt <= now)
@@ -40,8 +41,9 @@ public sealed class BookingApprovalService(
         var zone = await store.GetZoneSurchargeAsync(tenantId, input.Zone.Trim().ToLowerInvariant(), cancellationToken)
             ?? throw new ArgumentException($"Zona desconocida: '{input.Zone}'.");
 
-        if (await store.GetBlockedDateAsync(tenantId, eventDate, cancellationToken) is { } blocked)
-            throw new ArgumentException($"La fecha {eventDate:yyyy-MM-dd} no está disponible ({blocked.Reason ?? "fecha apartada"}).");
+        if (await CalendarAvailability.HasConflictAsync(
+            calendarWriter, tenantId, tenantSettings?.CalendarId, timeZone.Id, dayStartAt, dayEndAt, startAt, endAt, cancellationToken))
+            throw new McpException($"El horario {input.EventDate} {input.StartTime}-{input.EndTime} no está disponible en Calendar.");
 
         if ((input.Latitude is null) != (input.Longitude is null))
             throw new ArgumentException("Latitud y longitud deben proporcionarse juntas o no proporcionarse.");
@@ -344,18 +346,6 @@ public sealed class BookingApprovalService(
         await store.FindDraftByFolioAsync(tenantId, NormalizeFolio(folio), cancellationToken)
         ?? throw new ArgumentException($"No existe una solicitud con folio '{NormalizeFolio(folio)}'.");
 
-    private (DateTimeOffset StartAt, DateTimeOffset EndAt) ParseWindow(string date, string startTime, string endTime, TimeZoneInfo timeZone)
-    {
-        var eventDate = ParseDate(date);
-        var start = ParseTime(startTime, nameof(startTime));
-        var end = ParseTime(endTime, nameof(endTime));
-        var startAt = new DateTimeOffset(eventDate.ToDateTime(start), timeZone.GetUtcOffset(eventDate.ToDateTime(start)));
-        var endAt = new DateTimeOffset(eventDate.ToDateTime(end), timeZone.GetUtcOffset(eventDate.ToDateTime(end)));
-        if (endAt <= startAt)
-            throw new ArgumentException("La hora de fin debe ser posterior a la hora de inicio.");
-        return (startAt.ToUniversalTime(), endAt.ToUniversalTime());
-    }
-
     private TimeZoneInfo ResolveTimeZone(string? tenantTimeZone) =>
         string.IsNullOrWhiteSpace(tenantTimeZone)
             ? _timeZone
@@ -366,13 +356,6 @@ public sealed class BookingApprovalService(
         if (DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
             return date;
         throw new ArgumentException("La fecha debe usar formato yyyy-MM-dd.");
-    }
-
-    private static TimeOnly ParseTime(string value, string paramName)
-    {
-        if (TimeOnly.TryParseExact(value, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
-            return time;
-        throw new ArgumentException("La hora debe usar formato HH:mm (24 h).", paramName);
     }
 
     private static void RequireText(string value, string message)

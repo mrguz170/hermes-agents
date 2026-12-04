@@ -26,7 +26,7 @@ public sealed class DevelopmentSeedTests(CoreBridgeFactory factory) : IClassFixt
             Assert.Equal(3, await db.EventTypes.CountAsync(x => x.TenantId == DevelopmentDataSeeder.RockersKumbiaDemoId));
             Assert.Equal(3, await db.ZoneSurcharges.CountAsync(x => x.TenantId == DevelopmentDataSeeder.RockersKumbiaDemoId));
             Assert.Equal(2, await db.Musicians.CountAsync(x => x.TenantId == DevelopmentDataSeeder.RockersKumbiaDemoId));
-            Assert.Equal(2, await db.BlockedDates.CountAsync(x => x.TenantId == DevelopmentDataSeeder.RockersKumbiaDemoId));
+            Assert.Equal(0, await db.BlockedDates.CountAsync(x => x.TenantId == DevelopmentDataSeeder.RockersKumbiaDemoId));
 
             var demoNames = await db.EventTypes
                 .Where(x => x.TenantId == DevelopmentDataSeeder.RockersKumbiaDemoId)

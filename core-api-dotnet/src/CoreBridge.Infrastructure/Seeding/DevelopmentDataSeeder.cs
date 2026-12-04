@@ -16,7 +16,6 @@ public sealed class DevelopmentDataSeeder(
     public static readonly Guid ClientZeroId = Guid.Parse("00000000-0000-0000-0000-000000000001");
     public static readonly Guid ClientOneId = Guid.Parse("00000000-0000-0000-0000-000000000002");
     public static readonly Guid RockersKumbiaId = Guid.Parse("00000000-0000-0000-0000-000000000010");
-    public static readonly Guid RockersKumbiaDemoId = Guid.Parse("00000000-0000-0000-0000-000000000011");
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
@@ -90,10 +89,7 @@ public sealed class DevelopmentDataSeeder(
         }
 
         if (options.IncludeClientCatalog)
-        {
             await SeedRockersKumbiaAsync(now, cancellationToken);
-            await SeedRockersKumbiaDemoAsync(now, cancellationToken);
-        }
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
@@ -210,108 +206,6 @@ public sealed class DevelopmentDataSeeder(
                 new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaId, Name = "Brenda Torres", Role = "Comitiva autorizada", Phone = "+52 222 836 8411", IsAuthorizedContact = true, DisplayOrder = 2, CreatedAt = now },
                 new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaId, Name = "Lomi Rodríguez", Role = "Comitiva autorizada", Phone = "+52 222 355 8462", IsAuthorizedContact = true, DisplayOrder = 3, CreatedAt = now },
                 new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaId, Name = "Oscar Ávalo", Role = "Comitiva autorizada", Phone = "+52 221 382 2581", IsAuthorizedContact = true, DisplayOrder = 4, CreatedAt = now });
-        }
-    }
-
-    private async Task SeedRockersKumbiaDemoAsync(DateTimeOffset now, CancellationToken cancellationToken)
-    {
-        if (!await dbContext.Tenants.AnyAsync(x => x.Id == RockersKumbiaDemoId, cancellationToken))
-            dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaDemoId, Name = "Rockers Kumbia DEMO", Code = "rockers-demo", Status = TenantStatus.Active, MonthlyQuotaAmount = 10m });
-
-        var demoKey = options.DemoTenantApiKey.Trim();
-        if (demoKey.Length >= 32)
-        {
-            var demoHash = ApiKeyHasher.Hash(demoKey);
-            if (!await dbContext.ApiKeys.AnyAsync(x => x.KeyHash == demoHash, cancellationToken))
-            {
-                dbContext.ApiKeys.Add(new ApiKey
-                {
-                    Id = Guid.NewGuid(),
-                    KeyHash = demoHash,
-                    Prefix = demoKey[..8],
-                    Role = ApiKeyRole.TenantAgent,
-                    Audience = ApiKeyAudience.TenantPublic,
-                    RoleId = CoreBridge.Domain.SystemRoles.TenantAgentId,
-                    TenantId = RockersKumbiaDemoId,
-                    CreatedAt = now
-                });
-            }
-        }
-
-        var adminKey = options.DemoAdminApiKey.Trim();
-        if (adminKey.Length >= 32)
-        {
-            var adminHash = ApiKeyHasher.Hash(adminKey);
-            if (!await dbContext.ApiKeys.AnyAsync(x => x.KeyHash == adminHash, cancellationToken))
-            {
-                dbContext.ApiKeys.Add(new ApiKey
-                {
-                    Id = Guid.NewGuid(),
-                    KeyHash = adminHash,
-                    Prefix = adminKey[..8],
-                    Role = ApiKeyRole.TenantAdmin,
-                    Audience = ApiKeyAudience.TenantInternal,
-                    RoleId = CoreBridge.Domain.SystemRoles.TenantAdminId,
-                    TenantId = RockersKumbiaDemoId,
-                    CreatedAt = now
-                });
-            }
-        }
-
-        if (!await dbContext.EventTypes.AnyAsync(x => x.TenantId == RockersKumbiaDemoId, cancellationToken))
-        {
-            dbContext.EventTypes.AddRange(
-                new EventType
-                {
-                    Id = Guid.NewGuid(),
-                    TenantId = RockersKumbiaDemoId,
-                    Code = "evento_privado",
-                    Name = "[DEMO] Evento privado",
-                    Description = "Show demo para bodas, XV años y celebraciones privadas.",
-                    IncludesText = "Show en vivo de prueba, plantilla técnica básica.",
-                    BasePriceMxn = 25000m,
-                    DurationMinutes = 90,
-                    CreatedAt = now
-                },
-                new EventType
-                {
-                    Id = Guid.NewGuid(),
-                    TenantId = RockersKumbiaDemoId,
-                    Code = "baile_sonidero",
-                    Name = "[DEMO] Baile sonidero",
-                    Description = "Participación demo en baile sonidero.",
-                    IncludesText = "Set sonidero de prueba de 2 horas.",
-                    BasePriceMxn = 32000m,
-                    DurationMinutes = 120,
-                    CreatedAt = now
-                },
-                new EventType
-                {
-                    Id = Guid.NewGuid(),
-                    TenantId = RockersKumbiaDemoId,
-                    Code = "festival_publico",
-                    Name = "[DEMO] Festival / evento público",
-                    Description = "Presentación demo en ferias, festivales y eventos masivos.",
-                    IncludesText = "Show formato festival de prueba.",
-                    BasePriceMxn = 42000m,
-                    DurationMinutes = 75,
-                    CreatedAt = now
-                });
-        }
-
-        if (!await dbContext.ZoneSurcharges.AnyAsync(x => x.TenantId == RockersKumbiaDemoId, cancellationToken))
-        {
-            dbContext.ZoneSurcharges.AddRange(
-                new ZoneSurcharge { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Code = "puebla_local", Name = "[DEMO] Puebla capital", Percent = 0m, CreatedAt = now },
-                new ZoneSurcharge { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Code = "puebla_estado", Name = "[DEMO] Interior de Puebla", Percent = 10m, CreatedAt = now },
-                new ZoneSurcharge { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Code = "foraneo_nacional", Name = "[DEMO] Foráneo nacional", Percent = 25m, CreatedAt = now });
-        }
-
-        if (!await dbContext.Musicians.AnyAsync(x => x.TenantId == RockersKumbiaDemoId, cancellationToken))
-        {
-            dbContext.Musicians.AddRange(
-                new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Name = "[DEMO] Comitiva de prueba", Role = "Comitiva autorizada demo", Phone = null, IsAuthorizedContact = true, DisplayOrder = 1, CreatedAt = now },
-                new Musician { Id = Guid.NewGuid(), TenantId = RockersKumbiaDemoId, Name = "[DEMO] Vocalista de prueba", Role = "Voz principal demo", Phone = null, IsAuthorizedContact = false, DisplayOrder = 2, CreatedAt = now });
         }
     }
 

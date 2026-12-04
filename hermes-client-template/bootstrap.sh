@@ -54,7 +54,8 @@ fi
 config_template=config.yaml
 soul_template=SOUL.md
 if [ "$variant" = "demo" ]; then
-    soul_template=SOUL_DEMO.md
+    echo "ERROR: la variante demo fue retirada y ya no es desplegable." >&2
+    exit 1
 elif [ "$variant" = "comitiva" ]; then
     config_template=config-comitiva.yaml
     soul_template=SOUL_COMITIVA.md

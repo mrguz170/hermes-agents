@@ -1,15 +1,16 @@
-"""Prueba E2E del flujo de aprobacion RK-Demo contra el Core local.
+"""RETIRADO: prueba E2E historica del flujo RK-Demo.
 
-Uso (con el stack compose arriba):
+El tenant `rockers-demo` ya no se despliega ni se siembra. Este script se conserva
+solo como referencia historica y no debe usarse contra ambientes actuales.
+
+Uso historico (con el stack demo retirado):
     docker run --rm -v <repo>/scripts:/scripts python:3.12-slim python /scripts/demo_e2e.py
 
-Requiere variables de entorno:
-    CORE_URL            (default http://host.docker.internal:5080/mcp)
-    DEMO_TENANT_KEY     CLIENT_DEMO_CORE_API_KEY
-    DEMO_ADMIN_KEY      CLIENT_DEMO_ADMIN_CORE_API_KEY
+Las variables DEMO_TENANT_KEY / DEMO_ADMIN_KEY ya no se provisionan en el
+despliegue actual.
 
-Flujo: submit -> approve -> accept -> confirm_calendar -> verifica evento real.
-No imprime secretos.
+Flujo historico: submit -> approve -> accept -> confirm_calendar -> verifica
+evento real. No imprime secretos.
 """
 import json
 import os

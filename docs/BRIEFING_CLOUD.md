@@ -61,14 +61,12 @@ El stack completo también corre en la VM con:
 `.env.local` está gitignored. La sesión cloud los obtiene de los secrets del
 workspace de Devin o crea valores de desarrollo nuevos:
 
-- `POSTGRES_PASSWORD`, `CORE_API_KEY` (owner, ≥32 chars), `CLIENT_CORE_API_KEY`,
-  `CLIENT_DEMO_CORE_API_KEY` para RK-Demo
+- `POSTGRES_PASSWORD`, `CORE_API_KEY` (owner, ≥32 chars), `CLIENT_CORE_API_KEY`
 - `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL`
 - `DASHBOARD_USER/PASSWORD/SESSION_TOKEN`
 - `WHATSAPP_CLOUD_PHONE_NUMBER_ID`, `WHATSAPP_CLOUD_ACCESS_TOKEN`,
   `WHATSAPP_CLOUD_APP_SECRET`, `WHATSAPP_CLOUD_VERIFY_TOKEN` y, para el túnel,
-  `CLOUDFLARE_TUNNEL_TOKEN`; RK-Demo usa las variantes `WHATSAPP_CLOUD_DEMO_*`
-  y `CLOUDFLARE_DEMO_TUNNEL_TOKEN`
+  `CLOUDFLARE_TUNNEL_TOKEN`
 - ⚠️ `TELEGRAM_BOT_TOKEN`: **NUNCA reusar el de producción local** — dos
   consumidores de polling en el mismo bot se roban mensajes. El cliente ya no
   usa Telegram; el dueño sí.

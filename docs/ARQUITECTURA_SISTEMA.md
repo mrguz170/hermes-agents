@@ -188,7 +188,7 @@ Imagen construida desde **Hermes Agent** open-source, personalizada por plantill
 
 ### `hermes-client-template/` — agente de tenant cliente
 
-- `SOUL.md.template` + `SOUL_DEMO.md.template` — la personalidad del agente de cara al público del negocio (la variante demo se selecciona con `CLIENT_SOUL_VARIANT=demo`).
+- `SOUL.md.template` — la personalidad del agente de cara al público del negocio; `CLIENT_SOUL_VARIANT=comitiva` selecciona la variante interna de aprobaciones.
 - `config.yaml.template` — la pieza de seguridad más importante del sistema:
 
 ```yaml
@@ -219,7 +219,7 @@ approvals:
 1. El agente arranca con `CORE_API_KEY` (owner) o `CLIENT_CORE_API_KEY` (tenant) en variables de entorno, más la URL del servidor MCP.
 2. Toda decisión de negocio la ejecuta llamando herramientas MCP sobre HTTP al endpoint `/mcp` del Core, enviando la key en `X-Api-Key`.
 3. El Core resuelve la key → rol + `tenant_id`. El agente **no puede** suplantar otro tenant ni escalar privilegios: el rol define qué herramientas existen para él.
-4. Redes Docker aisladas por tenant: `owner-net`, `client-rockers-net`, `client-rockers-demo-net`. Cada agente ve únicamente al Core — los agentes nunca se ven entre sí, ni siquiera en la misma máquina. PostgreSQL vive solo en `backend-net`.
+4. Redes Docker aisladas por tenant: `owner-net`, `client-rockers-net`, `client-rockers-comitiva-net`. Cada agente ve únicamente al Core — los agentes nunca se ven entre sí, ni siquiera en la misma máquina. PostgreSQL vive solo en `backend-net`.
 
 ### Vuelta: Core → agente → usuario
 

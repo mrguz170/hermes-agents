@@ -1,10 +1,9 @@
 # Plan para aplicar y encender RK-Demo
 
 Fecha: 2026-11-25
-Estado: base técnica inicial implementada —tenant demo, seed sintético, servicio
-compose, variables separadas, SOUL demo sin contactos reales y túnel demo
-opcional—; pendiente de flujo de aprobación humana, credenciales Meta, Calendar
-real y ensayo E2E.
+Estado: RETIRADO — el tenant `rockers-demo` ya no se desplegará. Este documento
+queda sólo como referencia histórica de una decisión previa; los comandos y
+variables `*_DEMO_*` ya no forman parte del despliegue soportado.
 
 ## 1. Decisión de arquitectura
 

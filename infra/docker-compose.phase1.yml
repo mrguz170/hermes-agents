@@ -37,8 +37,6 @@ services:
       OwnerSeed__ApiKey: ${CORE_API_KEY:?CORE_API_KEY is required}
       OwnerSeed__TenantApiKey: ${CLIENT_CORE_API_KEY:-}
       OwnerSeed__TenantAdminApiKey: ${CLIENT_ADMIN_CORE_API_KEY:-}
-      OwnerSeed__DemoTenantApiKey: ${CLIENT_DEMO_CORE_API_KEY:-}
-      OwnerSeed__DemoAdminApiKey: ${CLIENT_DEMO_ADMIN_CORE_API_KEY:-}
       OwnerSeed__IncludeSampleData: ${SEED_SAMPLE_DATA:-false}
       OwnerSeed__IncludeClientCatalog: ${SEED_CLIENT_CATALOG:-false}
       OwnerSeed__OwnerCalendarId: ${OWNER_CALENDAR_ID:-}
@@ -56,7 +54,7 @@ services:
     command:
       - "--import-intake"
       - "--tenant-id"
-      - "${INTAKE_TENANT_ID:-00000000-0000-0000-0000-000000000011}"
+      - "${INTAKE_TENANT_ID:?INTAKE_TENANT_ID is required}"
       - "--input-dir"
       - "/run/intake"
       - "--tenant-name"
@@ -97,7 +95,6 @@ services:
       - backend-net
       - owner-net
       - client-rockers-net
-      - client-rockers-demo-net
       - client-rockers-comitiva-net
 
   hermes-owner:
@@ -170,47 +167,6 @@ services:
     cpus: 0.50
     pids_limit: 150
 
-  hermes-client-rockers-demo:
-    profiles: ["client-demo"]
-    build:
-      context: ..
-      dockerfile: hermes-client-template/Dockerfile
-    restart: unless-stopped
-    command: ["gateway", "run"]
-    environment:
-      API_SERVER_ENABLED: "false"
-      HERMES_DASHBOARD: "0"
-      WHATSAPP_CLOUD_PHONE_NUMBER_ID: ${WHATSAPP_CLOUD_DEMO_PHONE_NUMBER_ID:-}
-      WHATSAPP_CLOUD_ACCESS_TOKEN: ${WHATSAPP_CLOUD_DEMO_ACCESS_TOKEN:-}
-      WHATSAPP_CLOUD_APP_ID: ${WHATSAPP_CLOUD_DEMO_APP_ID:-}
-      WHATSAPP_CLOUD_APP_SECRET: ${WHATSAPP_CLOUD_DEMO_APP_SECRET:-}
-      WHATSAPP_CLOUD_WABA_ID: ${WHATSAPP_CLOUD_DEMO_WABA_ID:-}
-      WHATSAPP_CLOUD_VERIFY_TOKEN: ${WHATSAPP_CLOUD_DEMO_VERIFY_TOKEN:-}
-      WHATSAPP_CLOUD_WEBHOOK_PORT: "8090"
-      WHATSAPP_CLOUD_WEBHOOK_PATH: ${WHATSAPP_CLOUD_DEMO_WEBHOOK_PATH:-/whatsapp/webhook}
-      WHATSAPP_CLOUD_API_VERSION: ${WHATSAPP_CLOUD_DEMO_API_VERSION:-v20.0}
-      WHATSAPP_CLOUD_ALLOWED_USERS: ${WHATSAPP_CLOUD_DEMO_ALLOWED_USERS:-}
-      WHATSAPP_CLOUD_ALLOW_ALL_USERS: ${WHATSAPP_CLOUD_DEMO_ALLOW_ALL_USERS:-false}
-      WHATSAPP_CLOUD_DM_POLICY: ${WHATSAPP_CLOUD_DEMO_DM_POLICY:-allowlist}
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is required}
-      OPENROUTER_MODEL: ${OPENROUTER_MODEL:?OPENROUTER_MODEL is required}
-      OPENROUTER_FALLBACK_MODEL: ${OPENROUTER_FALLBACK_MODEL:-}
-      CLIENT_CORE_API_KEY: ${CLIENT_DEMO_CORE_API_KEY:-}
-      CLIENT_SOUL_VARIANT: "demo"
-    ports:
-      - "127.0.0.1:${WHATSAPP_CLOUD_DEMO_WEBHOOK_HOST_PORT:-8091}:8090"
-    volumes:
-      - hermes-client-rockers-demo-data:/opt/data
-    depends_on:
-      core-api:
-        condition: service_started
-    networks:
-      - client-rockers-demo-net
-      - whatsapp-demo-tunnel-net
-    mem_limit: 768m
-    cpus: 0.50
-    pids_limit: 150
-
   hermes-client-rockers-comitiva:
     profiles: ["client-comitiva"]
     build:
@@ -255,36 +211,17 @@ services:
     cpus: 0.10
     pids_limit: 50
 
-  cloudflared-whatsapp-demo:
-    profiles: ["client-demo-whatsapp-tunnel"]
-    image: cloudflare/cloudflared:2025.11.1@sha256:89ee50efb1e9cb2ae30281a8a404fed95eb8f02f0a972617526f8c5b417acae2
-    restart: unless-stopped
-    command: tunnel --no-autoupdate run
-    environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_DEMO_TUNNEL_TOKEN:-}
-    depends_on:
-      hermes-client-rockers-demo:
-        condition: service_started
-    networks:
-      - whatsapp-demo-tunnel-net
-    mem_limit: 128m
-    cpus: 0.10
-    pids_limit: 50
-
 networks:
   backend-net:
     internal: true
   owner-net:
   client-rockers-net:
-  client-rockers-demo-net:
   client-rockers-comitiva-net:
   db-access-net:
   whatsapp-tunnel-net:
-  whatsapp-demo-tunnel-net:
 
 volumes:
   postgres-data:
   hermes-owner-data:
   hermes-client-rockers-data:
-  hermes-client-rockers-demo-data:
   hermes-client-rockers-comitiva-data:

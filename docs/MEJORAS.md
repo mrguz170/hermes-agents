@@ -286,3 +286,11 @@ Reglas de seguridad:
 - Sin teléfonos, contactos, transcripciones, Calendar IDs ni secretos.
 - El agregador de etapas es booking-first y reusable; no es todavía un motor
   workflow universal ni analítica exacta de conversión histórica.
+
+### Nota operativa 2026-12-04 — retiro de `rockers-demo`
+
+El tenant `rockers-demo` quedó retirado del despliegue soportado: el seeder ya no
+lo crea, compose ya no incluye su agente/túnel/red/volumen y la variante
+`CLIENT_SOUL_VARIANT=demo` falla explícitamente si se intenta usar. Los datos que
+ya existan en una BD real deben retirarse de forma controlada en el VPS; quitar el
+seeder sólo evita que vuelvan a crearse.

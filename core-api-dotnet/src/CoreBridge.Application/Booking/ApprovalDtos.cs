@@ -44,7 +44,8 @@ public sealed record PendingQuoteItem(
     decimal EstimatedTotalMxn,
     string Currency,
     string CreatedAt,
-    int? AttendanceEstimate = null);
+    bool HasAttendanceEstimate,
+    int AttendanceEstimate);
 
 public sealed record PendingQuoteListResult(IReadOnlyList<PendingQuoteItem> Requests);
 
@@ -67,7 +68,7 @@ public sealed record ApprovedQuoteResult(
 public sealed record RejectedQuoteResult(
     string Folio,
     string Status,
-    string? Notes,
+    string Notes,
     bool AlreadyReviewed);
 
 public sealed record AcceptedQuoteResult(
@@ -86,9 +87,10 @@ public sealed record BookingStatusResult(
     string Status,
     string StatusText,
     bool QuoteVisible,
-    decimal? ApprovedTotalMxn,
+    bool HasApprovedTotal,
+    decimal ApprovedTotalMxn,
     string Currency,
-    string? CalendarEventLink);
+    string CalendarEventLink);
 
 public sealed record PendingCalendarItem(
     string Folio,
@@ -104,18 +106,19 @@ public sealed record PendingCalendarItem(
     decimal EstimatedTotalMxn,
     string Currency,
     string AcceptedAt,
-    int? AttendanceEstimate = null);
+    bool HasAttendanceEstimate,
+    int AttendanceEstimate);
 
 public sealed record PendingCalendarListResult(IReadOnlyList<PendingCalendarItem> Requests);
 
 public sealed record CalendarConfirmedResult(
     string Folio,
     string Status,
-    string? CalendarEventLink,
+    string CalendarEventLink,
     bool AlreadyConfirmed);
 
 public sealed record CalendarRejectedResult(
     string Folio,
     string Status,
-    string? Notes,
+    string Notes,
     bool AlreadyReviewed);

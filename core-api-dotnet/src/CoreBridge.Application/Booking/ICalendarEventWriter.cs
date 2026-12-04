@@ -12,7 +12,7 @@ public sealed record CalendarEventInput(
     decimal? Longitude = null,
     string? CalendarId = null);
 
-public sealed record CalendarEventResult(string EventId, string? HtmlLink);
+public sealed record CalendarEventResult(string EventId, string HtmlLink);
 
 public sealed record CalendarEventInfo(
     string EventId,

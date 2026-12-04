@@ -70,7 +70,7 @@ public sealed class CalendarAgendaService(
             end,
             timeZone.Id,
             CalendarId: settings?.CalendarId), cancellationToken);
-        return new AgendaEventResult(created.EventId, created.HtmlLink ?? string.Empty, "Evento creado.");
+        return new AgendaEventResult(created.EventId, created.HtmlLink, "Evento creado.");
     }
 
     public async Task<AgendaEventResult> UpdateEventAsync(string eventId, string? summary, string? startAt, string? endAt, string? location, string? description, CancellationToken cancellationToken)
@@ -91,7 +91,7 @@ public sealed class CalendarAgendaService(
             startAt is null ? null : ParseDateTime(startAt, nameof(startAt)),
             endAt is null ? null : ParseDateTime(endAt, nameof(endAt)),
             timeZone.Id), cancellationToken);
-        return new AgendaEventResult(updated.EventId, updated.HtmlLink ?? string.Empty, "Evento actualizado.");
+        return new AgendaEventResult(updated.EventId, updated.HtmlLink, "Evento actualizado.");
     }
 
     public async Task<AgendaEventResult> DeleteEventAsync(string eventId, CancellationToken cancellationToken)

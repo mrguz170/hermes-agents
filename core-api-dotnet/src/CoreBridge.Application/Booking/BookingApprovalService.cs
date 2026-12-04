@@ -143,7 +143,7 @@ public sealed class BookingApprovalService(
         var draft = await FindDraftAsync(tenantId, folio, cancellationToken);
 
         if (draft.Status == BookingDraftStatus.QuoteRejected)
-            return new RejectedQuoteResult(draft.Folio, draft.Status.ToString(), draft.ApprovalNotes, true);
+            return new RejectedQuoteResult(draft.Folio, draft.Status.ToString(), draft.ApprovalNotes ?? string.Empty, true);
         if (draft.Status != BookingDraftStatus.PendingOwnerReview)
             throw new ArgumentException($"La solicitud '{draft.Folio}' no está pendiente de revisión (estado actual: {draft.Status}).");
 
@@ -152,7 +152,7 @@ public sealed class BookingApprovalService(
         draft.ReviewedAt = timeProvider.GetUtcNow();
         draft.ReviewedBy = auditActor.Name;
         await store.SaveDraftAsync(draft, cancellationToken);
-        return new RejectedQuoteResult(draft.Folio, draft.Status.ToString(), draft.ApprovalNotes, false);
+        return new RejectedQuoteResult(draft.Folio, draft.Status.ToString(), draft.ApprovalNotes ?? string.Empty, false);
     }
 
     public async Task<AcceptedQuoteResult> AcceptApprovedQuoteAsync(string folio, string confirmationCode, CancellationToken cancellationToken)
@@ -229,9 +229,10 @@ public sealed class BookingApprovalService(
             status,
             text,
             quoteVisible,
-            quoteVisible ? draft.ApprovedTotalMxn : null,
+            quoteVisible && draft.ApprovedTotalMxn is not null,
+            quoteVisible ? draft.ApprovedTotalMxn ?? 0m : 0m,
             Currency,
-            request?.CalendarEventLink);
+            request?.CalendarEventLink ?? string.Empty);
     }
 
     public async Task<PendingCalendarListResult> GetPendingCalendarConfirmationsAsync(CancellationToken cancellationToken)
@@ -254,7 +255,8 @@ public sealed class BookingApprovalService(
             x.EstimatedTotalMxn,
             Currency,
             x.ConfirmedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture),
-            x.AttendanceEstimate)).ToList());
+            x.AttendanceEstimate is not null,
+            x.AttendanceEstimate ?? 0)).ToList());
     }
 
     public async Task<CalendarConfirmedResult> ConfirmCalendarEventAsync(string folio, CancellationToken cancellationToken)
@@ -265,7 +267,7 @@ public sealed class BookingApprovalService(
             ?? throw new ArgumentException($"No existe un apartado aceptado con folio '{normalizedFolio}'.");
 
         if (request.Status == EventRequestStatus.CalendarConfirmed)
-            return new CalendarConfirmedResult(request.Folio, request.Status.ToString(), request.CalendarEventLink, true);
+            return new CalendarConfirmedResult(request.Folio, request.Status.ToString(), request.CalendarEventLink ?? string.Empty, true);
         if (request.Status != EventRequestStatus.PendingCalendarConfirmation)
             throw new ArgumentException($"El apartado '{normalizedFolio}' no está pendiente de confirmación en Calendar (estado actual: {request.Status}).");
         if (request.EventStartAt is null || request.EventEndAt is null)
@@ -308,7 +310,7 @@ public sealed class BookingApprovalService(
             IsSynthetic = false
         };
         await store.ConfirmCalendarAsync(request, operation, cancellationToken);
-        return new CalendarConfirmedResult(request.Folio, request.Status.ToString(), request.CalendarEventLink, false);
+        return new CalendarConfirmedResult(request.Folio, request.Status.ToString(), request.CalendarEventLink ?? string.Empty, false);
     }
 
     public async Task<CalendarRejectedResult> RejectCalendarEventAsync(string folio, string? notes, CancellationToken cancellationToken)
@@ -319,14 +321,14 @@ public sealed class BookingApprovalService(
             ?? throw new ArgumentException($"No existe un apartado aceptado con folio '{normalizedFolio}'.");
 
         if (request.Status == EventRequestStatus.CalendarRejected)
-            return new CalendarRejectedResult(request.Folio, request.Status.ToString(), request.DecisionNotes, true);
+            return new CalendarRejectedResult(request.Folio, request.Status.ToString(), request.DecisionNotes ?? string.Empty, true);
         if (request.Status != EventRequestStatus.PendingCalendarConfirmation)
             throw new ArgumentException($"El apartado '{normalizedFolio}' no está pendiente de confirmación en Calendar (estado actual: {request.Status}).");
 
         request.Status = EventRequestStatus.CalendarRejected;
         request.DecisionNotes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
         await store.SaveEventRequestAsync(request, cancellationToken);
-        return new CalendarRejectedResult(request.Folio, request.Status.ToString(), request.DecisionNotes, false);
+        return new CalendarRejectedResult(request.Folio, request.Status.ToString(), request.DecisionNotes ?? string.Empty, false);
     }
 
     private Guid RequireRole(params ApiKeyRole[] roles)
@@ -417,7 +419,8 @@ public sealed class BookingApprovalService(
         x.EstimatedTotalMxn,
         Currency,
         x.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture),
-        x.AttendanceEstimate);
+        x.AttendanceEstimate is not null,
+        x.AttendanceEstimate ?? 0);
 
     private ApprovedQuoteResult ToApproved(BookingDraft draft, bool alreadyReviewed, TimeZoneInfo timeZone) => new(
         draft.Folio,

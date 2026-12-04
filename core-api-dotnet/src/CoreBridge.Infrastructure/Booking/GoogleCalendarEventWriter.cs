@@ -43,7 +43,7 @@ public sealed class GoogleCalendarEventWriter(GoogleCalendarOptions options, ILo
         };
 
         var created = await service.Events.Insert(newEvent, calendarId).ExecuteAsync(cancellationToken);
-        return new CalendarEventResult(created.Id, created.HtmlLink);
+        return new CalendarEventResult(created.Id, created.HtmlLink ?? string.Empty);
     }
 
     public async Task<IReadOnlyList<CalendarEventInfo>> ListEventsAsync(CalendarListInput input, CancellationToken cancellationToken)
@@ -87,7 +87,7 @@ public sealed class GoogleCalendarEventWriter(GoogleCalendarOptions options, ILo
             existing.End = new EventDateTime { DateTimeDateTimeOffset = input.EndAt.Value, TimeZone = input.TimeZoneId };
 
         var updated = await service.Events.Update(existing, calendarId, input.EventId).ExecuteAsync(cancellationToken);
-        return new CalendarEventResult(updated.Id, updated.HtmlLink);
+        return new CalendarEventResult(updated.Id, updated.HtmlLink ?? string.Empty);
     }
 
     public async Task DeleteEventAsync(CalendarDeleteInput input, CancellationToken cancellationToken)

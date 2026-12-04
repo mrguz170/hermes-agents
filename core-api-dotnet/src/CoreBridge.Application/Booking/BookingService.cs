@@ -24,7 +24,7 @@ public sealed class BookingService(
         var tenantId = RequireTenant();
         var members = await store.GetMusiciansAsync(tenantId, cancellationToken);
         return new MusicianListResult(
-            members.Select(x => new MusicianItem(x.Name, x.Role, x.Phone, x.IsAuthorizedContact)).ToList());
+            members.Select(x => new MusicianItem(x.Name, x.Role, x.Phone ?? string.Empty, x.IsAuthorizedContact)).ToList());
     }
 
     public async Task<AvailabilityResult> CheckAvailabilityAsync(string date, CancellationToken cancellationToken)
@@ -35,7 +35,7 @@ public sealed class BookingService(
         return new AvailabilityResult(
             eventDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             blocked is null,
-            blocked?.Reason);
+            blocked?.Reason ?? string.Empty);
     }
 
     private Guid RequireTenant()

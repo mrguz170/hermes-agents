@@ -39,7 +39,7 @@ public sealed class ClientBookingTests(CoreBridgeFactory factory) : IClassFixtur
         await factory.UseDbAsync(async db =>
         {
             db.Musicians.AddRange(
-                new Musician { Id = Guid.NewGuid(), TenantId = RockersId, Name = "Vocalista Uno", Role = "Voz principal", Phone = "+52 1", IsAuthorizedContact = false, DisplayOrder = 2 },
+                new Musician { Id = Guid.NewGuid(), TenantId = RockersId, Name = "Vocalista Uno", Role = "Voz principal", IsAuthorizedContact = false, DisplayOrder = 2 },
                 new Musician { Id = Guid.NewGuid(), TenantId = RockersId, Name = "Brenda Torres", Role = "Comitiva autorizada", Phone = "+52 2", IsAuthorizedContact = true, DisplayOrder = 1 });
             await db.SaveChangesAsync();
         });
@@ -52,6 +52,7 @@ public sealed class ClientBookingTests(CoreBridgeFactory factory) : IClassFixtur
         Assert.Equal("Brenda Torres", roster.Members[0].Name);
         Assert.True(roster.Members[0].IsAuthorizedContact);
         Assert.Equal("Voz principal", roster.Members[1].Role);
+        Assert.Equal(string.Empty, roster.Members[1].Phone);
     }
 
     [Fact]

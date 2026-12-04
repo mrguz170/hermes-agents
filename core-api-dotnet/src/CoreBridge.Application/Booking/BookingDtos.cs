@@ -15,12 +15,12 @@ public sealed record ServiceCatalogResult(
 public sealed record AvailabilityResult(
     string Date,
     bool Available,
-    string? Reason);
+    string Reason);
 
 public sealed record MusicianItem(
     string Name,
     string Role,
-    string? Phone,
+    string Phone,
     bool IsAuthorizedContact);
 
 public sealed record MusicianListResult(

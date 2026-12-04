@@ -162,13 +162,16 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         var before = await publicClient.CallToolAsync("get_booking_status", new Dictionary<string, object?> { ["folio"] = folio });
         var beforeResult = before.StructuredContent!.Value.Deserialize<BookingStatusResult>(JsonOptions)!;
         Assert.False(beforeResult.QuoteVisible);
-        Assert.Null(beforeResult.ApprovedTotalMxn);
+        Assert.False(beforeResult.HasApprovedTotal);
+        Assert.Equal(0m, beforeResult.ApprovedTotalMxn);
+        Assert.Equal(string.Empty, beforeResult.CalendarEventLink);
         Assert.Equal("PendingOwnerReview", beforeResult.Status);
 
         await adminClient.CallToolAsync("approve_quote_request", new Dictionary<string, object?> { ["folio"] = folio });
         var after = await publicClient.CallToolAsync("get_booking_status", new Dictionary<string, object?> { ["folio"] = folio });
         var afterResult = after.StructuredContent!.Value.Deserialize<BookingStatusResult>(JsonOptions)!;
         Assert.True(afterResult.QuoteVisible);
+        Assert.True(afterResult.HasApprovedTotal);
         Assert.Equal(35000m, afterResult.ApprovedTotalMxn);
     }
 

@@ -262,3 +262,27 @@ Regla de negocio aprobada:
 Nota operativa: si una BD existente tiene filas reales en `info_blocked_dates`,
 deben revisarse y convertirse manualmente a eventos de Google Calendar antes de
 depender exclusivamente de la nueva disponibilidad.
+
+## M11 — Monitoreo operativo read-only para Eve
+
+**Estado:** BACKEND IMPLEMENTADO en la rama de trabajo — Eve ya cuenta con
+tools owner de lectura para funnel, trazabilidad e inventario.
+
+Capacidades agregadas:
+
+1. `get_booking_funnel` — snapshot agregado por tenant y etapa canónica de
+   booking, con contadores, antigüedad del pendiente más viejo, totales
+   aprobados por moneda y hasta 20 pendientes redacted cuando se solicita.
+2. `find_booking` — trazabilidad puntual por folio con etapa, estado interno,
+   fecha/horario/ciudad y link de Calendar cuando exista.
+3. `get_tenant_inventory` — código/nombre/status, cuota, timezone, si Calendar
+   está configurado, conteos de catálogo, estado de keys por prefijo/audiencia/rol
+   y `configurationIssues` operativos.
+
+Reglas de seguridad:
+
+- Permisos platform específicos y default-deny vía RBAC M4.
+- `tenantCode` público como filtro; nunca `tenantId`/GUID como input/output.
+- Sin teléfonos, contactos, transcripciones, Calendar IDs ni secretos.
+- El agregador de etapas es booking-first y reusable; no es todavía un motor
+  workflow universal ni analítica exacta de conversión histórica.

@@ -22,7 +22,7 @@ public sealed class RbacTests(CoreBridgeFactory factory) : IClassFixture<CoreBri
         await factory.UseDbAsync(async db =>
         {
             Assert.Equal(3, await db.Roles.CountAsync(x => x.IsSystem));
-            Assert.Equal(21, await db.Permissions.CountAsync(x => x.IsSystem));
+            Assert.Equal(24, await db.Permissions.CountAsync(x => x.IsSystem));
             Assert.True(await db.RolePermissions.CountAsync() >= 27);
             Assert.Equal("hermes-core", (await db.Tenants.SingleAsync(x => x.Id == PlatformIds.PlatformTenantId)).Code);
             Assert.True(await db.RolePermissions.AnyAsync(x => x.RoleId == SystemRoles.TenantAgentId && x.Permission!.Code == "catalog.services.read"));

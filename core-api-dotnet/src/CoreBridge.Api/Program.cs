@@ -6,6 +6,7 @@ using CoreBridge.Application.Auditing;
 using CoreBridge.Application.Authentication;
 using CoreBridge.Application.Booking;
 using CoreBridge.Application.Reporting;
+using CoreBridge.Application.Operations;
 using CoreBridge.Application.Rbac;
 using CoreBridge.Infrastructure.Authentication;
 using CoreBridge.Domain.Entities;
@@ -15,6 +16,7 @@ using CoreBridge.Infrastructure.Intake;
 using CoreBridge.Infrastructure.Persistence;
 using CoreBridge.Infrastructure.Reporting;
 using CoreBridge.Infrastructure.Rbac;
+using CoreBridge.Infrastructure.Operations;
 using CoreBridge.Infrastructure.Seeding;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +44,7 @@ builder.Services.AddScoped<IAuditActor, RequestAuditActor>();
 builder.Services.AddScoped<IApiKeyAuthenticator, ApiKeyAuthenticator>();
 builder.Services.AddScoped<IPermissionAuthorizer, PermissionAuthorizer>();
 builder.Services.AddScoped<IRbacAdminService, RbacAdminService>();
+builder.Services.AddScoped<IOwnerOperationsService, OwnerOperationsService>();
 builder.Services.AddScoped<IOwnerReportingQueries, OwnerReportingQueries>();
 builder.Services.AddScoped<IOwnerReportingService, OwnerReportingService>();
 builder.Services.AddScoped<IBookingStore, BookingStore>();
@@ -61,6 +64,7 @@ builder.Services.AddHealthChecks()
 builder.Services.AddMcpServer()
     .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
     .WithTools<OwnerReportingTools>()
+    .WithTools<OwnerOperationsTools>()
     .WithTools<ClientBookingTools>()
     .WithTools<TenantAdminTools>()
     .WithTools<CalendarAgendaTools>();

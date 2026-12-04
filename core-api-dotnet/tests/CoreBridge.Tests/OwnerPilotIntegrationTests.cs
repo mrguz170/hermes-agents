@@ -81,7 +81,7 @@ public sealed class OwnerPilotIntegrationTests(CoreBridgeFactory factory) : ICla
         var tools = await client.ListToolsAsync();
 
         Assert.Equal(
-            ["accept_approved_quote", "approve_quote_request", "check_availability", "confirm_calendar_event", "create_calendar_event", "delete_calendar_event", "get_booking_status", "get_daily_orders", "get_musicians", "get_pending_calendar_confirmations", "get_pending_quote_requests", "get_services", "get_usage", "list_calendar_events", "reject_calendar_event", "reject_quote_request", "submit_booking_request", "update_calendar_event"],
+            ["accept_approved_quote", "approve_quote_request", "check_availability", "confirm_calendar_event", "create_calendar_event", "delete_calendar_event", "find_booking", "get_booking_funnel", "get_booking_status", "get_daily_orders", "get_musicians", "get_pending_calendar_confirmations", "get_pending_quote_requests", "get_services", "get_tenant_inventory", "get_usage", "list_calendar_events", "reject_calendar_event", "reject_quote_request", "submit_booking_request", "update_calendar_event"],
             tools.Select(x => x.Name).Order().ToArray());
         foreach (var tool in tools)
         {
@@ -89,7 +89,7 @@ public sealed class OwnerPilotIntegrationTests(CoreBridgeFactory factory) : ICla
                 tool.Name is "delete_calendar_event",
                 tool.ProtocolTool.Annotations?.DestructiveHint ?? false);
             Assert.Equal(
-                tool.Name is "get_daily_orders" or "get_usage" or "get_services" or "get_musicians" or "check_availability" or "get_booking_status" or "get_pending_calendar_confirmations" or "get_pending_quote_requests" or "list_calendar_events",
+                tool.Name is "get_daily_orders" or "get_usage" or "get_services" or "get_musicians" or "check_availability" or "get_booking_status" or "get_pending_calendar_confirmations" or "get_pending_quote_requests" or "list_calendar_events" or "find_booking" or "get_booking_funnel" or "get_tenant_inventory",
                 tool.ProtocolTool.Annotations?.ReadOnlyHint ?? false);
             Assert.Equal(
                 tool.Name is not ("submit_booking_request" or "create_calendar_event"),

@@ -356,8 +356,8 @@ public sealed class BookingApprovalTests(CoreBridgeFactory factory) : IClassFixt
         {
             db.Tenants.Add(new Tenant { Id = RockersId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaAmount = 100m, CalendarId = "rockers-calendar-test" });
             db.ApiKeys.AddRange(
-                new ApiKey { Id = Guid.NewGuid(), KeyHash = ApiKeyHasher.Hash(TenantKey), Prefix = TenantKey[..8], Role = ApiKeyRole.TenantAgent, TenantId = RockersId, CreatedAt = DateTimeOffset.UtcNow },
-                new ApiKey { Id = Guid.NewGuid(), KeyHash = ApiKeyHasher.Hash(AdminKey), Prefix = AdminKey[..8], Role = ApiKeyRole.TenantAdmin, TenantId = RockersId, CreatedAt = DateTimeOffset.UtcNow });
+                new ApiKey { Id = Guid.NewGuid(), KeyHash = ApiKeyHasher.Hash(TenantKey), Prefix = TenantKey[..8], Role = ApiKeyRole.TenantAgent, Audience = ApiKeyAudience.TenantPublic, RoleId = CoreBridge.Domain.SystemRoles.TenantAgentId, TenantId = RockersId, CreatedAt = DateTimeOffset.UtcNow },
+                new ApiKey { Id = Guid.NewGuid(), KeyHash = ApiKeyHasher.Hash(AdminKey), Prefix = AdminKey[..8], Role = ApiKeyRole.TenantAdmin, Audience = ApiKeyAudience.TenantInternal, RoleId = CoreBridge.Domain.SystemRoles.TenantAdminId, TenantId = RockersId, CreatedAt = DateTimeOffset.UtcNow });
             db.EventTypes.Add(new EventType
             {
                 Id = Guid.NewGuid(),

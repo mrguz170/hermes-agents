@@ -6,11 +6,11 @@ namespace CoreBridge.Api.Middleware;
 
 public sealed class RequestAuditActor(IRequestIdentityAccessor accessor) : IAuditActor
 {
-    public string Name => accessor.Current?.Role switch
+    public string Name => accessor.Current?.Audience switch
     {
-        ApiKeyRole.OwnerAdmin => "owner",
-        ApiKeyRole.TenantAgent => "tenant_agent",
-        ApiKeyRole.TenantAdmin => "tenant_admin",
+        ApiKeyAudience.Platform => "owner",
+        ApiKeyAudience.TenantPublic => "tenant_agent",
+        ApiKeyAudience.TenantInternal => "tenant_admin",
         _ => "sistema"
     };
 }

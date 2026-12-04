@@ -6,7 +6,7 @@ namespace CoreBridge.Application.Reporting;
 
 public sealed class OwnerReportingService(
     IOwnerReportingQueries queries,
-    IRequestIdentityAccessor identityAccessor,
+    IPermissionAuthorizer permissionAuthorizer,
     TimeProvider timeProvider,
     ReportingOptions options) : IOwnerReportingService
 {
@@ -14,7 +14,7 @@ public sealed class OwnerReportingService(
 
     public async Task<DailyOrdersReport> GetDailyOrdersAsync(string? date, CancellationToken cancellationToken)
     {
-        EnsureOwner();
+        await permissionAuthorizer.RequirePlatformPermissionAsync("platform.reporting.orders.read", cancellationToken);
         var localNow = TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), _timeZone);
         var selected = ParseDate(date) ?? DateOnly.FromDateTime(localNow.DateTime);
         var (startUtc, endUtc) = GetUtcRange(selected, selected.AddDays(1));
@@ -24,18 +24,12 @@ public sealed class OwnerReportingService(
 
     public async Task<UsageReport> GetUsageAsync(string? month, CancellationToken cancellationToken)
     {
-        EnsureOwner();
+        await permissionAuthorizer.RequirePlatformPermissionAsync("platform.reporting.usage.read", cancellationToken);
         var localNow = TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), _timeZone);
         var selected = ParseMonth(month) ?? new DateOnly(localNow.Year, localNow.Month, 1);
         var (startUtc, endUtc) = GetUtcRange(selected, selected.AddMonths(1));
         var tenants = await queries.GetUsageAsync(startUtc, endUtc, cancellationToken);
         return new UsageReport(selected.ToString("yyyy-MM", CultureInfo.InvariantCulture), _timeZone.Id, tenants.All(x => x.IsSynthetic), tenants);
-    }
-
-    private void EnsureOwner()
-    {
-        if (identityAccessor.Current?.Role != ApiKeyRole.OwnerAdmin)
-            throw new UnauthorizedAccessException("OwnerAdmin role required.");
     }
 
     private static DateOnly? ParseDate(string? value)

@@ -11,7 +11,7 @@ namespace CoreBridge.Application.Booking;
 public sealed class BookingApprovalService(
     IBookingStore store,
     ICalendarEventWriter calendarWriter,
-    IRequestIdentityAccessor identityAccessor,
+    IPermissionAuthorizer permissionAuthorizer,
     IAuditActor auditActor,
     TimeProvider timeProvider,
     ReportingOptions reportingOptions,
@@ -23,7 +23,7 @@ public sealed class BookingApprovalService(
 
     public async Task<SubmittedBookingRequest> SubmitBookingRequestAsync(SubmitBookingRequestInput input, CancellationToken cancellationToken)
     {
-        var tenantId = RequireRole(ApiKeyRole.TenantAgent);
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.requests.create", cancellationToken);
         var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
         var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var eventDate = ParseDate(input.EventDate);
@@ -107,7 +107,7 @@ public sealed class BookingApprovalService(
 
     public async Task<PendingQuoteListResult> GetPendingQuoteRequestsAsync(CancellationToken cancellationToken)
     {
-        var tenantId = RequireRole(ApiKeyRole.TenantAdmin);
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.quotes.review.read", cancellationToken);
         var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
         var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var drafts = await store.GetDraftsByStatusAsync(tenantId, BookingDraftStatus.PendingOwnerReview, cancellationToken);
@@ -116,7 +116,7 @@ public sealed class BookingApprovalService(
 
     public async Task<ApprovedQuoteResult> ApproveQuoteRequestAsync(string folio, decimal? adjustedTotalMxn, string? notes, CancellationToken cancellationToken)
     {
-        var tenantId = RequireRole(ApiKeyRole.TenantAdmin);
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.quotes.approve", cancellationToken);
         var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
         var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var draft = await FindDraftAsync(tenantId, folio, cancellationToken);
@@ -141,7 +141,7 @@ public sealed class BookingApprovalService(
 
     public async Task<RejectedQuoteResult> RejectQuoteRequestAsync(string folio, string? notes, CancellationToken cancellationToken)
     {
-        var tenantId = RequireRole(ApiKeyRole.TenantAdmin);
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.quotes.reject", cancellationToken);
         var draft = await FindDraftAsync(tenantId, folio, cancellationToken);
 
         if (draft.Status == BookingDraftStatus.QuoteRejected)
@@ -159,7 +159,7 @@ public sealed class BookingApprovalService(
 
     public async Task<AcceptedQuoteResult> AcceptApprovedQuoteAsync(string folio, string confirmationCode, CancellationToken cancellationToken)
     {
-        var tenantId = RequireRole(ApiKeyRole.TenantAgent);
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.quotes.accept", cancellationToken);
         if (string.IsNullOrWhiteSpace(confirmationCode))
             throw new ArgumentException("El código de confirmación es obligatorio.");
 
@@ -212,7 +212,7 @@ public sealed class BookingApprovalService(
 
     public async Task<BookingStatusResult> GetBookingStatusAsync(string folio, CancellationToken cancellationToken)
     {
-        var tenantId = RequireRole(ApiKeyRole.TenantAgent, ApiKeyRole.TenantAdmin);
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.status.read", cancellationToken);
         var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
         var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var normalizedFolio = NormalizeFolio(folio);
@@ -239,7 +239,7 @@ public sealed class BookingApprovalService(
 
     public async Task<PendingCalendarListResult> GetPendingCalendarConfirmationsAsync(CancellationToken cancellationToken)
     {
-        var tenantId = RequireRole(ApiKeyRole.TenantAdmin);
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.calendar.pending.read", cancellationToken);
         var tenantSettings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
         var timeZone = ResolveTimeZone(tenantSettings?.TimeZone);
         var requests = await store.GetEventRequestsByStatusAsync(tenantId, EventRequestStatus.PendingCalendarConfirmation, cancellationToken);
@@ -263,7 +263,7 @@ public sealed class BookingApprovalService(
 
     public async Task<CalendarConfirmedResult> ConfirmCalendarEventAsync(string folio, CancellationToken cancellationToken)
     {
-        var tenantId = RequireRole(ApiKeyRole.TenantAdmin);
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.calendar.confirm", cancellationToken);
         var normalizedFolio = NormalizeFolio(folio);
         var request = await store.FindEventRequestByFolioAsync(tenantId, normalizedFolio, cancellationToken)
             ?? throw new ArgumentException($"No existe un apartado aceptado con folio '{normalizedFolio}'.");
@@ -317,7 +317,7 @@ public sealed class BookingApprovalService(
 
     public async Task<CalendarRejectedResult> RejectCalendarEventAsync(string folio, string? notes, CancellationToken cancellationToken)
     {
-        var tenantId = RequireRole(ApiKeyRole.TenantAdmin);
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.calendar.reject", cancellationToken);
         var normalizedFolio = NormalizeFolio(folio);
         var request = await store.FindEventRequestByFolioAsync(tenantId, normalizedFolio, cancellationToken)
             ?? throw new ArgumentException($"No existe un apartado aceptado con folio '{normalizedFolio}'.");
@@ -331,15 +331,6 @@ public sealed class BookingApprovalService(
         request.DecisionNotes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
         await store.SaveEventRequestAsync(request, cancellationToken);
         return new CalendarRejectedResult(request.Folio, request.Status.ToString(), request.DecisionNotes ?? string.Empty, false);
-    }
-
-    private Guid RequireRole(params ApiKeyRole[] roles)
-    {
-        var identity = identityAccessor.Current
-            ?? throw new UnauthorizedAccessException("Authenticated role required.");
-        if (!roles.Contains(identity.Role) || identity.TenantId is null)
-            throw new UnauthorizedAccessException($"Required role: {string.Join(" or ", roles)}.");
-        return identity.TenantId.Value;
     }
 
     private async Task<BookingDraft> FindDraftAsync(Guid tenantId, string folio, CancellationToken cancellationToken) =>

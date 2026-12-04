@@ -1,13 +1,12 @@
 using CoreBridge.Application.Authentication;
 using CoreBridge.Application.Reporting;
-using CoreBridge.Domain.Enums;
 
 namespace CoreBridge.Application.Booking;
 
 public sealed class BookingService(
     IBookingStore store,
     ICalendarEventWriter calendarWriter,
-    IRequestIdentityAccessor identityAccessor,
+    IPermissionAuthorizer permissionAuthorizer,
     ReportingOptions reportingOptions) : IBookingService
 {
     private const string Currency = "MXN";
@@ -15,7 +14,7 @@ public sealed class BookingService(
 
     public async Task<ServiceCatalogResult> GetServicesAsync(CancellationToken cancellationToken)
     {
-        var tenantId = RequireTenant();
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("catalog.services.read", cancellationToken);
         var services = await store.GetEventTypesAsync(tenantId, cancellationToken);
         return new ServiceCatalogResult(Currency,
             services.Select(x => new ServiceCatalogItem(
@@ -24,7 +23,7 @@ public sealed class BookingService(
 
     public async Task<MusicianListResult> GetMusiciansAsync(CancellationToken cancellationToken)
     {
-        var tenantId = RequireTenant();
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("catalog.musicians.read", cancellationToken);
         var members = await store.GetMusiciansAsync(tenantId, cancellationToken);
         return new MusicianListResult(
             members.Select(x => new MusicianItem(x.Name, x.Role, x.Phone ?? string.Empty, x.IsAuthorizedContact)).ToList());
@@ -32,7 +31,7 @@ public sealed class BookingService(
 
     public async Task<AvailabilityResult> CheckAvailabilityAsync(string date, string startTime, string endTime, CancellationToken cancellationToken)
     {
-        var tenantId = RequireTenant();
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.availability.read", cancellationToken);
         var settings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
         var timeZone = ResolveTimeZone(settings?.TimeZone);
         var (startAt, endAt, dayStartAt, dayEndAt) = CalendarAvailability.ParseWindow(date, startTime, endTime, timeZone);
@@ -42,15 +41,6 @@ public sealed class BookingService(
             date,
             !hasConflict,
             hasConflict ? "El horario solicitado está ocupado en Calendar." : string.Empty);
-    }
-
-    private Guid RequireTenant()
-    {
-        var identity = identityAccessor.Current
-            ?? throw new UnauthorizedAccessException("TenantAgent role required.");
-        if (identity.Role != ApiKeyRole.TenantAgent || identity.TenantId is null)
-            throw new UnauthorizedAccessException("TenantAgent role required.");
-        return identity.TenantId.Value;
     }
 
     private TimeZoneInfo ResolveTimeZone(string? tenantTimeZone) =>

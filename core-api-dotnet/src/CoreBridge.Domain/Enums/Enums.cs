@@ -13,6 +13,19 @@ public enum ApiKeyRole
     TenantAdmin = 3
 }
 
+public enum ApiKeyAudience
+{
+    Platform = 1,
+    TenantPublic = 2,
+    TenantInternal = 3
+}
+
+public enum PermissionScope
+{
+    Tenant = 1,
+    Platform = 2
+}
+
 public enum OperationType
 {
     Order = 1,

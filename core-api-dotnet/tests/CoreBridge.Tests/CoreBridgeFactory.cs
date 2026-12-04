@@ -32,8 +32,11 @@ public sealed class CoreBridgeFactory : WebApplicationFactory<Program>, IAsyncLi
         using var scope = Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<CoreBridgeDbContext>();
         await dbContext.Database.ExecuteSqlRawAsync(
-            "TRUNCATE TABLE platform.cat_api_keys, tenant.info_operations, platform.info_usage_logs, platform.cat_tenants, platform.info_deployments, " +
+            "TRUNCATE TABLE platform.cat_api_keys, platform.info_rbac_changes, tenant.info_operations, platform.info_usage_logs, platform.cat_tenants, platform.info_deployments, " +
             "tenant.cat_event_types, tenant.cat_zone_surcharges, tenant.cat_musicians, tenant.info_blocked_dates, tenant.info_booking_drafts, tenant.info_event_requests CASCADE;");
+        await dbContext.Database.ExecuteSqlRawAsync(
+            "INSERT INTO platform.cat_tenants (id, name, code, status, monthly_quota_amount, monthly_quota_currency) " +
+            "VALUES ('00000000-0000-0000-0000-0000000000ff', 'Hermes Core', 'hermes-core', 'Active', 0, 'USD') ON CONFLICT (id) DO NOTHING;");
     }
 
     public async Task UseDbAsync(Func<CoreBridgeDbContext, Task> action)

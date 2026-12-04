@@ -46,7 +46,7 @@ para tablas de aplicación:
 
 | Esquema | Propiedad | Tablas actuales |
 |---|---|---|
-| `platform` | Control plane de Hermes: tenants, credenciales, despliegues, uso/costo agregado | `cat_tenants`, `cat_api_keys`, `info_deployments`, `info_usage_logs` |
+| `platform` | Control plane de Hermes: tenants, credenciales, despliegues, uso/costo agregado | `cat_tenants`, `cat_api_keys`, `cat_roles`, `cat_permissions`, `cat_role_permissions`, `info_rbac_changes`, `info_deployments`, `info_usage_logs` |
 | `tenant` | Dominio operativo del negocio cliente | `cat_event_types`, `cat_zone_surcharges`, `cat_musicians`, `info_blocked_dates`, `info_booking_drafts`, `info_event_requests`, `info_operations` |
 
 `tenant` es una separación lógica de propiedad mientras coexisten varios clientes

@@ -6,6 +6,7 @@ public sealed class Tenant : AuditableEntity
 {
     public Guid Id { get; set; }
     public required string Name { get; set; }
+    public string? Code { get; set; }
     public TenantStatus Status { get; set; }
     public decimal MonthlyQuotaAmount { get; set; }
     public string MonthlyQuotaCurrency { get; set; } = "USD";

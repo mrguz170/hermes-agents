@@ -7,7 +7,7 @@ namespace CoreBridge.Application.Booking;
 public sealed class QuotePdfService(
     IBookingStore store,
     IQuotePdfRenderer renderer,
-    IRequestIdentityAccessor identityAccessor,
+    IPermissionAuthorizer permissionAuthorizer,
     TimeProvider timeProvider,
     ReportingOptions reportingOptions) : IQuotePdfService
 {
@@ -16,11 +16,7 @@ public sealed class QuotePdfService(
 
     public async Task<byte[]> GenerateQuotePdfAsync(string folio, CancellationToken cancellationToken)
     {
-        var identity = identityAccessor.Current
-            ?? throw new InvalidOperationException("Se requiere autenticación.");
-        if (identity.Role is not (ApiKeyRole.TenantAgent or ApiKeyRole.TenantAdmin) || identity.TenantId is null)
-            throw new InvalidOperationException("La API key no tiene permiso para generar cotizaciones.");
-        var tenantId = identity.TenantId.Value;
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync("booking.quotes.pdf.read", cancellationToken);
 
         var normalizedFolio = folio.Trim().ToUpperInvariant();
         var draft = await store.FindDraftByFolioAsync(tenantId, normalizedFolio, cancellationToken)

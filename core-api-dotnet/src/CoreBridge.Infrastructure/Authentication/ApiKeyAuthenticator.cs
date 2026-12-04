@@ -16,12 +16,13 @@ public sealed class ApiKeyAuthenticator(CoreBridgeDbContext dbContext, TimeProvi
         var now = timeProvider.GetUtcNow();
         var key = await dbContext.ApiKeys.AsNoTracking()
             .Include(x => x.Tenant)
+            .Include(x => x.RoleDefinition)
             .SingleOrDefaultAsync(x => x.KeyHash == hash, cancellationToken);
 
-        if (key is null || key.RevokedAt is not null || key.ExpiresAt <= now)
+        if (key is null || key.RevokedAt is not null || key.ExpiresAt <= now || key.RoleDefinition is null)
             return AuthenticationResult.Failed("invalid_api_key");
 
-        if (key.Role == ApiKeyRole.TenantAgent)
+        if (key.Audience == ApiKeyAudience.TenantPublic)
         {
             if (key.TenantId is null || key.Tenant is null)
                 return AuthenticationResult.Failed("invalid_api_key");
@@ -36,6 +37,6 @@ public sealed class ApiKeyAuthenticator(CoreBridgeDbContext dbContext, TimeProvi
                 return AuthenticationResult.Failed("quota_exceeded");
         }
 
-        return AuthenticationResult.Success(new RequestIdentity(key.Role, key.TenantId));
+        return AuthenticationResult.Success(new RequestIdentity(key.Id, key.RoleId, key.RoleDefinition.Code, key.Audience, key.TenantId));
     }
 }

@@ -113,19 +113,15 @@ public sealed class OpenRouterUsageImportTests(CoreBridgeFactory factory) : ICla
         await factory.ResetDatabaseAsync();
         await factory.UseDbAsync(async db =>
         {
-            db.Tenants.Add(new Tenant
-            {
-                Id = PlatformIds.PlatformTenantId,
-                Name = "Hermes Platform",
-                Status = TenantStatus.Active,
-                MonthlyQuotaAmount = 100m
-            });
             db.ApiKeys.Add(new ApiKey
             {
                 Id = Guid.NewGuid(),
                 KeyHash = ApiKeyHasher.Hash(OwnerPilotIntegrationTests.OwnerKey),
                 Prefix = OwnerPilotIntegrationTests.OwnerKey[..8],
                 Role = ApiKeyRole.OwnerAdmin,
+                Audience = ApiKeyAudience.Platform,
+                RoleId = CoreBridge.Domain.SystemRoles.OwnerAdminId,
+                TenantId = PlatformIds.PlatformTenantId,
                 CreatedAt = DateTimeOffset.UtcNow
             });
             await db.SaveChangesAsync();

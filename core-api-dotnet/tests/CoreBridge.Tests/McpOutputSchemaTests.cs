@@ -22,6 +22,8 @@ public sealed class McpOutputSchemaTests(CoreBridgeFactory factory) : IClassFixt
                 KeyHash = ApiKeyHasher.Hash(OwnerKey),
                 Prefix = OwnerKey[..8],
                 Role = ApiKeyRole.OwnerAdmin,
+                Audience = ApiKeyAudience.Platform,
+                RoleId = CoreBridge.Domain.SystemRoles.OwnerAdminId,
                 CreatedAt = DateTimeOffset.UtcNow
             });
             await db.SaveChangesAsync();

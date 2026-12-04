@@ -30,7 +30,7 @@ public interface ICalendarAgendaService
 public sealed class CalendarAgendaService(
     ICalendarEventWriter calendarWriter,
     IBookingStore store,
-    IRequestIdentityAccessor identityAccessor,
+    IPermissionAuthorizer permissionAuthorizer,
     TimeProvider timeProvider,
     ReportingOptions reportingOptions) : ICalendarAgendaService
 {
@@ -38,7 +38,7 @@ public sealed class CalendarAgendaService(
 
     public async Task<AgendaEventListResult> ListEventsAsync(string? timeMin, string? timeMax, int? maxResults, CancellationToken cancellationToken)
     {
-        var (tenantId, settings, timeZone) = await ResolveTenantContextAsync(cancellationToken);
+        var (tenantId, settings, timeZone) = await ResolveTenantContextAsync("calendar.agenda.read", cancellationToken);
         var now = timeProvider.GetUtcNow();
         var min = ParseDateTimeOrDefault(timeMin, now);
         var max = ParseDateTimeOrDefault(timeMax, now.AddDays(30));
@@ -53,7 +53,7 @@ public sealed class CalendarAgendaService(
 
     public async Task<AgendaEventResult> CreateEventAsync(string summary, string startAt, string endAt, string? location, string? description, CancellationToken cancellationToken)
     {
-        var (tenantId, settings, timeZone) = await ResolveTenantContextAsync(cancellationToken);
+        var (tenantId, settings, timeZone) = await ResolveTenantContextAsync("calendar.agenda.create", cancellationToken);
         if (string.IsNullOrWhiteSpace(summary))
             throw new ArgumentException("El título del evento es obligatorio.");
         var start = ParseDateTime(startAt, nameof(startAt));
@@ -75,7 +75,7 @@ public sealed class CalendarAgendaService(
 
     public async Task<AgendaEventResult> UpdateEventAsync(string eventId, string? summary, string? startAt, string? endAt, string? location, string? description, CancellationToken cancellationToken)
     {
-        var (tenantId, settings, timeZone) = await ResolveTenantContextAsync(cancellationToken);
+        var (tenantId, settings, timeZone) = await ResolveTenantContextAsync("calendar.agenda.update", cancellationToken);
         if (string.IsNullOrWhiteSpace(eventId))
             throw new ArgumentException("El id del evento es obligatorio.");
         if (summary is null && startAt is null && endAt is null && location is null && description is null)
@@ -96,7 +96,7 @@ public sealed class CalendarAgendaService(
 
     public async Task<AgendaEventResult> DeleteEventAsync(string eventId, CancellationToken cancellationToken)
     {
-        var (tenantId, settings, _) = await ResolveTenantContextAsync(cancellationToken);
+        var (tenantId, settings, _) = await ResolveTenantContextAsync("calendar.agenda.delete", cancellationToken);
         if (string.IsNullOrWhiteSpace(eventId))
             throw new ArgumentException("El id del evento es obligatorio.");
 
@@ -104,18 +104,14 @@ public sealed class CalendarAgendaService(
         return new AgendaEventResult(eventId.Trim(), string.Empty, "Evento eliminado.");
     }
 
-    private async Task<(Guid TenantId, TenantOperationalSettings? Settings, TimeZoneInfo TimeZone)> ResolveTenantContextAsync(CancellationToken cancellationToken)
+    private async Task<(Guid TenantId, TenantOperationalSettings? Settings, TimeZoneInfo TimeZone)> ResolveTenantContextAsync(string permissionCode, CancellationToken cancellationToken)
     {
-        var identity = identityAccessor.Current
-            ?? throw new UnauthorizedAccessException("Authenticated role required.");
-        if (identity.Role is not (ApiKeyRole.OwnerAdmin or ApiKeyRole.TenantAdmin) || identity.TenantId is null)
-            throw new UnauthorizedAccessException("Required role: OwnerAdmin or TenantAdmin.");
-
-        var settings = await store.GetTenantOperationalSettingsAsync(identity.TenantId.Value, cancellationToken);
+        var tenantId = await permissionAuthorizer.RequireTenantPermissionAsync(permissionCode, cancellationToken);
+        var settings = await store.GetTenantOperationalSettingsAsync(tenantId, cancellationToken);
         var timeZone = string.IsNullOrWhiteSpace(settings?.TimeZone)
             ? _defaultTimeZone
             : TimeZoneInfo.FindSystemTimeZoneById(settings.TimeZone);
-        return (identity.TenantId.Value, settings, timeZone);
+        return (tenantId, settings, timeZone);
     }
 
     private static DateTimeOffset ParseDateTime(string value, string field)

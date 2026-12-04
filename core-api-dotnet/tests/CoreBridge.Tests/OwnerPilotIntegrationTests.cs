@@ -242,6 +242,8 @@ public sealed class OwnerPilotIntegrationTests(CoreBridgeFactory factory) : ICla
                 KeyHash = ApiKeyHasher.Hash(TenantKey),
                 Prefix = TenantKey[..8],
                 Role = ApiKeyRole.TenantAgent,
+                Audience = ApiKeyAudience.TenantPublic,
+                RoleId = CoreBridge.Domain.SystemRoles.TenantAgentId,
                 TenantId = TenantZeroId,
                 CreatedAt = DateTimeOffset.UtcNow
             });
@@ -257,6 +259,9 @@ public sealed class OwnerPilotIntegrationTests(CoreBridgeFactory factory) : ICla
         KeyHash = ApiKeyHasher.Hash(rawKey),
         Prefix = rawKey[..8],
         Role = ApiKeyRole.OwnerAdmin,
+        Audience = ApiKeyAudience.Platform,
+        RoleId = CoreBridge.Domain.SystemRoles.OwnerAdminId,
+        TenantId = CoreBridge.Domain.PlatformIds.PlatformTenantId,
         CreatedAt = DateTimeOffset.UtcNow,
         RevokedAt = revokedAt,
         ExpiresAt = expiresAt

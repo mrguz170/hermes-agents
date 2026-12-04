@@ -83,10 +83,10 @@ para ese momento.
 
 ## M4 — RBAC configurable: catálogo de roles + permisos + panel de control
 
-**Estado:** EN CURSO — decisión actualizada por el dueño en la planificación de
-calendario/Eve. La versión aprobada sí entra al piloto, pero se construye por
-capas: backend y enforcement primero; panel visual mínimo después. Ya no se
-trata como hito enterprise indefinido.
+**Estado:** BACKEND IMPLEMENTADO — la migración configurable, la matriz inicial,
+el enforcement por permisos, `tenant_code` y la administración backend con
+auditoría/anti-lockout ya están en la rama de trabajo. Pendiente: panel visual
+mínimo dentro del Core. Ya no se trata como hito enterprise indefinido.
 
 **Visión actualizada:** sustituir la matriz rol↔función hardcodeada en C# por un
 catálogo configurable, sin mezclar autorización con política operativa de keys:
@@ -107,6 +107,13 @@ catálogo configurable, sin mezclar autorización con política operativa de key
 puertas silenciosamente. Se requiere default-deny, scopes `tenant`/`platform`,
 auditoría, cache con invalidación, protección anti-lockout owner, defaults
 sembrados por migración y tests de la matriz efectiva.
+
+**Implementación backend actual:** los roles system `owner_admin`, `tenant_agent`
+y `tenant_admin` tienen GUIDs estables y matriz sembrada por migración. Las keys
+conservan `role` legacy temporalmente para compatibilidad, pero la autorización
+usa `role_id`; pausa y cuota dependen exclusivamente de `audience`. Los permisos
+tenant/platform se evalúan con default-deny y los cambios de roles/grants se
+registran en `platform.info_rbac_changes`.
 
 **Fuera de la primera implementación:** SSO/usuarios de panel enterprise,
 creación/rotación de API keys, precios/planes comerciales y un motor de

@@ -15,6 +15,10 @@ public sealed class CoreBridgeDbContext(
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<RbacChange> RbacChanges => Set<RbacChange>();
     public DbSet<Operation> Operations => Set<Operation>();
     public DbSet<UsageLog> UsageLogs => Set<UsageLog>();
     public DbSet<Deployment> Deployments => Set<Deployment>();
@@ -45,6 +49,8 @@ public sealed class CoreBridgeDbContext(
             entity.HasKey(x => x.Id);
             AuditConfig(entity);
             entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.Code).HasMaxLength(100);
+            entity.HasIndex(x => x.Code).IsUnique().HasFilter("code IS NOT NULL");
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
             entity.Property(x => x.MonthlyQuotaAmount).HasPrecision(18, 2);
             entity.Property(x => x.MonthlyQuotaCurrency).HasMaxLength(3);
@@ -64,7 +70,57 @@ public sealed class CoreBridgeDbContext(
             entity.Property(x => x.KeyHash).HasMaxLength(64).IsRequired();
             entity.Property(x => x.Prefix).HasMaxLength(16).IsRequired();
             entity.Property(x => x.Role).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.Audience).HasConversion<string>().HasMaxLength(32);
+            entity.HasOne(x => x.RoleDefinition).WithMany().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Role>(entity =>
+        {
+            entity.ToTable("cat_roles", PlatformSchema);
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => x.Code).IsUnique();
+            entity.Property(x => x.Code).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.Description).HasMaxLength(500);
+        });
+
+        modelBuilder.Entity<Permission>(entity =>
+        {
+            entity.ToTable("cat_permissions", PlatformSchema);
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => x.Code).IsUnique();
+            entity.Property(x => x.Code).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.Resource).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.Action).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.Scope).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.Description).HasMaxLength(500);
+        });
+
+        modelBuilder.Entity<RolePermission>(entity =>
+        {
+            entity.ToTable("cat_role_permissions", PlatformSchema);
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => new { x.RoleId, x.PermissionId }).IsUnique();
+            entity.HasOne(x => x.Role).WithMany().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Permission).WithMany().HasForeignKey(x => x.PermissionId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RbacChange>(entity =>
+        {
+            entity.ToTable("info_rbac_changes", PlatformSchema);
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => x.CreatedAt);
+            entity.Property(x => x.ChangeType).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.Reason).HasMaxLength(500).IsRequired();
+            entity.Property(x => x.Details).HasMaxLength(1000);
+            entity.HasOne(x => x.Role).WithMany().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Permission).WithMany().HasForeignKey(x => x.PermissionId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.ApiKey).WithMany().HasForeignKey(x => x.ApiKeyId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Operation>(entity =>

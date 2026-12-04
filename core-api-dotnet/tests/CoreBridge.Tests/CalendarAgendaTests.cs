@@ -188,6 +188,8 @@ public sealed class CalendarAgendaTests(CoreBridgeFactory factory) : IClassFixtu
                     KeyHash = ApiKeyHasher.Hash(OwnerKey),
                     Prefix = OwnerKey[..8],
                     Role = ApiKeyRole.OwnerAdmin,
+                    Audience = ApiKeyAudience.Platform,
+                    RoleId = CoreBridge.Domain.SystemRoles.OwnerAdminId,
                     TenantId = PlatformIds.PlatformTenantId,
                     CreatedAt = DateTimeOffset.UtcNow
                 },
@@ -197,6 +199,8 @@ public sealed class CalendarAgendaTests(CoreBridgeFactory factory) : IClassFixtu
                     KeyHash = ApiKeyHasher.Hash(AdminKey),
                     Prefix = AdminKey[..8],
                     Role = ApiKeyRole.TenantAdmin,
+                    Audience = ApiKeyAudience.TenantInternal,
+                    RoleId = CoreBridge.Domain.SystemRoles.TenantAdminId,
                     TenantId = ClientTenantId,
                     CreatedAt = DateTimeOffset.UtcNow
                 },
@@ -206,6 +210,8 @@ public sealed class CalendarAgendaTests(CoreBridgeFactory factory) : IClassFixtu
                     KeyHash = ApiKeyHasher.Hash(AgentKey),
                     Prefix = AgentKey[..8],
                     Role = ApiKeyRole.TenantAgent,
+                    Audience = ApiKeyAudience.TenantPublic,
+                    RoleId = CoreBridge.Domain.SystemRoles.TenantAgentId,
                     TenantId = ClientTenantId,
                     CreatedAt = DateTimeOffset.UtcNow
                 });

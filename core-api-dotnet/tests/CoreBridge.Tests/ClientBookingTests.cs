@@ -105,6 +105,8 @@ public sealed class ClientBookingTests(CoreBridgeFactory factory) : IClassFixtur
                 KeyHash = ApiKeyHasher.Hash(OtherTenantKey),
                 Prefix = OtherTenantKey[..8],
                 Role = ApiKeyRole.TenantAgent,
+                Audience = ApiKeyAudience.TenantPublic,
+                RoleId = CoreBridge.Domain.SystemRoles.TenantAgentId,
                 TenantId = OtherId,
                 CreatedAt = DateTimeOffset.UtcNow
             });
@@ -133,6 +135,8 @@ public sealed class ClientBookingTests(CoreBridgeFactory factory) : IClassFixtur
                     KeyHash = ApiKeyHasher.Hash(TenantKey),
                     Prefix = TenantKey[..8],
                     Role = ApiKeyRole.TenantAgent,
+                    Audience = ApiKeyAudience.TenantPublic,
+                    RoleId = CoreBridge.Domain.SystemRoles.TenantAgentId,
                     TenantId = RockersId,
                     CreatedAt = DateTimeOffset.UtcNow
                 },
@@ -142,6 +146,8 @@ public sealed class ClientBookingTests(CoreBridgeFactory factory) : IClassFixtur
                     KeyHash = ApiKeyHasher.Hash(OwnerPilotIntegrationTests.OwnerKey),
                     Prefix = OwnerPilotIntegrationTests.OwnerKey[..8],
                     Role = ApiKeyRole.OwnerAdmin,
+                    Audience = ApiKeyAudience.Platform,
+                    RoleId = CoreBridge.Domain.SystemRoles.OwnerAdminId,
                     CreatedAt = DateTimeOffset.UtcNow
                 });
             db.EventTypes.AddRange(

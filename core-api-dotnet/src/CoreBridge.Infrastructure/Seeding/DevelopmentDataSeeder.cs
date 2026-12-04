@@ -31,6 +31,7 @@ public sealed class DevelopmentDataSeeder(
             {
                 Id = PlatformTenantId,
                 Name = "Hermes Core",
+                Code = "hermes-core",
                 Status = TenantStatus.Active,
                 MonthlyQuotaAmount = options.OwnerQuotaAmount,
                 ContactName = Clean(options.OwnerContactName),
@@ -52,6 +53,8 @@ public sealed class DevelopmentDataSeeder(
                 KeyHash = hash,
                 Prefix = apiKey[..8],
                 Role = ApiKeyRole.OwnerAdmin,
+                Audience = ApiKeyAudience.Platform,
+                RoleId = CoreBridge.Domain.SystemRoles.OwnerAdminId,
                 TenantId = PlatformTenantId,
                 CreatedAt = now
             });
@@ -97,7 +100,7 @@ public sealed class DevelopmentDataSeeder(
     private async Task SeedRockersKumbiaAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
         if (!await dbContext.Tenants.AnyAsync(x => x.Id == RockersKumbiaId, cancellationToken))
-            dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaId, Name = "Rockers Kumbia", Status = TenantStatus.Active, MonthlyQuotaAmount = 50m });
+            dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaId, Name = "Rockers Kumbia", Code = "rockers", Status = TenantStatus.Active, MonthlyQuotaAmount = 50m });
 
         var tenantKey = options.TenantApiKey.Trim();
         if (tenantKey.Length >= 32)
@@ -111,6 +114,8 @@ public sealed class DevelopmentDataSeeder(
                     KeyHash = tenantHash,
                     Prefix = tenantKey[..8],
                     Role = ApiKeyRole.TenantAgent,
+                    Audience = ApiKeyAudience.TenantPublic,
+                    RoleId = CoreBridge.Domain.SystemRoles.TenantAgentId,
                     TenantId = RockersKumbiaId,
                     CreatedAt = now
                 });
@@ -129,6 +134,8 @@ public sealed class DevelopmentDataSeeder(
                     KeyHash = tenantAdminHash,
                     Prefix = tenantAdminKey[..8],
                     Role = ApiKeyRole.TenantAdmin,
+                    Audience = ApiKeyAudience.TenantInternal,
+                    RoleId = CoreBridge.Domain.SystemRoles.TenantAdminId,
                     TenantId = RockersKumbiaId,
                     CreatedAt = now
                 });
@@ -209,7 +216,7 @@ public sealed class DevelopmentDataSeeder(
     private async Task SeedRockersKumbiaDemoAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
         if (!await dbContext.Tenants.AnyAsync(x => x.Id == RockersKumbiaDemoId, cancellationToken))
-            dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaDemoId, Name = "Rockers Kumbia DEMO", Status = TenantStatus.Active, MonthlyQuotaAmount = 10m });
+            dbContext.Tenants.Add(new Tenant { Id = RockersKumbiaDemoId, Name = "Rockers Kumbia DEMO", Code = "rockers-demo", Status = TenantStatus.Active, MonthlyQuotaAmount = 10m });
 
         var demoKey = options.DemoTenantApiKey.Trim();
         if (demoKey.Length >= 32)
@@ -223,6 +230,8 @@ public sealed class DevelopmentDataSeeder(
                     KeyHash = demoHash,
                     Prefix = demoKey[..8],
                     Role = ApiKeyRole.TenantAgent,
+                    Audience = ApiKeyAudience.TenantPublic,
+                    RoleId = CoreBridge.Domain.SystemRoles.TenantAgentId,
                     TenantId = RockersKumbiaDemoId,
                     CreatedAt = now
                 });
@@ -241,6 +250,8 @@ public sealed class DevelopmentDataSeeder(
                     KeyHash = adminHash,
                     Prefix = adminKey[..8],
                     Role = ApiKeyRole.TenantAdmin,
+                    Audience = ApiKeyAudience.TenantInternal,
+                    RoleId = CoreBridge.Domain.SystemRoles.TenantAdminId,
                     TenantId = RockersKumbiaDemoId,
                     CreatedAt = now
                 });

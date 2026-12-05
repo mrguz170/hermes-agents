@@ -61,7 +61,8 @@ El stack completo también corre en la VM con:
 `.env.local` está gitignored. La sesión cloud los obtiene de los secrets del
 workspace de Devin o crea valores de desarrollo nuevos:
 
-- `POSTGRES_PASSWORD`, `CORE_API_KEY` (owner, ≥32 chars), `CLIENT_CORE_API_KEY`
+- `POSTGRES_PASSWORD`, `CORE_API_KEY` (owner, ≥32 chars); `CLIENT_CORE_API_KEY`
+  solo cuando exista un tenant real desplegado
 - `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL`
 - `DASHBOARD_USER/PASSWORD/SESSION_TOKEN`
 - `WHATSAPP_CLOUD_PHONE_NUMBER_ID`, `WHATSAPP_CLOUD_ACCESS_TOKEN`,

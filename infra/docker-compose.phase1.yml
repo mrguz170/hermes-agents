@@ -46,15 +46,15 @@ services:
     networks:
       - backend-net
 
-  # Importador del intake: colocar los CSVs exportados del Google Sheet maestro en ./intake/
+  # Importador manual del intake: colocar los CSVs exportados del Google Sheet maestro en ./intake/
   # y ejecutar: docker compose -f docker-compose.phase1.yml --env-file .env.local run --rm core-intake-import
-  # El tenant se parametriza con INTAKE_TENANT_ID / INTAKE_TENANT_NAME en .env.local
+  # Definir INTAKE_TENANT_ID / INTAKE_TENANT_NAME solo para esa ejecucion; en owner-only pueden quedar vacios.
   core-intake-import:
     <<: *core-build
     command:
       - "--import-intake"
       - "--tenant-id"
-      - "${INTAKE_TENANT_ID:?INTAKE_TENANT_ID is required}"
+      - "${INTAKE_TENANT_ID:-}"
       - "--input-dir"
       - "/run/intake"
       - "--tenant-name"

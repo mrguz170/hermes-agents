@@ -19,6 +19,7 @@ public sealed class CoreBridgeDbContext(
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<RbacChange> RbacChanges => Set<RbacChange>();
+    public DbSet<OwnerPanelSession> OwnerPanelSessions => Set<OwnerPanelSession>();
     public DbSet<Operation> Operations => Set<Operation>();
     public DbSet<UsageLog> UsageLogs => Set<UsageLog>();
     public DbSet<Deployment> Deployments => Set<Deployment>();
@@ -120,6 +121,18 @@ public sealed class CoreBridgeDbContext(
             entity.Property(x => x.Details).HasMaxLength(1000);
             entity.HasOne(x => x.Role).WithMany().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.Permission).WithMany().HasForeignKey(x => x.PermissionId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.ApiKey).WithMany().HasForeignKey(x => x.ApiKeyId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<OwnerPanelSession>(entity =>
+        {
+            entity.ToTable("info_owner_panel_sessions", PlatformSchema);
+            entity.HasKey(x => x.Id);
+            AuditConfig(entity);
+            entity.HasIndex(x => x.TokenHash).IsUnique();
+            entity.HasIndex(x => x.ExpiresAt);
+            entity.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            entity.Property(x => x.CsrfTokenHash).HasMaxLength(64).IsRequired();
             entity.HasOne(x => x.ApiKey).WithMany().HasForeignKey(x => x.ApiKeyId).OnDelete(DeleteBehavior.Restrict);
         });
 

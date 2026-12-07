@@ -84,6 +84,8 @@ services:
       OpenRouterUsage__PollIntervalMinutes: ${OPENROUTER_USAGE_POLL_INTERVAL_MINUTES:-30}
       GoogleCalendar__ServiceAccountJsonPath: /run/secrets/gcal.json
       GoogleCalendar__CalendarId: ${GCAL_CALENDAR_ID:-}
+      OwnerPanel__SessionMinutes: ${OWNER_PANEL_SESSION_MINUTES:-480}
+      OwnerPanel__ForceSecureCookie: ${OWNER_PANEL_FORCE_SECURE_COOKIE:-false}
     volumes:
       - ./gcal.json:/run/secrets/gcal.json:ro
     ports:

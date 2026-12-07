@@ -258,7 +258,9 @@ Distingue carga de visibilidad:
    Telegram esté en `TELEGRAM_ALLOWED_USERS` del `.env.local` — es la causa #1
    de silencio del bot.
 
-## 8. Acceso al dashboard (opcional, por túnel SSH)
+## 8. Acceso a paneles (opcional, por túnel SSH)
+
+### 8.1 Dashboard del agente
 
 El dashboard quedó en `127.0.0.1:9119` del VPS — inaccesible desde internet por
 diseño. Para verlo, desde tu Windows:
@@ -269,6 +271,31 @@ ssh -L 9119:localhost:9119 hermes@IP_DEL_VPS
 
 y abre `http://localhost:9119` en el navegador (usuario/clave del `.env.local`)
 mientras dure la sesión SSH.
+
+### 8.2 Panel owner RBAC
+
+El panel de roles/permisos quedó en `127.0.0.1:5080/owner/` del VPS. Mismo
+patrón de túnel:
+
+```powershell
+ssh -L 5080:localhost:5080 hermes@IP_DEL_VPS
+```
+
+y abre `http://localhost:5080/owner/` en el navegador. Acceso:
+
+1. Pega tu `CORE_API_KEY` del `.env.local` en el login — se usa una sola vez
+   para crear la sesión y no se guarda en el navegador.
+2. La sesión dura `OWNER_PANEL_SESSION_MINUTES` (480 = 8 h por defecto) y vive
+   en una cookie `HttpOnly` + `SameSite=Strict`. Cierra con el botón **Salir**
+   para revocarla; cada sesión queda registrada en
+   `platform.info_owner_panel_sessions` (sólo hashes, nunca la key).
+3. Desde el panel puedes: ver la matriz rol↔permiso, crear roles custom,
+   activar/desactivar roles, otorgar/revocar permisos y reasignar el rol de una
+   API key. Toda mutación pide motivo y audita en `platform.info_rbac_changes`.
+4. Guardrail: el Core rechaza cualquier cambio que dejara al sistema sin una
+   key owner con `platform.rbac.manage` (no te puedes auto-bloquear), y el
+   panel no permite cambiar la audiencia operativa de una key ni crear/revocar
+   keys.
 
 ## 9. Backups (obligatorio antes de meter clientes)
 

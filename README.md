@@ -22,7 +22,9 @@ Componentes principales implementados:
 
 - Servidor **MCP sobre HTTP** en `POST /mcp`.
 - API key por agente, con autenticación server-side.
-- RBAC configurable en backend: audiencias operativas, roles y permisos.
+- RBAC configurable: audiencias operativas, roles y permisos, con panel owner
+  mínimo en `http://127.0.0.1:5080/owner/` (matriz, roles custom, asignación de
+  roles a API keys; sesiones con cookie `HttpOnly` + CSRF).
 - Tenant plataforma (`Hermes Core`) y aislamiento por `tenant_id`.
 - Flujo de booking por tenant con aprobación humana:
   - solicitud;
@@ -306,6 +308,24 @@ platform.info_rbac_changes
 ```
 
 Las asignaciones a keys viven en `platform.cat_api_keys.role_id`.
+
+### Panel owner RBAC
+
+El Core sirve un panel mínimo en `GET /owner/` (página estática pública; todos
+los datos requieren sesión):
+
+- `POST /owner/session` crea la sesión con la API key owner (cookie
+  `HttpOnly`, `SameSite=Strict`; la key nunca se guarda en el navegador).
+- `/owner/api/*` requiere la cookie de sesión; las mutaciones además exigen el
+  header `X-CSRF-Token`.
+- Las sesiones viven en `platform.info_owner_panel_sessions` (hashes,
+  expiración, `revoked_at`); la API key se revalida en cada request.
+- El login está limitado por IP (`OwnerPanel:LoginPermitLimit` por
+  `OwnerPanel:LoginWindowMinutes`).
+- Operaciones: ver la matriz rol↔permiso, crear roles custom, activar/
+  desactivar roles, dar/quitar permisos y reasignar `RoleId` a keys — todo con
+  `reason` obligatorio y auditoría en `platform.info_rbac_changes`.
+- El panel **no** puede cambiar la `Audience` de una key ni crear/revocar keys.
 
 ---
 
@@ -650,6 +670,16 @@ INTAKE_TENANT_NAME=
 
 Para tenant real, definir las keys/cliente y usar los perfiles correspondientes.
 No levantar perfiles cliente si aún no existe el tenant.
+
+### Panel RBAC
+
+Con `core-api` arriba, el panel owner está en `http://127.0.0.1:5080/owner/`.
+En el VPS se accede por túnel SSH:
+
+```bash
+ssh -L 5080:127.0.0.1:5080 <vps>
+# luego abrir http://127.0.0.1:5080/owner/ en el navegador local
+```
 
 ### Verificación básica
 

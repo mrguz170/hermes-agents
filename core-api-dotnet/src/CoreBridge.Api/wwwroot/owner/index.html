@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes · Panel Owner RBAC</title>
+<style>
+  :root { color-scheme: dark; --bg:#0f1420; --panel:#1a2233; --border:#2a3650; --fg:#e6eaf2; --muted:#8a94a8; --accent:#4f8cff; --danger:#e05d5d; --ok:#4cc38a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-monospace, Consolas, "Segoe UI", monospace; background:var(--bg); color:var(--fg); font-size:14px; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid var(--border); background:var(--panel); }
+  h1 { font-size:16px; margin:0; }
+  main { padding:20px; max-width:1400px; margin:0 auto; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:20px; }
+  .card h2 { margin:0 0 12px; font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  th { color:var(--muted); font-weight:normal; font-size:12px; }
+  td.wrap { white-space:normal; }
+  input[type=text], input[type=password], select { background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:6px; padding:7px 10px; font:inherit; width:100%; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:7px 14px; font:inherit; cursor:pointer; }
+  button.secondary { background:var(--border); }
+  button.danger { background:var(--danger); }
+  button:disabled { opacity:.5; cursor:default; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; border:1px solid var(--border); }
+  .badge.platform { color:#ffb45c; border-color:#ffb45c; }
+  .badge.tenant { color:#7cc4ff; border-color:#7cc4ff; }
+  .badge.system { color:var(--muted); }
+  .badge.custom { color:var(--ok); border-color:var(--ok); }
+  .login-box { max-width:420px; margin:12vh auto 0; }
+  .error { color:var(--danger); margin-top:10px; min-height:1.2em; }
+  .hint { color:var(--muted); font-size:12px; margin-top:8px; }
+  .row { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+  .row > label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
+  .matrix td, .matrix th { text-align:center; }
+  .matrix td:first-child, .matrix th:first-child { text-align:left; }
+  .scroll { overflow-x:auto; }
+  #toast { position:fixed; bottom:16px; right:16px; background:var(--ok); color:#08130d; padding:10px 16px; border-radius:6px; display:none; }
+  #toast.err { background:var(--danger); color:#fff; }
+  .warn { color:#ffb45c; font-size:12px; }
+</style>
+</head>
+<body>
+
+<section id="login-view" class="login-box card">
+  <h2>Hermes · Panel Owner</h2>
+  <label>API key owner
+    <input id="login-key" type="password" autocomplete="off" placeholder="Pega tu API key de owner">
+  </label>
+  <div style="margin-top:12px">
+    <button id="login-btn">Entrar</button>
+  </div>
+  <div id="login-error" class="error"></div>
+  <div class="hint">La key se usa una sola vez para crear la sesión; no se guarda en el navegador.</div>
+</section>
+
+<div id="panel" style="display:none">
+  <header>
+    <h1>Panel Owner · RBAC</h1>
+    <div>
+      <span id="who" class="hint"></span>
+      <button class="secondary" id="logout-btn">Salir</button>
+    </div>
+  </header>
+  <main>
+    <div class="card">
+      <h2>Matriz de permisos</h2>
+      <div class="scroll"><table class="matrix" id="matrix"></table></div>
+      <div class="hint">Revocar un permiso <span class="warn">Platform</span> o tocar <code>platform.rbac.manage</code> pide confirmación y motivo. El Core rechaza dejar el sistema sin un owner con rbac.manage.</div>
+    </div>
+
+    <div class="card">
+      <h2>Crear rol custom</h2>
+      <div class="row">
+        <label style="flex:1">Código<input id="role-code" type="text" placeholder="tenant_viewer"></label>
+        <label style="flex:1">Nombre<input id="role-name" type="text" placeholder="Tenant Viewer"></label>
+        <label style="flex:2">Descripción<input id="role-desc" type="text" placeholder="Rol de sólo lectura"></label>
+        <button id="create-role">Crear</button>
+      </div>
+      <div id="role-error" class="error"></div>
+    </div>
+
+    <div class="card">
+      <h2>Roles</h2>
+      <table id="roles-table"></table>
+    </div>
+
+    <div class="card">
+      <h2>API keys</h2>
+      <div class="scroll"><table id="keys-table"></table></div>
+      <div class="hint">La asignación cambia el <code>RoleId</code> configurable; la audiencia operativa de la key no cambia.</div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const state = { csrf: "", prefix: "", roleCode: "", matrix: null };
+const $ = id => document.getElementById(id);
+
+function toast(msg, isErr) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = isErr ? "err" : "";
+  t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 3500);
+}
+
+async function api(path, opts = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (opts.method && opts.method !== "GET") headers["X-CSRF-Token"] = state.csrf;
+  const res = await fetch(path, { credentials: "same-origin", ...opts, headers });
+  if (res.status === 401) { showLogin(); throw new Error("Sesión inválida o expirada"); }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || ("HTTP " + res.status));
+  return body;
+}
+
+function askReason(what) {
+  const r = prompt("Motivo (mín. 5 caracteres) para: " + what);
+  if (r === null) return null;
+  return r.trim();
+}
+
+function showLogin() {
+  state.csrf = ""; state.matrix = null;
+  $("panel").style.display = "none";
+  $("login-view").style.display = "block";
+  $("login-key").value = "";
+}
+
+function showPanel() {
+  $("login-view").style.display = "none";
+  $("panel").style.display = "block";
+  $("who").textContent = state.prefix + " · " + state.roleCode;
+}
+
+async function login() {
+  $("login-error").textContent = "";
+  $("login-btn").disabled = true;
+  try {
+    const res = await api("/owner/session", {
+      method: "POST",
+      body: JSON.stringify({ apiKey: $("login-key").value.trim() })
+    });
+    state.csrf = res.csrfToken;
+    state.prefix = res.prefix;
+    state.roleCode = res.roleCode;
+    showPanel();
+    await loadMatrix();
+  } catch (e) {
+    $("login-error").textContent = e.message === "invalid_api_key" ? "API key inválida." :
+      e.message === "forbidden" ? "La key no tiene permisos RBAC de plataforma." : e.message;
+  } finally {
+    $("login-btn").disabled = false;
+  }
+}
+
+async function logout() {
+  try { await api("/owner/api/session", { method: "DELETE" }); } catch (_) {}
+  showLogin();
+}
+
+async function loadMatrix() {
+  state.matrix = await api("/owner/api/rbac/matrix");
+  renderMatrix();
+  renderRoles();
+  renderKeys();
+}
+
+function renderMatrix() {
+  const { roles, permissions } = state.matrix;
+  const t = $("matrix");
+  let html = "<tr><th>Permiso</th>";
+  for (const r of roles) html += `<th>${esc(r.code)}<br><span class="badge ${r.isSystem ? "system" : "custom"}">${r.isSystem ? "system" : "custom"}</span></th>`;
+  html += "</tr>";
+  for (const p of permissions) {
+    html += `<tr><td class="wrap"><span class="badge ${p.scope.toLowerCase()}">${p.scope}</span> <code>${esc(p.code)}</code><br><span class="hint">${esc(p.description)}</span></td>`;
+    for (const r of roles) {
+      const granted = r.permissionCodes.includes(p.code);
+      html += `<td><input type="checkbox" ${granted ? "checked" : ""} data-role="${esc(r.code)}" data-perm="${esc(p.code)}" data-platform="${p.scope === "Platform"}"></td>`;
+    }
+    html += "</tr>";
+  }
+  t.innerHTML = html;
+  t.querySelectorAll("input[type=checkbox]").forEach(cb => cb.addEventListener("change", onToggle));
+}
+
+async function onToggle(ev) {
+  const cb = ev.target;
+  const role = cb.dataset.role, perm = cb.dataset.perm, granted = cb.checked;
+  if (!granted && (cb.dataset.platform === "true" || perm === "platform.rbac.manage")) {
+    if (!confirm(`Vas a REVOCAR '${perm}' del rol '${role}'. ¿Continuar?`)) { cb.checked = true; return; }
+  }
+  const reason = askReason(`${granted ? "otorgar" : "revocar"} ${perm} ${granted ? "a" : "de"} ${role}`);
+  if (reason === null) { cb.checked = !granted; return; }
+  cb.disabled = true;
+  try {
+    await api(`/owner/api/rbac/roles/${encodeURIComponent(role)}/permissions/${encodeURIComponent(perm)}`, {
+      method: "PUT",
+      body: JSON.stringify({ granted, reason })
+    });
+    toast(granted ? "Permiso otorgado" : "Permiso revocado");
+    await loadMatrix();
+  } catch (e) {
+    cb.checked = !granted;
+    toast(e.message, true);
+  } finally {
+    cb.disabled = false;
+  }
+}
+
+async function createRole() {
+  $("role-error").textContent = "";
+  const reason = askReason("crear rol " + $("role-code").value.trim());
+  if (reason === null) return;
+  try {
+    await api("/owner/api/rbac/roles", {
+      method: "POST",
+      body: JSON.stringify({
+        code: $("role-code").value.trim(),
+        name: $("role-name").value.trim(),
+        description: $("role-desc").value.trim(),
+        reason
+      })
+    });
+    toast("Rol creado");
+    $("role-code").value = $("role-name").value = $("role-desc").value = "";
+    await loadMatrix();
+  } catch (e) {
+    $("role-error").textContent = e.message;
+  }
+}
+
+function renderRoles() {
+  const t = $("roles-table");
+  let html = "<tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Permisos</th><th></th></tr>";
+  for (const r of state.matrix.roles) {
+    const isOwner = r.code === "owner_admin";
+    html += `<tr><td><code>${esc(r.code)}</code></td><td>${esc(r.name)}</td>` +
+      `<td><span class="badge ${r.isSystem ? "system" : "custom"}">${r.isSystem ? "system" : "custom"}</span></td>` +
+      `<td>${r.permissionCodes.length}</td>` +
+      `<td>${isOwner ? '<span class="hint">protegido</span>' : `<button class="danger" data-role="${esc(r.code)}">Desactivar</button>`}</td></tr>`;
+  }
+  t.innerHTML = html;
+  t.querySelectorAll("button.danger").forEach(b => b.addEventListener("click", () => deactivateRole(b.dataset.role)));
+}
+
+async function deactivateRole(role) {
+  if (!confirm(`Desactivar el rol '${role}' afecta a todas las keys asignadas. ¿Continuar?`)) return;
+  const reason = askReason("desactivar rol " + role);
+  if (reason === null) return;
+  try {
+    await api(`/owner/api/rbac/roles/${encodeURIComponent(role)}/active`, {
+      method: "PUT",
+      body: JSON.stringify({ isActive: false, reason })
+    });
+    toast("Rol desactivado");
+    await loadMatrix();
+  } catch (e) { toast(e.message, true); }
+}
+
+function renderKeys() {
+  const t = $("keys-table");
+  const roles = state.matrix.roles;
+  let html = "<tr><th>Prefix</th><th>Audiencia</th><th>Tenant</th><th>Rol</th><th></th></tr>";
+  for (const k of state.matrix.apiKeys) {
+    const options = roles.map(r => `<option value="${esc(r.code)}" ${r.code === k.roleCode ? "selected" : ""}>${esc(r.code)}</option>`).join("");
+    html += `<tr><td><code>${esc(k.prefix)}</code></td><td><span class="badge">${esc(k.audience)}</span></td>` +
+      `<td>${esc(k.tenantCode || k.tenantName)}</td>` +
+      `<td><select data-key="${k.id}">${options}</select></td>` +
+      `<td><button class="secondary" data-key="${k.id}">Asignar</button></td></tr>`;
+  }
+  t.innerHTML = html;
+  t.querySelectorAll("button").forEach(b => b.addEventListener("click", () => assignRole(b.dataset.key)));
+}
+
+async function assignRole(keyId) {
+  const select = document.querySelector(`select[data-key="${keyId}"]`);
+  const roleCode = select.value;
+  const reason = askReason(`asignar rol ${roleCode} a la key`);
+  if (reason === null) return;
+  try {
+    await api(`/owner/api/rbac/api-keys/${keyId}/role`, {
+      method: "PUT",
+      body: JSON.stringify({ roleCode, reason })
+    });
+    toast("Rol asignado");
+    await loadMatrix();
+  } catch (e) { toast(e.message, true); }
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+$("login-btn").addEventListener("click", login);
+$("login-key").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+$("logout-btn").addEventListener("click", logout);
+$("create-role").addEventListener("click", createRole);
+
+api("/owner/api/session").then(s => {
+  state.prefix = s.prefix; state.roleCode = s.roleCode; state.csrf = s.csrfToken;
+  showPanel(); return loadMatrix();
+}).catch(() => showLogin());
+</script>
+</body>
+</html>

@@ -827,6 +827,82 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                     b.ToTable("info_operations", "tenant");
                 });
 
+            modelBuilder.Entity("CoreBridge.Domain.Entities.OwnerPanelSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ApiKeyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("api_key_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasDefaultValue("sistema")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CsrfTokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("csrf_token_hash");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_info_owner_panel_sessions");
+
+                    b.HasIndex("ApiKeyId")
+                        .HasDatabaseName("ix_info_owner_panel_sessions_api_key_id");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_info_owner_panel_sessions_expires_at");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_info_owner_panel_sessions_token_hash");
+
+                    b.ToTable("info_owner_panel_sessions", "platform");
+                });
+
             modelBuilder.Entity("CoreBridge.Domain.Entities.Permission", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1470,6 +1546,18 @@ namespace CoreBridge.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_info_operations_cat_tenants_tenant_id");
 
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("CoreBridge.Domain.Entities.OwnerPanelSession", b =>
+                {
+                    b.HasOne("CoreBridge.Domain.Entities.ApiKey", "ApiKey")
+                        .WithMany()
+                        .HasForeignKey("ApiKeyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_info_owner_panel_sessions_cat_api_keys_api_key_id");
+
+                    b.Navigation("ApiKey");
                 });
 
             modelBuilder.Entity("CoreBridge.Domain.Entities.RbacChange", b =>

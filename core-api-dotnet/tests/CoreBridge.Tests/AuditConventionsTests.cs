@@ -54,6 +54,7 @@ public sealed class AuditConventionsTests(CoreBridgeFactory factory) : IClassFix
             ["cat_permissions"] = CoreBridgeDbContext.PlatformSchema,
             ["cat_role_permissions"] = CoreBridgeDbContext.PlatformSchema,
             ["info_rbac_changes"] = CoreBridgeDbContext.PlatformSchema,
+            ["info_owner_panel_sessions"] = CoreBridgeDbContext.PlatformSchema,
             ["info_deployments"] = CoreBridgeDbContext.PlatformSchema,
             ["info_usage_logs"] = CoreBridgeDbContext.PlatformSchema,
             ["cat_event_types"] = CoreBridgeDbContext.TenantSchema,

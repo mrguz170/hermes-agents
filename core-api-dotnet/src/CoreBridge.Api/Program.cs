@@ -1,5 +1,7 @@
+using System.Threading.RateLimiting;
 using CoreBridge.Api.Health;
 using CoreBridge.Api.Middleware;
+using CoreBridge.Api.OwnerPanel;
 using CoreBridge.Api.Tools;
 using CoreBridge.Api.Usage;
 using CoreBridge.Application.Auditing;
@@ -7,12 +9,14 @@ using CoreBridge.Application.Authentication;
 using CoreBridge.Application.Booking;
 using CoreBridge.Application.Reporting;
 using CoreBridge.Application.Operations;
+using CoreBridge.Application.OwnerPanel;
 using CoreBridge.Application.Rbac;
 using CoreBridge.Infrastructure.Authentication;
 using CoreBridge.Domain.Entities;
 using CoreBridge.Domain.Enums;
 using CoreBridge.Infrastructure.Booking;
 using CoreBridge.Infrastructure.Intake;
+using CoreBridge.Infrastructure.OwnerPanel;
 using CoreBridge.Infrastructure.Persistence;
 using CoreBridge.Infrastructure.Reporting;
 using CoreBridge.Infrastructure.Rbac;
@@ -36,6 +40,20 @@ builder.Services.AddSingleton(builder.Configuration.GetSection("OwnerSeed").Get<
 builder.Services.AddSingleton(builder.Configuration.GetSection("Booking").Get<BookingOptions>() ?? new BookingOptions());
 builder.Services.AddSingleton(builder.Configuration.GetSection("GoogleCalendar").Get<GoogleCalendarOptions>() ?? new GoogleCalendarOptions());
 builder.Services.AddSingleton(builder.Configuration.GetSection("OpenRouterUsage").Get<OpenRouterUsageOptions>() ?? new OpenRouterUsageOptions());
+var ownerPanelOptions = builder.Configuration.GetSection("OwnerPanel").Get<OwnerPanelOptions>() ?? new OwnerPanelOptions();
+builder.Services.AddSingleton(ownerPanelOptions);
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddPolicy(OwnerPanelEndpoints.LoginRateLimitPolicy, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = ownerPanelOptions.LoginPermitLimit,
+                Window = TimeSpan.FromMinutes(ownerPanelOptions.LoginWindowMinutes),
+                QueueLimit = 0
+            }));
+});
 builder.Services.AddHttpClient<IOpenRouterActivitySource, OpenRouterActivitySource>();
 builder.Services.AddScoped<IOpenRouterUsageImporter, OpenRouterUsageImporter>();
 builder.Services.AddHostedService<OpenRouterUsageImportWorker>();
@@ -44,6 +62,7 @@ builder.Services.AddScoped<IAuditActor, RequestAuditActor>();
 builder.Services.AddScoped<IApiKeyAuthenticator, ApiKeyAuthenticator>();
 builder.Services.AddScoped<IPermissionAuthorizer, PermissionAuthorizer>();
 builder.Services.AddScoped<IRbacAdminService, RbacAdminService>();
+builder.Services.AddScoped<IOwnerPanelSessionService, OwnerPanelSessionService>();
 builder.Services.AddScoped<IOwnerOperationsService, OwnerOperationsService>();
 builder.Services.AddScoped<IOwnerReportingQueries, OwnerReportingQueries>();
 builder.Services.AddScoped<IOwnerReportingService, OwnerReportingService>();
@@ -165,13 +184,22 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.UseRateLimiter();
+
 app.UseWhen(
     context => context.Request.Path.StartsWithSegments("/mcp") || context.Request.Path.StartsWithSegments("/quotes"),
     branch => branch.UseMiddleware<ApiKeyAuthMiddleware>());
 
+app.UseWhen(
+    context => context.Request.Path.StartsWithSegments("/owner/api"),
+    branch => branch.UseMiddleware<OwnerPanelAuthMiddleware>());
+
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = check => check.Tags.Contains("live") });
 app.MapHealthChecks("/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 app.MapMcp("/mcp");
+app.MapOwnerPanelEndpoints();
 
 app.MapGet("/quotes/{folio}/pdf", async (string folio, IQuotePdfService pdfService, CancellationToken cancellationToken) =>
 {

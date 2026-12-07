@@ -83,10 +83,12 @@ para ese momento.
 
 ## M4 — RBAC configurable: catálogo de roles + permisos + panel de control
 
-**Estado:** BACKEND IMPLEMENTADO — la migración configurable, la matriz inicial,
-el enforcement por permisos, `tenant_code` y la administración backend con
-auditoría/anti-lockout ya están en la rama de trabajo. Pendiente: panel visual
-mínimo dentro del Core. Ya no se trata como hito enterprise indefinido.
+**Estado:** IMPLEMENTADO — la migración configurable, la matriz inicial, el
+enforcement por permisos, `tenant_code`, la administración backend con
+auditoría/anti-lockout y el panel mínimo owner dentro del Core
+(`http://127.0.0.1:5080/owner/`, sesiones por cookie HttpOnly + CSRF en
+`platform.info_owner_panel_sessions`) están en la rama de trabajo. Ya no se
+trata como hito enterprise indefinido.
 
 **Visión actualizada:** sustituir la matriz rol↔función hardcodeada en C# por un
 catálogo configurable, sin mezclar autorización con política operativa de keys:
